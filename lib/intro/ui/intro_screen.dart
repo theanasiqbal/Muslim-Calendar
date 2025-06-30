@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:muslim_calendar/commons.dart';
+import 'package:muslim_calendar/intro/ui/islamic_belief_selection_screen.dart';
 
 class LocationPermissionScreen extends StatelessWidget {
   const LocationPermissionScreen({super.key});
@@ -11,16 +12,21 @@ class LocationPermissionScreen extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            children: [
-              const Spacer(flex: 2),
-              _buildHeaderText(),
-              const Spacer(flex: 3),
-              _buildLocationIcon(),
-              const Spacer(flex: 3),
-              _buildActionButtons(context),
-              const SizedBox(height: 40),
-            ],
+          child: SingleChildScrollView(
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height - 40,
+              child: Column(
+                children: [
+                  const Spacer(flex: 2),
+                  _buildHeaderText(),
+                  const Spacer(flex: 3),
+                  _buildLocationIcon(),
+                  const Spacer(flex: 3),
+                  _buildActionButtons(context),
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -130,6 +136,10 @@ class LocationPermissionScreen extends StatelessWidget {
   void _handleSkip(BuildContext context) {
     // Navigate to next screen without location permission
     print('Skipping location permission...');
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => IslamicSchoolSelectionScreen()),
+    );
 
     // Example navigation
     // Navigator.pushReplacement(
