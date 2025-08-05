@@ -1,0 +1,245 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:hijri/hijri_calendar.dart';
+import 'package:intl/intl.dart';
+import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
+import '../../../controllers/features/calenderController.dart';
+import '../../../utils/constants/colors.dart';
+
+class CalendarScreen extends StatelessWidget {
+  final HijriCalendarController controller = Get.put(HijriCalendarController());
+
+  CalendarScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final hijri = controller.hijriMonth.value;
+
+    return SafeArea(
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: hijri.hYear.toString(),
+          showLeading: false,
+        ),
+        body: Obx(() {
+          final selectedDate = controller.selectedDate.value;
+          final hijri = controller.hijriMonth.value;
+
+          final firstDayOfMonth =
+              DateTime(selectedDate.year, selectedDate.month, 1);
+          final firstWeekday = firstDayOfMonth.weekday % 7; // Sunday=0
+          final daysInMonth =
+              DateUtils.getDaysInMonth(selectedDate.year, selectedDate.month);
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 16),
+            child: Column(
+              children: [
+                // Month / Year header
+
+                // Grid calendar
+                Expanded(
+                  child: Obx(() {
+                    return ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 40),
+                      itemCount: controller.monthList.length,
+                      itemBuilder: (context, monthIndex) {
+                        final selectedDate = controller.monthList[monthIndex];
+                        final hijri = HijriCalendar.fromDate(selectedDate);
+
+                        final firstDayOfMonth =
+                            DateTime(selectedDate.year, selectedDate.month, 1);
+                        final firstWeekday = firstDayOfMonth.weekday % 7;
+                        final daysInMonth = DateUtils.getDaysInMonth(
+                            selectedDate.year, selectedDate.month);
+
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Column(
+                            children: [
+                              // Header
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10.0),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      hijri.getLongMonthName(),
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: TColors.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${hijri.hYear} AH',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: TColors.darkGrey,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: TColors.grey.withOpacity(0.6),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 8),
+                                      child: Text(
+                                        DateFormat('MMM yyyy')
+                                            .format(selectedDate),
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: TColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
+                                children: const [
+                                  'S',
+                                  'M',
+                                  'T',
+                                  'W',
+                                  'T',
+                                  'F',
+                                  'S'
+                                ]
+                                    .map((e) => Expanded(
+                                          child: Center(
+                                            child: Text(
+                                              e,
+                                              style:
+                                                  TextStyle(color: Colors.grey),
+                                            ),
+                                          ),
+                                        ))
+                                    .toList(),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                height: 2,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 10),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [
+                                      TColors.primary.withOpacity(0.9),
+                                      TColors.primary.withOpacity(0.0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                itemCount: daysInMonth + firstWeekday,
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 7,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                ),
+                                itemBuilder: (context, index) {
+                                  if (index < firstWeekday) {
+                                    return const SizedBox();
+                                  }
+
+                                  final day = index - firstWeekday + 1;
+                                  final date = DateTime(selectedDate.year,
+                                      selectedDate.month, day);
+                                  final hijriDate =
+                                      HijriCalendar.fromDate(date);
+                                  final isToday =
+                                      DateUtils.isSameDay(date, DateTime.now());
+
+                                  return Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: isToday
+                                                  ? TColors.primary
+                                                  : null,
+                                              borderRadius:
+                                                  BorderRadius.circular(50),
+                                            ),
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4,
+                                                      vertical: 1),
+                                              child: Text(
+                                                '${hijriDate.hDay}',
+                                                style: TextStyle(
+                                                  color: isToday
+                                                      ? TColors.white
+                                                      : null,
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '$day',
+                                            style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }),
+                ),
+
+                // Navigation buttons
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+                //   children: [
+                //     IconButton(
+                //         onPressed: controller.goToPreviousMonth,
+                //         icon: const Icon(Icons.arrow_back_ios,
+                //             color: TColors.primary)),
+                //     IconButton(
+                //         onPressed: controller.goToNextMonth,
+                //         icon: const Icon(Icons.arrow_forward_ios,
+                //             color: TColors.primary)),
+                //   ],
+                // ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
