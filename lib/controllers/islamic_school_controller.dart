@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../common/widgets/BottomNavBar.dart';
 import '../common/widgets/customSnackbar.dart';
 import '../models/custom_DropDownItemModel.dart';
 import '../routes/app_routes.dart';
@@ -22,17 +23,12 @@ class IslamicSchoolController extends GetxController {
     print(school);
   }
 
-  void setPractice(String? value) {
-    if (value != null) {
-      selectedPractice.value = value;
-      print(selectedPractice.value);
-    }
-  }
+
 
 
   continuePressed() {
     if (selectedPractice.isNotEmpty && selectedSchool.isNotEmpty) {
-      Get.toNamed(AppRoutes.languageSelection);
+      Get.offNamed(AppRoutes.bottomNavbar);
     } else {
       CustomSnackBar.showWarning(message: "Please select both thought of school & practice.");
     }

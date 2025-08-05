@@ -8,7 +8,7 @@ class LocationPermissionController extends GetxController {
   }
 
   requestLocationPermission() async {
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     Get.offNamed(AppRoutes.islamicSchoolSelection);
   }
 
