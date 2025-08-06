@@ -22,47 +22,52 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       centerTitle: true,
       // leading: const Center(child: Text("1446")),
-      title: Column(
+      title: Row(
+        spacing: 10,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Image.asset(
-            'assets/splash_images/light-AppLogo-appBar.png',
-            height: 32,
+          showLeading
+              ? InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(Icons.arrow_back_outlined,
+                      color: TColors.primary),
+                )
+              : const SizedBox.shrink(),
+          Text(title,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: TColors.primary)),
+          const Spacer(flex: 2,),
+          Align(
+            alignment: Alignment.topCenter,
+            child: Image.asset(
+              'assets/splash_images/light-AppLogo-appBar.png',
+              height: 34,
+            ),
           ),
-          Row(
-            spacing: 10,
-            children: [
-              showLeading
-                  ? InkWell(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: const Icon(Icons.arrow_back_outlined,
-                          color: TColors.primary),
-                    )
-                  : const SizedBox.shrink(),
-              Text(title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(color: TColors.primary)),
-              const Spacer(),
-              InkWell(
-                onTap: onViewTypeTap,
-                child: const Icon(
-                  Icons.grid_on,
-                  color: TColors.primary,
-                ),
-              ),
-              const Icon(
-                Icons.search,
-                color: TColors.primary,
-              ),
-              const Icon(
-                Icons.info_outline,
-                color: TColors.primary,
-              ),
-            ],
-          )
+          const Spacer(),
+          InkWell(
+            onTap: onViewTypeTap,
+            child: const Icon(
+              Icons.grid_on,
+              color: TColors.primary,
+              size: 24,
+            ),
+          ),
+          const Icon(
+            Icons.search,
+            color: TColors.primary,
+            size: 24,
+          ),
+          const Icon(
+            Icons.info_outline,
+            color: TColors.primary,
+            size: 24,
+          ),
         ],
       ),
     );

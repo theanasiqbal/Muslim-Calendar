@@ -292,13 +292,14 @@ class YearlyCalendar extends StatelessWidget {
                                                           lastGregorianDate);
 
                                               return Container(
-                                                margin: const EdgeInsets.all(1),
+                                                width: 20,
+                                                height: 20,
                                                 decoration: BoxDecoration(
                                                   color: isToday
                                                       ? TColors.primary
                                                       : Colors.transparent,
                                                   borderRadius:
-                                                      BorderRadius.circular(50),
+                                                      BorderRadius.circular(100),
                                                 ),
                                                 child: Center(
                                                   child: Text(

@@ -204,8 +204,8 @@ class _StackedCalendarState extends State<StackedCalendar> {
                                           CrossAxisAlignment.end,
                                       children: [
                                         Container(
-                                          width: TDeviceUtils.getScreenHeight() *.024,
-                                          height: TDeviceUtils.getScreenWidth(context) *.048,
+                                          width: 20,
+                                          height: 20,
                                           decoration: BoxDecoration(
                                             color: isToday
                                                 ? TColors.primary

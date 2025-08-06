@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 
 class HijriCalendarController extends GetxController {
-  int initialYearsToShow = 12;
+  int initialYearsToShow = 22; //year - 2
   var selectedDate = DateTime.now().obs;
   var hijriMonth = HijriCalendar.now().obs;
   final monthList = <DateTime>[].obs;
