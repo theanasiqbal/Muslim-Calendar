@@ -3,6 +3,7 @@ import '../common/widgets/BottomNavBar.dart';
 import '../common/widgets/customSnackbar.dart';
 import '../models/custom_DropDownItemModel.dart';
 import '../routes/app_routes.dart';
+import '../views/features/nav_views.dart';
 
 class IslamicSchoolController extends GetxController {
 
@@ -28,7 +29,7 @@ class IslamicSchoolController extends GetxController {
 
   continuePressed() {
     if (selectedPractice.isNotEmpty && selectedSchool.isNotEmpty) {
-      Get.offNamed(AppRoutes.bottomNavbar);
+      Get.offNamed(AppRoutes.navViews);
     } else {
       CustomSnackBar.showWarning(message: "Please select both thought of school & practice.");
     }

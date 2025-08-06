@@ -1,7 +1,13 @@
 import 'package:get/get.dart';
-import 'package:muslim_calendar/views/features/HomeScreen.dart';
+import 'package:muslim_calendar/views/features/Calender/CalenderViewsMainScreen.dart';
+import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
+import 'package:muslim_calendar/views/features/nav_views.dart';
 import 'package:muslim_calendar/views/splash/splash_screen.dart';
 import '../common/widgets/BottomNavBar.dart';
+import '../views/features/Calender/StackedCalendar.dart';
+import '../views/features/More/moreScreen.dart';
+import '../views/features/Prayer/prayerScreen.dart';
+import '../views/features/Qibla/qiblaScreen.dart';
 import '../views/onBoarding/location_permission_screen.dart';
 import '../views/onBoarding/islamic_belief_selection_screen.dart';
 import '../views/onBoarding/language_selection_screen.dart';
@@ -11,7 +17,7 @@ class AppPages {
   static final routes = [
     GetPage(
       name: AppRoutes.splashScreen,
-      page: () =>  SplashScreen(),
+      page: () => SplashScreen(),
     ),
     GetPage(
       name: AppRoutes.locationPermission,
@@ -19,15 +25,39 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.islamicSchoolSelection,
-      page: () =>  IslamicSchoolSelectionScreen(),
+      page: () => IslamicSchoolSelectionScreen(),
     ),
     GetPage(
       name: AppRoutes.languageSelection,
       page: () => const LanguageSelectionPage(),
     ),
     GetPage(
-      name: AppRoutes.bottomNavbar,
-      page: () => HomeScreen(),
+      name: AppRoutes.navViews,
+      page: () => NavViews(),
+    ),
+    GetPage(
+      name: AppRoutes.mainCalendarView,
+      page: () => CalenderViewsMainScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.yearlyCalendar,
+      page: () => YearlyCalendar(),
+    ),
+    GetPage(
+      name: AppRoutes.stackedCalendar,
+      page: () => const StackedCalendar(),
+    ),
+    GetPage(
+      name: AppRoutes.prayer,
+      page: () => const PrayerScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.qibla,
+      page: () => const QiblaScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.more,
+      page: () => const MoreScreen(),
     ),
   ];
 }

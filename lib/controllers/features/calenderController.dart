@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart';
 
 class HijriCalendarController extends GetxController {
   int initialYearsToShow = 12;
@@ -8,7 +7,10 @@ class HijriCalendarController extends GetxController {
   var hijriMonth = HijriCalendar.now().obs;
   final monthList = <DateTime>[].obs;
 
-  var hijriMonthsList = <HijriCalendar>[].obs;
+  final currentYear = HijriCalendar.now().hYear.obs;
+  final currentMonth = HijriCalendar.now().hMonth.obs;
+
+  final showCalendarType = true.obs;
 
 
   @override
@@ -17,24 +19,22 @@ class HijriCalendarController extends GetxController {
     generateMonths();
   }
 
+  void setHijriDate(int year, int month) {
+    currentYear.value = year;
+    currentMonth.value = month;
+    // Calculate approximate Gregorian date
+    final hijriDate = HijriCalendar()
+      ..hYear = year
+      ..hMonth = month
+      ..hDay = 15;
+    selectedDate.value = hijriDate.hijriToGregorian(year, month, 15);
+  }
 
   void generateMonths() {
     DateTime today = DateTime.now();
-    // Create a list of months (-12 to +12 months around current)
-    for (int i = -0; i <= initialYearsToShow; i++) {
-      HijriCalendar hijri = HijriCalendar.now();
-      for (int i = 0; i <= initialYearsToShow; i++) {
-        HijriCalendar month = HijriCalendar()
-          ..hYear = hijri.hYear
-          ..hMonth = ((hijri.hMonth + i - 1) % 12) + 1;
-
-        if (hijri.hMonth + i > 12) {
-          month.hYear += ((hijri.hMonth + i - 1) / 12).floor();
-        }
-
-        hijriMonthsList.add(month);
-      }
-
+    for (int i = -1; i <= initialYearsToShow; i++) {
+      DateTime month = DateTime(today.year, today.month + i);
+      monthList.add(month);
     }
   }
 

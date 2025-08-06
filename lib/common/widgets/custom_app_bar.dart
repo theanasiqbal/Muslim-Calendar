@@ -11,11 +11,14 @@ import 'customSnackbar.dart';
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showLeading;
-  const CustomAppBar({required this.title, this.showLeading = false});
+  final VoidCallback? onViewTypeTap;
+  const CustomAppBar(
+      {required this.title, this.showLeading = false, this.onViewTypeTap});
   // Initialize the controllers
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      // backgroundColor: TColors.,
       automaticallyImplyLeading: false,
       centerTitle: true,
       // leading: const Center(child: Text("1446")),
@@ -30,7 +33,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             children: [
               showLeading
                   ? InkWell(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
                       child: const Icon(Icons.arrow_back_outlined,
                           color: TColors.primary),
                     )
@@ -41,9 +46,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       .titleMedium
                       ?.copyWith(color: TColors.primary)),
               const Spacer(),
-              const Icon(
-                Icons.grid_on,
-                color: TColors.primary,
+              InkWell(
+                onTap: onViewTypeTap,
+                child: const Icon(
+                  Icons.grid_on,
+                  color: TColors.primary,
+                ),
               ),
               const Icon(
                 Icons.search,

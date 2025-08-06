@@ -21,7 +21,7 @@ class TTextTheme {
 
     labelLarge: const TextStyle().copyWith(fontSize: 12.0, fontWeight: FontWeight.w800, color: TColors.dark),
     labelMedium: const TextStyle().copyWith(fontSize: 12.0, fontWeight: FontWeight.normal, color: TColors.dark),
-    labelSmall: const TextStyle().copyWith(fontSize: 12.0, fontWeight: FontWeight.w500, color: TColors.dark.withOpacity(0.5)),
+    labelSmall: const TextStyle().copyWith(fontSize: 12.0, fontWeight: FontWeight.normal, color: TColors.dark.withOpacity(0.5)),
   );
 
   /// Customizable Dark Text Theme
