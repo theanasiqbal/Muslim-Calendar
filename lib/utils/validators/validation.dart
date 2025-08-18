@@ -1,62 +1,110 @@
+class ValidationUtils {
 
-class TValidator {
-  static String? validateEmail(String? value) {
+  // Regex patterns for validation
+  static final RegExp titleRegExp = RegExp(r'^[a-zA-Z0-9\s\-_,.]{3,100}$');
+  static final RegExp locationRegExp = RegExp(r'^[a-zA-Z0-9\s\-,.]{5,200}$');
+  static final RegExp tagRegExp = RegExp(r'^[a-zA-Z0-9\s\-_#]{0,30}$');
+  static final RegExp notesRegExp = RegExp(r'^[\s\S]{0,1000}$');
+
+  // Validate Full Name
+  String? validateFullName(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Email is required.';
+      return 'Please enter your full name';
     }
-
-    // Regular expression for email validation
-    final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-
-    if (!emailRegExp.hasMatch(value)) {
-      return 'Invalid email address.';
+    // Regex for full name (allows letters and spaces)
+    if (!RegExp(r'^[a-zA-Z ]+$').hasMatch(value)) {
+      return 'Full name can only contain letters and spaces';
     }
-
     return null;
   }
 
-  static String? validatePassword(String? value) {
+  // Validate Phone Number
+  String? validatePhoneNumber(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required.';
+      return 'Please enter your phone number';
     }
-
-    // Check for minimum password length
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters long.';
+    // Regex for phone number (10 digits)
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(value)) {
+      return 'Phone number must be 10 digits';
     }
-
-    // Check for uppercase letters
-    if (!value.contains(RegExp(r'[A-Z]'))) {
-      return 'Password must contain at least one uppercase letter.';
-    }
-
-    // Check for numbers
-    if (!value.contains(RegExp(r'[0-9]'))) {
-      return 'Password must contain at least one number.';
-    }
-
-    // Check for special characters
-    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
-      return 'Password must contain at least one special character.';
-    }
-
     return null;
   }
 
-  static String? validatePhoneNumber(String? value) {
+  // Validate Email
+  String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Phone number is required.';
+      return 'Please enter your email';
     }
-
-    // Regular expression for phone number validation (assuming a 10-digit US phone number format)
-    final phoneRegExp = RegExp(r'^\d{10}$');
-
-    if (!phoneRegExp.hasMatch(value)) {
-      return 'Invalid phone number format (10 digits required).';
+    // Regex for email validation
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+      return 'Please enter a valid email address';
     }
-
     return null;
   }
 
-// Add more custom validators as needed for your specific requirements.
+  // Validate Password
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your password';
+    }
+    // Regex for password (at least 6 characters, 1 uppercase, 1 lowercase, 1 number)
+    if (!RegExp(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{6,}$').hasMatch(value)) {
+      return 'Password must be at least 6 characters long and include 1 uppercase, 1 lowercase, and 1 number';
+    }
+    return null;
+  }
+
+  String? validateLoginPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your password';
+    }
+    // Regex for password (at least 6 characters, 1 uppercase, 1 lowercase, 1 number)
+    return null;
+  }
+
+  // Validate Confirm Password
+  String? validateConfirmPassword(String? value, String password) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password';
+    }
+    // Check if the password and confirm password match
+    if (value != password) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
+
+  String? validateTitle(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Event title is required';
+    }
+    if (!titleRegExp.hasMatch(value)) {
+      return 'Title must be 3-100 characters (letters, numbers, spaces, -_,.)';
+    }
+    return null;
+  }
+
+  String? validateLocation(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Location is required';
+    }
+    if (!locationRegExp.hasMatch(value)) {
+      return 'Enter a valid location (5-200 characters)';
+    }
+    return null;
+  }
+
+  String? validateTag(String? value) {
+    if (value != null && value.isNotEmpty && !tagRegExp.hasMatch(value)) {
+      return 'Tag can only contain alphanumeric characters, spaces, -_# (max 30)';
+    }
+    return null;
+  }
+
+  String? validateNotes(String? value) {
+    if (value != null && !notesRegExp.hasMatch(value)) {
+      return 'Notes cannot exceed 1000 characters';
+    }
+    return null;
+  }
 }

@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
-import '../common/widgets/BottomNavBar.dart';
-import '../common/widgets/customSnackbar.dart';
-import '../models/custom_DropDownItemModel.dart';
-import '../routes/app_routes.dart';
-import '../views/features/nav_views.dart';
+import '../../../common/widgets/BottomNavBar.dart';
+import '../../../common/widgets/customSnackbar.dart';
+import '../../../models/custom_DropDownItemModel.dart';
+import '../../../routes/app_routes.dart';
+import '../../../views/features/nav_views.dart';
 
 class IslamicSchoolController extends GetxController {
 

@@ -5,7 +5,7 @@ import '../../common/widgets/onBoarding/buildHeaderText.dart';
 import '../../common/widgets/customDropDrown.dart';
 import '../../common/widgets/onBoarding/onBoardingIcon.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
-import '../../controllers/islamic_school_controller.dart';
+import '../../controllers/onBoardingControllers/islamic_school_controller.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/image_strings.dart';
 import '../../utils/constants/text_strings.dart';
@@ -52,6 +52,7 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 5,),
               CustomDropdownWithImage(
+                color: TColors.white,
                 selectedValue: controller.selectedPractice,
                 items: controller.practices,
                 hintText: 'tSelect'.tr,

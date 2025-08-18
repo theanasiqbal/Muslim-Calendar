@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/islamic_school_controller.dart';
+import '../../controllers/onBoardingControllers/islamic_school_controller.dart';
 
 class IslamicSchoolSelector extends StatelessWidget {
   IslamicSchoolSelector({super.key});

@@ -11,9 +11,13 @@ import 'customSnackbar.dart';
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showLeading;
+  final bool showOtherIcons;
   final VoidCallback? onViewTypeTap;
   const CustomAppBar(
-      {required this.title, this.showLeading = false, this.onViewTypeTap});
+      {required this.title,
+      this.showLeading = false,
+      this.showOtherIcons = true,
+      this.onViewTypeTap});
   // Initialize the controllers
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   .textTheme
                   .titleMedium
                   ?.copyWith(color: TColors.primary)),
-          const Spacer(flex: 2,),
+          const Spacer(
+            flex: 2,
+          ),
           Align(
             alignment: Alignment.topCenter,
             child: Image.asset(
@@ -50,24 +56,32 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           const Spacer(),
-          InkWell(
-            onTap: onViewTypeTap,
-            child: const Icon(
-              Icons.grid_on,
-              color: TColors.primary,
-              size: 24,
-            ),
-          ),
-          const Icon(
-            Icons.search,
-            color: TColors.primary,
-            size: 24,
-          ),
-          const Icon(
-            Icons.info_outline,
-            color: TColors.primary,
-            size: 24,
-          ),
+          showOtherIcons
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  spacing: 8,
+                  children: [
+                    InkWell(
+                      onTap: onViewTypeTap,
+                      child: const Icon(
+                        Icons.grid_on,
+                        color: TColors.primary,
+                        size: 24,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.search,
+                      color: TColors.primary,
+                      size: 24,
+                    ),
+                    const Icon(
+                      Icons.info_outline,
+                      color: TColors.primary,
+                      size: 24,
+                    ),
+                  ],
+                )
+              : const Expanded(flex: 2, child: SizedBox.shrink()),
         ],
       ),
     );

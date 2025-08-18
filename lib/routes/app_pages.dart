@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 import 'package:muslim_calendar/views/features/Calender/CalenderViewsMainScreen.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import 'package:muslim_calendar/views/features/nav_views.dart';
-import 'package:muslim_calendar/views/splash/splash_screen.dart';
+import 'package:muslim_calendar/views/onBoarding/splash_screen.dart';
 import '../common/widgets/BottomNavBar.dart';
 import '../views/features/Calender/StackedCalendar.dart';
 import '../views/features/More/moreScreen.dart';

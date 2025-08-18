@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../routes/app_routes.dart';
-import '../../utils/constants/colors.dart';
-import '../../utils/constants/image_strings.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../utils/constants/colors.dart';
+import '../../../../utils/constants/image_strings.dart';
 
 class SplashController extends GetxController {
   final backgroundColor = TColors.primary.obs;

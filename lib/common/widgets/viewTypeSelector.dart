@@ -37,6 +37,7 @@ class ViewTypePopup extends StatelessWidget {
             return InkWell(
               onTap: () {
                 controller.setViewType(item['label']);
+                Get.back();
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

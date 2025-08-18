@@ -28,11 +28,10 @@ class ActionButtonWidget extends StatelessWidget {
     return Obx(() {
       return SizedBox(
         width: double.infinity,
-        height: 56,
         child: ElevatedButton(
           style: ButtonStyle(
             backgroundColor: MaterialStateProperty.resolveWith<Color>(
-                  (states) {
+              (states) {
                 return backgroundColor ?? TColors.primary;
               },
             ),
@@ -51,13 +50,13 @@ class ActionButtonWidget extends StatelessWidget {
           child: controller.isLoading.value
               ? const TCircularLoader()
               : Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: textColor ?? Colors.white,
-            ),
-          ),
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: textColor ?? Colors.white,
+                ),
+              ),
         ),
       );
     });

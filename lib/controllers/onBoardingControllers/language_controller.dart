@@ -2,10 +2,10 @@ import 'dart:ui';
 
 import 'package:get/get.dart';
 
-import '../common/widgets/customSnackbar.dart';
-import '../models/custom_DropDownItemModel.dart';
-import '../routes/app_routes.dart';
-import '../utils/constants/image_strings.dart';
+import '../../../common/widgets/customSnackbar.dart';
+import '../../../models/custom_DropDownItemModel.dart';
+import '../../../routes/app_routes.dart';
+import '../../../utils/constants/image_strings.dart';
 
 class LanguageController extends GetxController {
   var selectedLanguage = ''.obs;

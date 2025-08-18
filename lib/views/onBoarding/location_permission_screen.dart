@@ -5,7 +5,7 @@ import '../../common/widgets/customSnackbar.dart';
 import '../../common/widgets/onBoarding/buildHeaderText.dart';
 import '../../common/widgets/onBoarding/onBoardingIcon.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
-import '../../controllers/location_permission_controller.dart';
+import '../../controllers/onBoardingControllers/location_permission_controller.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/image_strings.dart';
 

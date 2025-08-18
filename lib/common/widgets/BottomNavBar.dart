@@ -31,8 +31,8 @@ class CustomBottomNavBar extends StatelessWidget {
                     _buildNavItem('solar-calendar.svg', 'Calendar', 0),
                     _buildNavItem('prayer-times.svg', 'Prayers', 1),
                     const SizedBox(width: 60), // space for floating button
-                    _buildNavItem('kaaba.svg', 'Qibla', 2),
-                    _buildNavItem('clipboard-more.svg', 'More', 3),
+                    _buildNavItem('kaaba.svg', 'Qibla', 3),
+                    _buildNavItem('clipboard-more.svg', 'More', 4),
                   ],
                 ),
               ),
@@ -42,7 +42,7 @@ class CustomBottomNavBar extends StatelessWidget {
                 top: -25,
                 left: MediaQuery.of(context).size.width / 2 - 25,
                 child: GestureDetector(
-                  onTap: () => controller.changeTab(4),
+                  onTap: () => controller.changeTab(2),
                   child: Container(
                     height: 80,
                     width: 80,

@@ -3,35 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:muslim_calendar/views/features/Calender/StackedCalendar.dart';
+import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
+import 'DetailedCalendar.dart';
 
 class CalenderViewsMainScreen extends StatelessWidget {
   final ViewTypeController controller = Get.put(ViewTypeController());
 
-
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        appBar: CustomAppBar(
-            title: "1447",
-            showLeading: false,
-            onViewTypeTap: () {
-              showViewTypeMenu(Get.context!);
-            }),
-        body: Obx(() {
+    return Scaffold(
+      appBar: CustomAppBar(
+          title: "1447",
+          showLeading: false,
+          onViewTypeTap: () {
+            showViewTypeMenu(Get.context!);
+          }),
+      body: SafeArea(
+        child: Obx(() {
           switch (controller.selectedViewType.value) {
             case "Compact":
-              return Center(child: Text("Compact View"));
+              return CompactCalendar();
             case "Stacked":
               return const StackedCalendar(); // use your custom widget here
             case "Details":
-              return Center(child: Text("Details View"));
+              return  DetailedCalendar();
             case "List":
             default:
               return YearlyCalendar();

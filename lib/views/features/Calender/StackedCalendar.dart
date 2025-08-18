@@ -204,33 +204,33 @@ class _StackedCalendarState extends State<StackedCalendar> {
                                           CrossAxisAlignment.end,
                                       children: [
                                         Container(
-                                          width: 20,
-                                          height: 20,
                                           decoration: BoxDecoration(
                                             color: isToday
                                                 ? TColors.primary
                                                 : null,
                                             borderRadius:
-                                                BorderRadius.circular(50),
+                                            BorderRadius.circular(50),
                                           ),
-                                          child: Center(
+                                          child: Padding(
+                                            padding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 3.0),
                                             child: Text(
-                                              controller.showCalendarType.value
+                                              controller.showCalendarType
+                                                  .value
                                                   ? '${currentHijri.hDay}'
                                                   : '${currentDate.day}',
                                               style: TextStyle(
                                                 color: isToday
                                                     ? TColors.white
                                                     : null,
-                                                fontSize: 15,
+                                                fontSize: 14,
                                                 fontFamily: 'PublicSans',
                                               ),
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(
-                                          width: 2,
-                                        ),
+                                        const SizedBox(width: 2),
                                         Text(
                                           controller.showCalendarType.value
                                               ? '${currentDate.day}'

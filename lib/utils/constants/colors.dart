@@ -35,6 +35,9 @@ class TColors {
   static const Color warning = Color(0xFFFF9A33);
   static const Color info = Color(0xFF1976D2);
 
+  // Events Color Code
+  static const Color allDayEvent = Color(0xFF9104FF);
+
   // Neutral Shades
   static const Color black = Color(0xFF232323);
   static const Color darkerGrey = Color(0xFF4F4F4F);
@@ -45,6 +48,7 @@ class TColors {
   static const Color lightSoftGrey = Color(0xFFFAFAFA);
   static const Color lightGrey = Color(0xFFF9F9F9);
   static const Color white = Color(0xFFFFFFFF);
+  static const Color transparent = Color(0xFFFFFF);
 
 }
 

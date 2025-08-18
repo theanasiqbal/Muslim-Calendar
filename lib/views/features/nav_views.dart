@@ -8,6 +8,7 @@ import '../../common/widgets/BottomNavBar.dart';
 import '../../controllers/commonControllers/navController.dart';
 import 'Calender/CalenderViewsMainScreen.dart';
 import 'Calender/yearlyCalender.dart';
+import 'Event/createEventScreen.dart';
 
 class NavViews extends StatelessWidget {
   final NavController controller = Get.put(NavController());
@@ -15,6 +16,7 @@ class NavViews extends StatelessWidget {
   final List<Widget> screens = [
     CalenderViewsMainScreen(),
     const PrayerScreen(),
+    CreateEventScreen(),
     const QiblaScreen(),
     const MoreScreen()
   ];

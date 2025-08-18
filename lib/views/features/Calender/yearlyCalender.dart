@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
-import 'package:muslim_calendar/common/widgets/BottomNavBar.dart';
-import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../utils/constants/colors.dart';

@@ -5,7 +5,7 @@ import '../../common/widgets/onBoarding/buildHeaderText.dart';
 import '../../common/widgets/customDropDrown.dart';
 import '../../common/widgets/onBoarding/onBoardingIcon.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
-import '../../controllers/language_controller.dart';
+import '../../controllers/onBoardingControllers/language_controller.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/image_strings.dart';
 import '../../utils/constants/text_strings.dart';
@@ -45,6 +45,7 @@ class LanguageSelectionPage extends StatelessWidget {
               ),
               const SizedBox(height: 5,),
               CustomDropdownWithImage(
+                color: TColors.white,
                 selectedValue: controller.selectedLanguage,
                 items: controller.languages,
                 hintText: 'tSelect'.tr,
