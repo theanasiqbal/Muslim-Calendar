@@ -12,6 +12,8 @@ class CustomDropdownWithImage extends StatelessWidget {
   final List<DropdownItemModel> items;
   final String hintText;
   final Color color;
+  final bool showFLag;
+  final double fontSize;
   final void Function(String?) onChanged;
 
   const CustomDropdownWithImage({
@@ -21,19 +23,22 @@ class CustomDropdownWithImage extends StatelessWidget {
     required this.hintText,
     required this.color,
     required this.onChanged,
+    this.showFLag = true,
+    this.fontSize = 16,
   });
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       return DropdownButtonFormField<String>(
-        isExpanded: true, // This ensures the dropdown button expands to fill available space
+        isExpanded:
+            true, // This ensures the dropdown button expands to fill available space
         decoration: InputDecoration(
           filled: true,
           fillColor: color,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide:  const BorderSide(width: 1.5, color: TColors.primary),
+            borderSide: const BorderSide(width: 1.5, color: TColors.primary),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
@@ -61,17 +66,23 @@ class CustomDropdownWithImage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (item.imagePath.isNotEmpty) ...[
-                    TIconSvg.buildSvgPicture(
-                      src: item.imagePath,
-                      height: 20,
-                    ),
+                    showFLag
+                        ? TIconSvg.buildSvgPicture(
+                            src: item.imagePath,
+                            height: 20,
+                          )
+                        : const SizedBox.shrink(),
                     const SizedBox(width: 10),
                   ],
-                  Expanded( // This makes the Text widget flexible
+                  Expanded(
+                    // This makes the Text widget flexible
                     child: Text(
                       item.label,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleSmall!
+                          .copyWith(fontSize: fontSize),
                       maxLines: 1, // Ensure text stays on one line
                     ),
                   ),

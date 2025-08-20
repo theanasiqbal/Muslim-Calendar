@@ -1,5 +1,8 @@
 class AppRoutes {
   static const splashScreen = '/';
+  static const loginScreen = '/login';
+  static const registerScreen = '/register';
+  static const otpScreen = '/otp';
   static const locationPermission = '/location-permission';
   static const islamicSchoolSelection = '/islamic-school-selection';
   static const languageSelection = '/language-selection';
@@ -8,6 +11,7 @@ class AppRoutes {
   static const yearlyCalendar = '/yearly-calendar';
   static const stackedCalendar = '/stackedCalendar';
   static const prayer = '/prayer';
+  static const prayerSettings = '/prayerSettings';
   static const qibla = '/qibla';
   static const more = '/more';
 }

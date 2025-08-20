@@ -47,9 +47,9 @@ class ValidationUtils {
     if (value == null || value.isEmpty) {
       return 'Please enter your password';
     }
-    // Regex for password (at least 6 characters, 1 uppercase, 1 lowercase, 1 number)
-    if (!RegExp(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{6,}$').hasMatch(value)) {
-      return 'Password must be at least 6 characters long and include 1 uppercase, 1 lowercase, and 1 number';
+    // Regex for password (at least 8 characters, 1 uppercase, 1 lowercase, 1 number)
+    if (!RegExp(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$').hasMatch(value)) {
+      return 'Password must be at least 8 characters long and include 1 uppercase, 1 lowercase, and 1 number';
     }
     return null;
   }

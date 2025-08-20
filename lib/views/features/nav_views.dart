@@ -16,9 +16,9 @@ class NavViews extends StatelessWidget {
   final List<Widget> screens = [
     CalenderViewsMainScreen(),
     const PrayerScreen(),
-    CreateEventScreen(),
+    const CreateEventScreen(),
     const QiblaScreen(),
-    const MoreScreen()
+    MoreScreen()
   ];
 
   @override

@@ -2,18 +2,20 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:geolocator/geolocator.dart';
+
+import '../../utils/helpers/location_Helper.dart';
+
 
 class QiblaController extends GetxController {
-  final qiblaDirection = RxDouble(0.0); // Locked Kaaba direction
-  final currentHeading = RxDouble(0.0); // Real-time heading
+  final qiblaDirection = RxDouble(0.0);
+  final currentHeading = RxDouble(0.0);
   final angleDifference = RxDouble(0.0);
   final isAligned = false.obs;
   final loading = true.obs;
+
   var position;
-  // final cityPosition = Rxn<Position>();
   final city = ''.obs;
 
   bool isQiblahLocked = false;
@@ -24,24 +26,24 @@ class QiblaController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _initLocationAndCompass().then((position) {
-      fetchCityFromCoordinates(position.latitude, position.longitude);
-    });
+    initQibla();
   }
 
-  Future<Position> _initLocationAndCompass() async {
+  Future<void> initQibla() async {
     loading.value = true;
-
     try {
-      final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        await Geolocator.requestPermission();
+      position = await LocationService.getCurrentPosition();
+      if (position == null) {
+        loading.value = false;
+        return;
       }
 
-      position = await Geolocator.getCurrentPosition();
+      city.value = await LocationService.getCityFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
 
-      final targetDirection =
-      _calculateQiblaDirection(position.latitude, position.longitude);
+      final targetDirection = _calculateQiblaDirection(position.latitude, position.longitude);
 
       _qiblahSubscription = FlutterQiblah.qiblahStream.listen((event) {
         currentHeading.value = event.direction;
@@ -60,22 +62,11 @@ class QiblaController extends GetxController {
         } else {
           hasVibrated = false;
         }
-
-        print("Qibla: ${qiblaDirection.value.toStringAsFixed(2)}, "
-            "Heading: ${currentHeading.value.toStringAsFixed(2)}, "
-            "Diff: ${diff.toStringAsFixed(2)}, "
-            "Aligned: ${isAligned.value}");
       });
-
-      return position; // ✅ You must return this
-    } catch (e) {
-      print("Error initializing Qibla: $e");
-      rethrow;
     } finally {
       loading.value = false;
     }
   }
-
 
   double _calculateQiblaDirection(double lat, double lng) {
     const kaabaLat = 21.4225;
@@ -102,37 +93,9 @@ class QiblaController extends GetxController {
   double _toDegrees(double radian) => radian * (180 / math.pi);
 
   void doVibrate() {
-    // You can use Get.dialog or Get.snackbar here if needed
     if (!hasVibrated) {
-      HapticFeedback.heavyImpact(); // Add vibration
+      HapticFeedback.heavyImpact();
       hasVibrated = true;
-
-      print("🧭 Aligned with Qibla!");
-    }
-  }
-
-  Future<void> fetchCityFromCoordinates(double lat, double long) async {
-    try {
-      final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        await Geolocator.requestPermission();
-      }
-
-      final placemarks = await placemarkFromCoordinates(
-        lat,
-        long,
-      );
-
-
-
-      if (placemarks.isNotEmpty) {
-        city.value = placemarks.first.locality ?? 'Unknown';
-      } else {
-        city.value = 'Unknown';
-      }
-    } catch (e) {
-      print("City fetch error: $e");
-      city.value = 'Unknown';
     }
   }
 

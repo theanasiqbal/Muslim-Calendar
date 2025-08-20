@@ -145,18 +145,14 @@ class TImages {
   static const String userProfileImage2 = "assets/images/reviews/review_profile_image_2.jpeg";
   static const String userProfileImage3 = "assets/images/reviews/review_profile_image_3.jpeg";
 
-  //Banners
-  static const String promoBanner1 = "assets/images/products/promo-banner-1.png";
-  static const String promoBanner2 = "assets/images/products/promo-banner-2.png";
-  static const String promoBanner3 = "assets/images/products/promo-banner-3.png";
-  static const String banner1 = "assets/images/banners/banner_1.jpg";
-  static const String banner2 = "assets/images/banners/banner_2.jpg";
-  static const String banner3 = "assets/images/banners/banner_3.jpg";
-  static const String banner4 = "assets/images/banners/banner_4.jpg";
-  static const String banner5 = "assets/images/banners/banner_5.jpg";
-  static const String banner6 = "assets/images/banners/banner_6.jpg";
-  static const String banner7 = "assets/images/banners/banner_7.jpg";
-  static const String banner8 = "assets/images/banners/banner_8.jpg";
+  //settings
+  static const String password = "assets/icons/settingIcon/password.svg";
+  static const String notification = "assets/icons/settingIcon/notifications.svg";
+  static const String termsConditions = "assets/icons/settingIcon/terms.svg";
+  static const String privacyPolicy = "assets/icons/settingIcon/privacy.svg";
+  static const String about = "assets/icons/settingIcon/about.svg";
+  static const String feedback = "assets/icons/settingIcon/feedback.svg";
+  static const String deleteAccount = "assets/icons/settingIcon/delete.svg";
 
 
   //Profile

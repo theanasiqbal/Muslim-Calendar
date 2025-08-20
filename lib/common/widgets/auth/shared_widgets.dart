@@ -1,0 +1,271 @@
+// shared_widgets.dart
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
+import 'package:muslim_calendar/common/widgets/customDropDrown.dart';
+import 'package:muslim_calendar/controllers/onBoardingControllers/language_controller.dart';
+import 'package:muslim_calendar/models/custom_DropDownItemModel.dart';
+import 'package:muslim_calendar/utils/constants/colors.dart';
+import 'package:muslim_calendar/utils/constants/image_strings.dart';
+import 'package:muslim_calendar/utils/constants/sizes.dart';
+
+import '../onBoarding/customFormField.dart';
+
+class AuthHeader extends StatelessWidget {
+  const AuthHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final languageController = Get.put(LanguageController());
+
+    return Row(
+      spacing: 4,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Image.asset(
+          TImages.lightAppLogo,
+          height: 40,
+        ),
+        Expanded(
+          child: Text(
+            "MUSLIM CALENDAR",
+            textAlign: TextAlign.start,
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(height: 1),
+          ),
+        ),
+        Expanded(
+          flex: 2,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: 4,
+            children: [
+              _buildLocationButton(context),
+              _buildLanguageDropdown(context, languageController),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationButton(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+          color: TColors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(width: 2, color: TColors.grey)),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.4),
+      child: Row(
+        spacing: 4,
+        children: [
+          const Icon(Icons.location_on, size: 14),
+          Text(
+            "Srinagar",
+            style:
+                Theme.of(context).textTheme.titleSmall!.copyWith(fontSize: 12),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageDropdown(
+      BuildContext context, LanguageController controller) {
+    return Obx(
+      () => Container(
+        decoration: BoxDecoration(
+          color: TColors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(width: 2, color: TColors.grey),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<DropdownItemModel>(
+            value: controller.languages.firstWhere(
+              (item) => item.label == controller.selectedLanguage.value,
+              orElse: () => controller.languages.first,
+            ),
+            items: controller.languages.map((DropdownItemModel item) {
+              return DropdownMenuItem<DropdownItemModel>(
+                value: item,
+                child: Text(
+                  item.label,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall!
+                      .copyWith(fontSize: 12),
+                ),
+              );
+            }).toList(),
+            onChanged: (DropdownItemModel? newValue) {
+              if (newValue != null) {
+                controller.selectedLanguage.value = newValue.label;
+              }
+            },
+            isDense: true,
+            iconSize: 18,
+            style: const TextStyle(color: Colors.black),
+            dropdownColor: Colors.white,
+            elevation: 1,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AuthFormField extends StatelessWidget {
+  final String label;
+  final TextEditingController controller;
+  final String? Function(String?)? validator;
+  final bool isPassword;
+  final TextInputType? keyboardType;
+
+  const AuthFormField({
+    super.key,
+    required this.label,
+    required this.controller,
+    required this.validator,
+    this.isPassword = false,
+    this.keyboardType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label),
+        const SizedBox(height: 6),
+        CustomFormField(
+          isPassword: isPassword,
+          color: TColors.primary.withValues(alpha: .2),
+          controller: controller,
+          labelText: '',
+          keyboardType: keyboardType ?? TextInputType.text,
+          validator: validator,
+          maxLines: 1,
+        ),
+        const SizedBox(height: TSizes.spaceBtwInputFields),
+      ],
+    );
+  }
+}
+
+class AuthSocialButtons extends StatelessWidget {
+  final String title;
+  final VoidCallback? onGooglePressed;
+  final VoidCallback? onApplePressed;
+
+  const AuthSocialButtons({
+    super.key,
+    required this.title,
+    this.onGooglePressed,
+    this.onApplePressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Center(
+          child: Text(
+            'Or $title with',
+            style: const TextStyle(color: Colors.grey),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildSocialButton(
+                context: context,
+                iconPath: 'assets/icons/icon_google.svg',
+                label: 'Google',
+                onPressed: onGooglePressed,
+              ),
+              const SizedBox(width: TSizes.spaceBtwInputFields),
+              _buildSocialButton(
+                context: context,
+                iconPath: 'assets/icons/icon_apple.svg',
+                label: 'Apple',
+                onPressed: onApplePressed,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSocialButton({
+    required BuildContext context,
+    required String iconPath,
+    required String label,
+    VoidCallback? onPressed,
+  }) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Colors.grey),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            TIconSvg.buildSvgPicture(src: iconPath),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style:
+                  Theme.of(context).textTheme.titleMedium!.copyWith(height: 1),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AuthFooterText extends StatelessWidget {
+  final String text;
+  final String actionText;
+  final VoidCallback onActionPressed;
+
+  const AuthFooterText({
+    super.key,
+    required this.text,
+    required this.actionText,
+    required this.onActionPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: TextSpan(
+        text: text,
+        style: Theme.of(context).textTheme.titleSmall!.copyWith(fontSize: 12),
+        children: <TextSpan>[
+          TextSpan(
+            text: actionText,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              decoration: TextDecoration.underline,
+            ),
+            recognizer: TapGestureRecognizer()..onTap = onActionPressed,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -50,6 +50,7 @@ class LanguageSelectionPage extends StatelessWidget {
                 items: controller.languages,
                 hintText: 'tSelect'.tr,
                 onChanged: (value) {
+                  print(value);
                   if (value != null) controller.setLanguage(value: value);
                 },
               ),

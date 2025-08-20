@@ -12,17 +12,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showLeading;
   final bool showOtherIcons;
+  final bool showDarkLogo;
+  final int spacing;
+  final Color bgColor;
   final VoidCallback? onViewTypeTap;
-  const CustomAppBar(
-      {required this.title,
-      this.showLeading = false,
-      this.showOtherIcons = true,
-      this.onViewTypeTap});
+  const CustomAppBar({
+    required this.title,
+    this.showLeading = false,
+    this.showOtherIcons = true,
+    this.showDarkLogo = false,
+    this.spacing = 2,
+    this.bgColor = TColors.transparent,
+    this.onViewTypeTap,
+  });
   // Initialize the controllers
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      // backgroundColor: TColors.,
+      backgroundColor: bgColor,
       automaticallyImplyLeading: false,
       centerTitle: true,
       // leading: const Center(child: Text("1446")),
@@ -45,13 +52,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   .textTheme
                   .titleMedium
                   ?.copyWith(color: TColors.primary)),
-          const Spacer(
-            flex: 2,
+          Spacer(
+            flex: spacing,
           ),
           Align(
             alignment: Alignment.topCenter,
             child: Image.asset(
-              'assets/splash_images/light-AppLogo-appBar.png',
+              showDarkLogo ? 'assets/splash_images/dark-AppLogo.png' : 'assets/splash_images/light-AppLogo-appBar.png' ,
               height: 34,
             ),
           ),

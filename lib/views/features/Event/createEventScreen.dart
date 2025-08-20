@@ -12,6 +12,7 @@ import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/ActionButtonController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/features/event_controller/eventController.dart';
+import '../../../routes/app_routes.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/sizes.dart';
@@ -595,15 +596,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           Expanded(
             child: _buildTab(
               text: "Event",
-              isSelected: !_controller.isRemainder.value,
-              onTap: () => _controller.isRemainder.value = false,
+              isSelected: _controller.isRemainder.value,
+              onTap: () => _controller.isRemainder.value = true,
             ),
           ),
           Expanded(
             child: _buildTab(
               text: "Remainder",
-              isSelected: _controller.isRemainder.value,
-              onTap: () => _controller.isRemainder.value = true,
+              isSelected: !_controller.isRemainder.value,
+              onTap: () => _controller.isRemainder.value = false,
             ),
           ),
         ],
@@ -668,7 +669,9 @@ class showLoginBanner extends StatelessWidget {
             ActionButtonWidget(
               backgroundColor: TColors.primary,
               title: 'Bismillah, let’s begin',
-              onPressed: () async {},
+              onPressed: () async {
+                Get.offNamed(AppRoutes.loginScreen);
+              },
               controller: buttonController1,
             ),
           ],
