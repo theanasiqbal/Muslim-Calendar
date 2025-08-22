@@ -3,15 +3,30 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import '../../../common/widgets/CustomGraidentLine.dart';
+import '../../../common/widgets/custom_app_bar.dart';
+import '../../../common/widgets/viewTypeSelector.dart';
+import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../utils/constants/colors.dart';
 
 class CompactCalendar extends StatelessWidget {
   final HijriCalendarController controller = Get.put(HijriCalendarController());
+  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: CustomAppBar(
+          title: "1447",
+          showLeading: true,
+          showSearch: true,
+          onLeadingTap: () {
+            viewTypeController.setViewType('');
+            Get.clearRouteTree();
+          },
+          onViewTypeTap: () {
+            showViewTypeMenu(Get.context!);
+          }),
       body: Column(
         children: [
           // Week Days Row

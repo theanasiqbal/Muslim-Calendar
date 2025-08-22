@@ -9,6 +9,7 @@ class TColors {
   // Text colors
   static const Color textPrimary = Color(0xFF333333);
   static const Color textSecondary = Color(0xFF6C757D);
+  static const Color textHintColor = Color(0xFF9D9D9D);
   static const Color textWhite = Colors.white;
 
   // Background colors

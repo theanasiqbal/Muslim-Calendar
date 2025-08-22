@@ -16,11 +16,11 @@ class PrayerScreen extends StatelessWidget {
     final PrayerController controller = Get.put(PrayerController());
 
     return Scaffold(
-      appBar: const CustomAppBar(
+      appBar:  CustomAppBar(
         title: "",
         showLeading: false,
         showOtherIcons: false,
-        spacing: 3,
+        // spacing: 3,
       ),
       body: SafeArea(
         child: Obx(() {

@@ -1,73 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:marquee/marquee.dart';
 
 import '../../utils/constants/colors.dart';
 import '../../utils/device/device_utility.dart';
-import '../../utils/local_storage/storage_utility.dart';
-import 'TIconSvg.dart';
-import 'customSnackbar.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final bool showSearch;
   final bool showLeading;
   final bool showOtherIcons;
   final bool showDarkLogo;
-  final int spacing;
   final Color bgColor;
   final VoidCallback? onViewTypeTap;
-  const CustomAppBar({
+  final VoidCallback? onLeadingTap;
+
+  CustomAppBar({
     required this.title,
     this.showLeading = false,
+    this.showSearch = false,
     this.showOtherIcons = true,
     this.showDarkLogo = false,
-    this.spacing = 2,
     this.bgColor = TColors.transparent,
     this.onViewTypeTap,
+    this.onLeadingTap,
   });
-  // Initialize the controllers
+
   @override
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor: bgColor,
       automaticallyImplyLeading: false,
       centerTitle: true,
-      // leading: const Center(child: Text("1446")),
-      title: Row(
-        spacing: 10,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          showLeading
-              ? InkWell(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(Icons.arrow_back_outlined,
-                      color: TColors.primary),
-                )
-              : const SizedBox.shrink(),
-          Text(title,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(color: TColors.primary)),
-          Spacer(
-            flex: spacing,
-          ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: Image.asset(
-              showDarkLogo ? 'assets/splash_images/dark-AppLogo.png' : 'assets/splash_images/light-AppLogo-appBar.png' ,
+      title: SizedBox(
+        width: double.infinity,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Leading icon (left aligned)
+            Positioned(
+              left: 0,
+              child: showLeading
+                  ? InkWell(
+                      onTap: onLeadingTap ?? Get.back,
+                      child: const Icon(
+                        Icons.arrow_back_outlined,
+                        color: TColors.primary,
+                      ),
+                    )
+                  : const SizedBox(width: 24),
+            ),
+
+            // Centered logo
+            Image.asset(
+              showDarkLogo
+                  ? 'assets/splash_images/dark-AppLogo.png'
+                  : 'assets/splash_images/light-AppLogo-appBar.png',
               height: 34,
             ),
-          ),
-          const Spacer(),
-          showOtherIcons
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  spacing: 8,
-                  children: [
+
+            // Title text (centered but behind logo)
+            Positioned(
+              left: 40,
+              child: showLeading
+                  ? Text(
+                      title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(color: TColors.primary),
+                    )
+                  : const SizedBox(width: 24),
+            ),
+
+            // Action icons (right aligned)
+            Positioned(
+              right: 0,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (showOtherIcons)
                     InkWell(
                       onTap: onViewTypeTap,
                       child: const Icon(
@@ -76,25 +87,29 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         size: 24,
                       ),
                     ),
+                  if (showSearch) const SizedBox(width: 8),
+                  if (showSearch)
                     const Icon(
                       Icons.search,
                       color: TColors.primary,
                       size: 24,
                     ),
+                  if (showOtherIcons) const SizedBox(width: 8),
+                  if (showOtherIcons)
                     const Icon(
                       Icons.info_outline,
                       color: TColors.primary,
                       size: 24,
                     ),
-                  ],
-                )
-              : const Expanded(flex: 2, child: SizedBox.shrink()),
-        ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   @override
-  // TODO: implement preferredSize
   Size get preferredSize => Size.fromHeight(TDeviceUtils.getAppBarHeight());
 }

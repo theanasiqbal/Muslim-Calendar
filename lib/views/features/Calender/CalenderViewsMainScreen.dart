@@ -18,12 +18,6 @@ class CalenderViewsMainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-          title: "1447",
-          showLeading: false,
-          onViewTypeTap: () {
-            showViewTypeMenu(Get.context!);
-          }),
       body: SafeArea(
         child: Obx(() {
           switch (controller.selectedViewType.value) {
@@ -34,6 +28,7 @@ class CalenderViewsMainScreen extends StatelessWidget {
             case "Details":
               return  DetailedCalendar();
             case "List":
+              return  DetailedCalendar();
             default:
               return YearlyCalendar();
           }

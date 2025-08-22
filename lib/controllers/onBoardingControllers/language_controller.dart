@@ -6,6 +6,7 @@ import '../../../common/widgets/customSnackbar.dart';
 import '../../../models/custom_DropDownItemModel.dart';
 import '../../../routes/app_routes.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../utils/helpers/user_preference.dart';
 
 class LanguageController extends GetxController {
   var selectedLanguage = ''.obs;
@@ -40,8 +41,9 @@ class LanguageController extends GetxController {
   }
 
   skipForNow() async {
-    // Get.offNamed(AppRoutes.);
-    // await Future.delayed(const Duration(seconds: 3));
-    // print("Skip for now");
+    print("Skipping...");
+    await UserPreferencesUtils.setOnboardingCompleted(true);
+    print("onBoarding saved successfully");
+    Get.offNamed(AppRoutes.navViews);
   }
 }

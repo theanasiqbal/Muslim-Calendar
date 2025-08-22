@@ -27,7 +27,7 @@ class LanguageSelectionPage extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 1),
-               HeaderTextWidget(
+              HeaderTextWidget(
                 title: 'onBoardingTitle3'.tr,
                 subtitle: 'onBoardingSubTitle3'.tr,
               ),
@@ -40,10 +40,15 @@ class LanguageSelectionPage extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'languageSelect'.tr,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(color: TColors.white),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium!
+                      .copyWith(color: TColors.white),
                 ),
               ),
-              const SizedBox(height: 5,),
+              const SizedBox(
+                height: 5,
+              ),
               CustomDropdownWithImage(
                 color: TColors.white,
                 selectedValue: controller.selectedLanguage,

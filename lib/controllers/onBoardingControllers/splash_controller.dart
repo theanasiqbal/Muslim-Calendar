@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../utils/constants/colors.dart';
 import '../../../../utils/constants/image_strings.dart';
+import '../../utils/helpers/user_preference.dart';
 
 class SplashController extends GetxController {
   final backgroundColor = TColors.primary.obs;
@@ -21,8 +22,13 @@ class SplashController extends GetxController {
       logoImage.value = TImages.lightAppLogo;
     });
 
-    Timer(const Duration(seconds: 4), () {
-      Get.offNamed(AppRoutes.languageSelection);
+    Timer(const Duration(seconds: 4), () async {
+      // Check if onboarding is completed
+      if (UserPreferencesUtils.isOnboardingCompleted) {
+        Get.offNamed(AppRoutes.navViews);
+      } else {
+        Get.offNamed(AppRoutes.languageSelection);
+      }
     });
   }
 }

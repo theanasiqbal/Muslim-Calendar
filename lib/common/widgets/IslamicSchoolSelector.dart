@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/onBoardingControllers/islamic_school_controller.dart';
+import '../../utils/constants/colors.dart';
 
 class IslamicSchoolSelector extends StatelessWidget {
   IslamicSchoolSelector({super.key});
 
   final IslamicSchoolController controller = Get.put(IslamicSchoolController());
 
-  Widget _buildSchoolOption(String school) {
+  Widget _buildSchoolOption(BuildContext context, int index, String school) {
     return Obx(() {
-      final isSelected = controller.selectedSchool.value == school;
+      final isSelected = controller.selectedSchoolIndex.value == index;
       return GestureDetector(
-        onTap: () => controller.selectSchool(school),
+        onTap: () => controller.selectSchool(school, index),
         child: Container(
+          key: Key('school_option_${index == 0 ? 'sunni' : 'shia'}'),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -41,12 +43,8 @@ class IslamicSchoolSelector extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  school,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
+                    school,
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(color: TColors.white)
                 ),
               ),
             ],
@@ -56,12 +54,11 @@ class IslamicSchoolSelector extends StatelessWidget {
     });
   }
 
-  @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _buildSchoolOption('Sunni'),
-        _buildSchoolOption('Shia'),
+        _buildSchoolOption(context, 0, 'Sunni'),
+        _buildSchoolOption(context, 1, 'Shia'),
       ],
     );
   }

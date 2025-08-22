@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
-import 'package:muslim_calendar/views/auth/register.dart';
 import '../../common/widgets/ActionButtonWidget.dart';
 import '../../common/widgets/auth/shared_widgets.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
@@ -31,7 +30,7 @@ class LoginScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AuthHeader(),
+                  AuthHeader(),
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
                   const Text(
                     'Your spiritual planner awaits, Sign In to continue.',

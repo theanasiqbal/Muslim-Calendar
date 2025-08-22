@@ -3,13 +3,28 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
+import '../../../common/widgets/custom_app_bar.dart';
+import '../../../common/widgets/viewTypeSelector.dart';
+import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../utils/constants/colors.dart';
 
-class YearlyCalendar extends StatelessWidget {
-  final HijriCalendarController controller = Get.put(HijriCalendarController());
+class YearlyCalendar extends StatefulWidget {
+  const YearlyCalendar({super.key});
 
-  YearlyCalendar({super.key});
+  @override
+  State<YearlyCalendar> createState() => _YearlyCalendarState();
+}
+
+class _YearlyCalendarState extends State<YearlyCalendar> {
+  final HijriCalendarController controller = Get.put(HijriCalendarController());
+  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
   String _getOrdinalSuffix(int day) {
     if (day >= 11 && day <= 13) {
       return 'th';
@@ -29,7 +44,20 @@ class YearlyCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: CustomAppBar(
+          title: "",
+          // spacing: 2,
+          showLeading: false,
+          showOtherIcons: false,
+          showSearch: true,
+          onViewTypeTap: () {
+            showViewTypeMenu(Get.context!);
+          }),
       body: Obx(() {
+        if (controller.monthList.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
         // Group months by Hijri year
         Map<int, List<DateTime>> monthsByYear = {};
         for (var month in controller.monthList) {
@@ -204,126 +232,134 @@ class YearlyCalendar extends StatelessWidget {
                               ),
                             );
 
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
-                                  child: Text(
-                                    '${hijri.getLongMonthName()}',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.normal,
+                            return InkWell(
+                              onTap: (){
+                                print(hijri.getLongMonthName());
+                                print(hijri.hMonth);
+                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 4.0),
+                                    child: Text(
+                                      hijri.getLongMonthName(),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.normal,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Expanded(
-                                    child: Card(
-                                  color: TColors.white,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(6)),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const SizedBox(height: 8),
-                                        // Week Days Header
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: const [
-                                            'S',
-                                            'M',
-                                            'T',
-                                            'W',
-                                            'T',
-                                            'F',
-                                            'S'
-                                          ]
-                                              .map((e) => Expanded(
-                                                    child: Center(
-                                                      child: Text(
-                                                        e,
-                                                        style: const TextStyle(
-                                                          fontSize: 6,
-                                                          color: Colors.grey,
+                                  Expanded(
+                                      child: Card(
+                                    color: TColors.white,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(6)),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const SizedBox(height: 8),
+                                          // Week Days Header
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: const [
+                                              'S',
+                                              'M',
+                                              'T',
+                                              'W',
+                                              'T',
+                                              'F',
+                                              'S'
+                                            ]
+                                                .map((e) => Expanded(
+                                                      child: Center(
+                                                        child: Text(
+                                                          e,
+                                                          style: const TextStyle(
+                                                            fontSize: 6,
+                                                            color: Colors.grey,
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ))
-                                              .toList(),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        // Calendar Grid - Always show 6 weeks (42 days)
-                                        Expanded(
-                                          child: GridView.builder(
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            gridDelegate:
-                                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                                    crossAxisCount: 7,
-                                                    // mainAxisSpacing: 1,
-                                                    crossAxisSpacing: 0,
-                                                    childAspectRatio: 1.2),
-                                            itemCount: 42, // 6 weeks * 7 days
-                                            itemBuilder: (context, index) {
-                                              final currentDate =
-                                                  firstDisplayDate.add(
-                                                      Duration(days: index));
-                                              final currentHijri =
-                                                  HijriCalendar.fromDate(
-                                                      currentDate);
-                                              final isToday =
-                                                  DateUtils.isSameDay(
-                                                      currentDate,
-                                                      DateTime.now());
+                                                    ))
+                                                .toList(),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          // Calendar Grid - Always show 6 weeks (42 days)
+                                          Expanded(
+                                            child: GridView.builder(
+                                              physics:
+                                                  const NeverScrollableScrollPhysics(),
+                                              gridDelegate:
+                                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                                      crossAxisCount: 7,
+                                                      // mainAxisSpacing: 1,
+                                                      crossAxisSpacing: 0,
+                                                      childAspectRatio: 1.2),
+                                              itemCount: 42, // 6 weeks * 7 days
+                                              itemBuilder: (context, index) {
+                                                final currentDate =
+                                                    firstDisplayDate.add(
+                                                        Duration(days: index));
+                                                final currentHijri =
+                                                    HijriCalendar.fromDate(
+                                                        currentDate);
+                                                final isToday =
+                                                    DateUtils.isSameDay(
+                                                        currentDate,
+                                                        DateTime.now());
 
-                                              // Check if the date belongs to the current month
-                                              final isCurrentMonth =
-                                                  !currentDate.isBefore(
-                                                          firstGregorianDate) &&
-                                                      !currentDate.isAfter(
-                                                          lastGregorianDate);
+                                                // Check if the date belongs to the current month
+                                                final isCurrentMonth =
+                                                    !currentDate.isBefore(
+                                                            firstGregorianDate) &&
+                                                        !currentDate.isAfter(
+                                                            lastGregorianDate);
 
-                                              return Container(
-                                                width: 20,
-                                                height: 20,
-                                                decoration: BoxDecoration(
-                                                  color: isToday
-                                                      ? TColors.primary
-                                                      : Colors.transparent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(100),
-                                                ),
-                                                child: Center(
-                                                  child: Text(
-                                                    isCurrentMonth
-                                                        ? '${currentHijri.hDay}'
-                                                        : '',
-                                                    style: TextStyle(
-                                                      fontSize: 6,
-                                                      color: isToday
-                                                          ? Colors.white
-                                                          : isCurrentMonth
-                                                              ? TColors.black
-                                                              : Colors
-                                                                  .transparent,
+                                                return Container(
+                                                  width: 20,
+                                                  height: 20,
+                                                  decoration: BoxDecoration(
+                                                    color: isToday
+                                                        ? TColors.primary
+                                                        : Colors.transparent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            100),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text(
+                                                      isCurrentMonth
+                                                          ? '${currentHijri.hDay}'
+                                                          : '',
+                                                      style: TextStyle(
+                                                        fontSize: 6,
+                                                        color: isToday
+                                                            ? Colors.white
+                                                            : isCurrentMonth
+                                                                ? TColors.black
+                                                                : Colors
+                                                                    .transparent,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              );
-                                            },
+                                                );
+                                              },
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                )),
-                              ],
+                                  )),
+                                ],
+                              ),
                             );
                           },
                         ),

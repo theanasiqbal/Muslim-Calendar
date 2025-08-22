@@ -34,7 +34,7 @@ class RegisterScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AuthHeader(),
+                   AuthHeader(),
 
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
 

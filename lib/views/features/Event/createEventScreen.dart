@@ -64,23 +64,24 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 const SizedBox(height: TSizes.spaceBtwInputFields),
                 Text(_controller.isRemainder.value
                     ? "Event Title"
-                    : "Remainder Title"),
+                    : "Reminder Title"),
                 const SizedBox(
                   height: 6,
                 ),
                 CustomFormField(
                   color: TColors.primary.withValues(alpha: .2),
                   controller: _eventTitle, // Add controller
-                  labelText: _controller.isRemainder.value
-                      ? 'e.g Cultural Event'
-                      : 'e.g Bring Coffee',
+                  labelText: '',
+                  // _controller.isRemainder.value
+                  //     ? 'e.g Cultural Event'
+                  //     : 'e.g Bring Coffee',
                   keyboardType: TextInputType.text,
                   validator: _validationUtils.validateTitle,
                 ),
                 const SizedBox(height: TSizes.spaceBtwInputFields),
                 Text(_controller.isRemainder.value
                     ? "Event Type"
-                    : "Remainder Type"),
+                    : "Reminder Type"),
                 const SizedBox(
                   height: 6,
                 ),
@@ -106,7 +107,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         children: [
                           Text(_controller.isRemainder.value
                               ? "Event Date"
-                              : "Remainder Date"),
+                              : "Reminder Date"),
                           GestureDetector(
                             onTap: () {
                               showDialog(
@@ -160,7 +161,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         children: [
                           Text(_controller.isRemainder.value
                               ? "Event Time"
-                              : "Remainder Time"),
+                              : "Reminder Time"),
                           GestureDetector(
                             onTap: () {
                               _controller.selectTime(context);
@@ -362,9 +363,17 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                     height: 17,
                                                     src:
                                                         'assets/icons/solar-calendar.svg'),
-                                                Text(_controller
-                                                    .selectedEventStartDate
-                                                    .value),
+                                                Text(
+                                                  _controller
+                                                      .selectedEventStartDate
+                                                      .value,
+                                                  style: const TextStyle(
+                                                      color:
+                                                          TColors.textHintColor,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontFamily: 'PublicSans'),
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -416,9 +425,17 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                     height: 17,
                                                     src:
                                                         'assets/icons/solar-calendar.svg'),
-                                                Text(_controller
-                                                    .selectedEventEndDate
-                                                    .value),
+                                                Text(
+                                                  _controller
+                                                      .selectedEventEndDate
+                                                      .value,
+                                                  style: const TextStyle(
+                                                      color:
+                                                          TColors.textHintColor,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontFamily: 'PublicSans'),
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -602,7 +619,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           ),
           Expanded(
             child: _buildTab(
-              text: "Remainder",
+              text: "Reminder",
               isSelected: !_controller.isRemainder.value,
               onTap: () => _controller.isRemainder.value = false,
             ),

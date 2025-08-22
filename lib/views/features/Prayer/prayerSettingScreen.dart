@@ -3,14 +3,37 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
+import 'package:muslim_calendar/views/features/Prayer/AsrCalculationScreen.dart';
 
 import '../../../utils/constants/colors.dart';
+import '../../../utils/helpers/user_preference.dart';
 
 class SettingsController extends GetxController {
   var autoDetectLocation = true.obs;
-  var selectedConventionId = 1.obs; // default Muslim World League
+  var selectedConventionId = 1.obs;
   var selectedConventionName = "University of Islamic Science, Karachi".obs;
   var location = "Istanbul".obs;
+
+  // NEW: Asr juristic method
+  var asrMethod = 0.obs; // 0 = Shafi, Maliki, Hanbali | 1 = Hanafi
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadAsrMethod();
+  }
+
+  Future<void> _loadAsrMethod() async {
+    final stored = UserPreferencesUtils.schoolOfPractise;
+    if (stored != null && stored.isNotEmpty) {
+      asrMethod.value = int.parse(stored);
+    }
+  }
+
+  void updateAsrMethod(int value) {
+    asrMethod.value = value;
+    UserPreferencesUtils.storePractice(value.toString());
+  }
 
   // List of Conventions
   final List<Map<String, dynamic>> conventions = [
@@ -52,7 +75,7 @@ class PrayerSettingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
+      appBar:  CustomAppBar(
         title: "",
         showLeading: true,
         showOtherIcons: false,
@@ -86,10 +109,15 @@ class PrayerSettingScreen extends StatelessWidget {
                 leading: TIconSvg.buildSvgPicture(
                     src: 'assets/icons/asr_calculation.svg'),
                 title: const Text("Asr Calculation - Juristic Method"),
-                subtitle: const Text("Standard (Shafi, Maliki, Hanbali)"),
+                subtitle: Obx(() => Text(
+                  controller.asrMethod.value == 0
+                      ? "Standard (Shafi, Maliki, Hanbali)"
+                      : "Hanafi",
+                )),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {
-                  // Open Asr calculation method selection
+                onTap: () async {
+                  await Get.to(() => AsrCalculationScreen());
+                  controller._loadAsrMethod(); // refresh value after returning
                 },
               ),
               Padding(
@@ -126,7 +154,7 @@ class ConventionSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
+      appBar:  CustomAppBar(
         title: "",
         showLeading: true,
         showOtherIcons: false,

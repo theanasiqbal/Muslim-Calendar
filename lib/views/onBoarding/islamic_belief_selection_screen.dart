@@ -6,6 +6,7 @@ import '../../common/widgets/customDropDrown.dart';
 import '../../common/widgets/onBoarding/onBoardingIcon.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
 import '../../controllers/onBoardingControllers/islamic_school_controller.dart';
+import '../../models/custom_DropDownItemModel.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/image_strings.dart';
 import '../../utils/constants/text_strings.dart';
@@ -13,6 +14,7 @@ import '../../utils/constants/text_strings.dart';
 class IslamicSchoolSelectionScreen extends StatelessWidget {
   IslamicSchoolSelectionScreen({super.key});
   final controller = Get.put(IslamicSchoolController());
+
   @override
   Widget build(BuildContext context) {
     final buttonController1 = Get.put(ActionButtonController(), tag: 'btn1');
@@ -25,7 +27,7 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 1),
-               HeaderTextWidget(
+              HeaderTextWidget(
                 title: 'onBoardingTitle2'.tr,
                 subtitle: 'onBoardingSubTitle2'.tr,
               ),
@@ -36,34 +38,58 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
               const Spacer(flex: 1),
               Row(
                 children: [
-                  Expanded(flex: 3, child: _buildSchoolOption(context, 'sunni'.tr)),
-                  Expanded(child: _buildSchoolOption(context,'shia'.tr)),
+                  Expanded(
+                      flex: 3,
+                      child: _buildSchoolOption(context, 0, 'sunni'.tr)),
+                  Expanded(child: _buildSchoolOption(context, 1, 'shia'.tr)),
                 ],
               ),
               const Spacer(
                 flex: 1,
               ),
-               Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'practiseSelect'.tr,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(color: TColors.white),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium!
+                      .copyWith(color: TColors.white),
                 ),
               ),
-              const SizedBox(height: 5,),
+              const SizedBox(
+                height: 5,
+              ),
               CustomDropdownWithImage(
+                id: 'practice_dropdown',
                 color: TColors.white,
                 selectedValue: controller.selectedPractice,
                 items: controller.practices,
                 hintText: 'tSelect'.tr,
-                onChanged: (value) {
-                  if (value != null) controller.selectedPractice.value = value;
+                onChanged: (String? value) {
+                  if (value != null) {
+                    controller.selectedPractice.value = value;
+
+                    // Find the complete item including its value
+                    final selectedItem = controller.practices.firstWhere(
+                        (item) => item.label == value,
+                        orElse: () => DropdownItemModel(
+                            value: '', label: '', imagePath: ''));
+
+                    if (selectedItem.label.isNotEmpty) {
+                      controller.selectedPracticeIndex.value =
+                          int.parse(selectedItem.value.toString());
+                      // Access the numeric value directly
+                      print('Numeric value: ${selectedItem.value}');
+                    }
+                  }
                 },
               ),
               const Spacer(
                 flex: 1,
               ),
               ActionButtonWidget(
+                // id: 'continue_button',
                 backgroundColor: TColors.buttonPrimary,
                 title: 'onBoardingButtonTitle2'.tr,
                 onPressed: () async {
@@ -73,6 +99,7 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               ActionButtonWidget(
+                // id: 'skip_button',
                 backgroundColor: TColors.white,
                 textColor: TColors.black,
                 title: 'skip'.tr,
@@ -89,12 +116,13 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSchoolOption(BuildContext context, String school) {
+  Widget _buildSchoolOption(BuildContext context, int index, String school) {
     return Obx(() {
-      final isSelected = controller.selectedSchool.value == school;
+      final isSelected = controller.selectedSchoolIndex.value == index;
       return GestureDetector(
-        onTap: () => controller.selectSchool(school),
+        onTap: () => controller.selectSchool(school, index),
         child: Container(
+          key: Key('school_option_${index == 0 ? 'sunni' : 'shia'}'),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -122,10 +150,11 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  school,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(color: TColors.white)
-                ),
+                child: Text(school,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium!
+                        .copyWith(color: TColors.white)),
               ),
             ],
           ),
@@ -134,30 +163,3 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
     });
   }
 }
-
-// Row(
-//   children: [
-//     Obx(() => Expanded(
-//       child: RadioListTile(
-//         title: Text("Sunni", style: Theme.of(context)
-//             .textTheme
-//             .bodyLarge
-//             ?.copyWith(color: TColors.white),),
-//         value: "Sunni",
-//         groupValue: controller.selectedPractice.value,
-//         onChanged: controller.setPractice,
-//       ),
-//     )),
-//     Obx(() => Expanded(
-//       child: RadioListTile(
-//         title: Text("Shia", style: Theme.of(context)
-//             .textTheme
-//             .bodyLarge
-//             ?.copyWith(color: TColors.white),),
-//         value: "Shia",
-//         groupValue: controller.selectedPractice.value,
-//         onChanged: controller.setPractice,
-//       ),
-//     )),
-//   ],
-// ),

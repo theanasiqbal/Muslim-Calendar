@@ -8,21 +8,23 @@ import '../../utils/constants/colors.dart';
 import 'TIconSvg.dart';
 
 class CustomDropdownWithImage extends StatelessWidget {
+  final String? id;
   final RxString selectedValue;
   final List<DropdownItemModel> items;
   final String hintText;
   final Color color;
   final bool showFLag;
   final double fontSize;
-  final void Function(String?) onChanged;
+  final void Function(String?) onChanged; // Change this line
 
   const CustomDropdownWithImage({
     super.key,
+    this.id,
     required this.selectedValue,
     required this.items,
     required this.hintText,
     required this.color,
-    required this.onChanged,
+    required this.onChanged, // Change this line
     this.showFLag = true,
     this.fontSize = 16,
   });
@@ -31,9 +33,14 @@ class CustomDropdownWithImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       return DropdownButtonFormField<String>(
-        isExpanded:
-            true, // This ensures the dropdown button expands to fill available space
+        key: Key(id ?? 'dropdown_${DateTime.now().millisecondsSinceEpoch}'),
+        isExpanded: true,
         decoration: InputDecoration(
+          // hintStyle: const TextStyle(
+          //   color: TColors.textHintColor,
+          //   fontWeight: FontWeight.w400,
+          //   fontFamily: 'PublicSans',
+          // ),
           filled: true,
           fillColor: color,
           enabledBorder: OutlineInputBorder(
@@ -51,7 +58,11 @@ class CustomDropdownWithImage extends StatelessWidget {
         dropdownColor: Colors.white,
         hint: Text(
           hintText,
-          style: Theme.of(context).textTheme.titleSmall,
+          style: const TextStyle(
+            color: TColors.textHintColor,
+            fontWeight: FontWeight.w400,
+            fontFamily: 'PublicSans',
+          ),
           overflow: TextOverflow.ellipsis,
         ),
         value: selectedValue.value.isEmpty ? null : selectedValue.value,
@@ -61,7 +72,7 @@ class CustomDropdownWithImage extends StatelessWidget {
           return DropdownMenuItem<String>(
             value: item.label,
             child: SizedBox(
-              width: double.infinity, // Take all available width
+              width: double.infinity,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -75,7 +86,6 @@ class CustomDropdownWithImage extends StatelessWidget {
                     const SizedBox(width: 10),
                   ],
                   Expanded(
-                    // This makes the Text widget flexible
                     child: Text(
                       item.label,
                       overflow: TextOverflow.ellipsis,
@@ -83,7 +93,7 @@ class CustomDropdownWithImage extends StatelessWidget {
                           .textTheme
                           .titleSmall!
                           .copyWith(fontSize: fontSize),
-                      maxLines: 1, // Ensure text stays on one line
+                      maxLines: 1,
                     ),
                   ),
                 ],

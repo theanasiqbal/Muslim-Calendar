@@ -6,6 +6,9 @@ import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:timeline_tile/timeline_tile.dart';
+import '../../../common/widgets/custom_app_bar.dart';
+import '../../../common/widgets/viewTypeSelector.dart';
+import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../models/eventModel.dart';
 import '../../../utils/constants/colors.dart';
@@ -19,6 +22,7 @@ class DetailedCalendar extends StatefulWidget {
 
 class _DetailedCalendarState extends State<DetailedCalendar> {
   final HijriCalendarController controller = Get.put(HijriCalendarController());
+  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
 
   final List<Event> events = [
     Event(
@@ -38,14 +42,14 @@ class _DetailedCalendarState extends State<DetailedCalendar> {
     Event(
       title: 'Checkup Dad',
       time: '2:30 PM - 3:30 PM',
-      location: 'Strnagar',
+      location: 'Srinagar',
       date: DateTime.now(),
       eventType: 'family',
     ),
     Event(
       title: 'Checkup Dad',
       time: '2:30 PM - 3:30 PM',
-      location: 'Strnagar',
+      location: 'Srinagar',
       date: DateTime.now().add(Duration(days: 1)),
       eventType: 'family',
     ),
@@ -68,6 +72,17 @@ class _DetailedCalendarState extends State<DetailedCalendar> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: CustomAppBar(
+          title: "1447",
+          showLeading: true,
+          showSearch: true,
+          onLeadingTap: () {
+            viewTypeController.setViewType('');
+            Get.clearRouteTree();
+          },
+          onViewTypeTap: () {
+            showViewTypeMenu(Get.context!);
+          }),
       body: Obx(() {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 16),

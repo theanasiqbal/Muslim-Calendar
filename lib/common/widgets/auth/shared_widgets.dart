@@ -3,45 +3,64 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
-import 'package:muslim_calendar/common/widgets/customDropDrown.dart';
 import 'package:muslim_calendar/controllers/onBoardingControllers/language_controller.dart';
 import 'package:muslim_calendar/models/custom_DropDownItemModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/constants/image_strings.dart';
 import 'package:muslim_calendar/utils/constants/sizes.dart';
 
+import '../../../controllers/commonControllers/authHeaderController.dart';
 import '../onBoarding/customFormField.dart';
 
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key});
+  AuthHeader({super.key});
+
+  final authHeaderController = Get.put(AuthHeaderController());
+  final languageController = Get.put(LanguageController());
 
   @override
   Widget build(BuildContext context) {
-    final languageController = Get.put(LanguageController());
-
     return Row(
-      spacing: 4,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Image.asset(
-          TImages.lightAppLogo,
-          height: 40,
-        ),
-        Expanded(
-          child: Text(
-            "MUSLIM CALENDAR",
-            textAlign: TextAlign.start,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(height: 1),
+        // Logo with fixed width
+        SizedBox(
+          width: 40,
+          child: Image.asset(
+            TImages.lightAppLogo,
+            height: 40,
           ),
         ),
+
+        // Title with flexible space
         Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              "MUSLIM\nCALENDAR",
+              textAlign: TextAlign.start,
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                height: 1,
+                fontSize: 14, // Reduced font size if needed
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+
+        // Right side buttons with flexible constraints
+        Flexible(
           flex: 2,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 4,
             children: [
-              _buildLocationButton(context),
-              _buildLanguageDropdown(context, languageController),
+              Flexible(
+                child: _buildLocationButton(context),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: _buildLanguageDropdown(context, languageController),
+              ),
             ],
           ),
         ),
@@ -51,19 +70,30 @@ class AuthHeader extends StatelessWidget {
 
   Widget _buildLocationButton(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(maxWidth: 120), // Added constraint
       decoration: BoxDecoration(
-          color: TColors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(width: 2, color: TColors.grey)),
+        color: TColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(width: 2, color: TColors.grey),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.4),
       child: Row(
-        spacing: 4,
+        mainAxisSize: MainAxisSize.min, // Important: prevent row from expanding
         children: [
           const Icon(Icons.location_on, size: 14),
-          Text(
-            "Srinagar",
-            style:
-                Theme.of(context).textTheme.titleSmall!.copyWith(fontSize: 12),
+          const SizedBox(width: 4),
+          Expanded( // Wrap text in Expanded
+            child: Obx(() {
+              return Text(
+                authHeaderController.cityName.value,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall!
+                    .copyWith(fontSize: 10), // Reduced font size
+                overflow: TextOverflow.ellipsis,
+              );
+            }),
           )
         ],
       ),
@@ -72,18 +102,20 @@ class AuthHeader extends StatelessWidget {
 
   Widget _buildLanguageDropdown(
       BuildContext context, LanguageController controller) {
-    return Obx(
-      () => Container(
-        decoration: BoxDecoration(
-          color: TColors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(width: 2, color: TColors.grey),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: DropdownButtonHideUnderline(
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 100), // Added constraint
+      decoration: BoxDecoration(
+        color: TColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(width: 2, color: TColors.grey),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Obx(
+            () => DropdownButtonHideUnderline(
           child: DropdownButton<DropdownItemModel>(
+            isExpanded: true, // Important: makes dropdown respect constraints
             value: controller.languages.firstWhere(
-              (item) => item.label == controller.selectedLanguage.value,
+                  (item) => item.label == controller.selectedLanguage.value,
               orElse: () => controller.languages.first,
             ),
             items: controller.languages.map((DropdownItemModel item) {
@@ -94,7 +126,8 @@ class AuthHeader extends StatelessWidget {
                   style: Theme.of(context)
                       .textTheme
                       .titleSmall!
-                      .copyWith(fontSize: 12),
+                      .copyWith(fontSize: 10), // Reduced font size
+                  overflow: TextOverflow.ellipsis,
                 ),
               );
             }).toList(),
@@ -104,8 +137,8 @@ class AuthHeader extends StatelessWidget {
               }
             },
             isDense: true,
-            iconSize: 18,
-            style: const TextStyle(color: Colors.black),
+            iconSize: 14, // Reduced icon size
+            style: const TextStyle(color: Colors.black, fontSize: 10),
             dropdownColor: Colors.white,
             elevation: 1,
           ),

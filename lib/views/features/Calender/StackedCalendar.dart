@@ -6,6 +6,7 @@ import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
+import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../utils/constants/colors.dart';
 
@@ -18,16 +19,21 @@ class StackedCalendar extends StatefulWidget {
 
 class _StackedCalendarState extends State<StackedCalendar> {
   final HijriCalendarController controller = Get.put(HijriCalendarController());
-
+  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: CustomAppBar(
-      //     title: controller.hijriMonth.value.hYear.toString(),
-      //     showLeading: false,
-      //     onViewTypeTap: () {
-      //       showViewTypeMenu(Get.context!);
-      //     }),
+      appBar: CustomAppBar(
+          title: "1447",
+          showLeading: true,
+          showSearch: true,
+          onLeadingTap: () {
+            viewTypeController.setViewType('');
+            Get.clearRouteTree();
+          },
+          onViewTypeTap: () {
+            showViewTypeMenu(Get.context!);
+          }),
       body: Obx(() {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 16),
@@ -209,15 +215,13 @@ class _StackedCalendarState extends State<StackedCalendar> {
                                                 ? TColors.primary
                                                 : null,
                                             borderRadius:
-                                            BorderRadius.circular(50),
+                                                BorderRadius.circular(50),
                                           ),
                                           child: Padding(
-                                            padding:
-                                            const EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                                 horizontal: 3.0),
                                             child: Text(
-                                              controller.showCalendarType
-                                                  .value
+                                              controller.showCalendarType.value
                                                   ? '${currentHijri.hDay}'
                                                   : '${currentDate.day}',
                                               style: TextStyle(

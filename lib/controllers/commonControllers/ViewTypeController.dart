@@ -12,7 +12,7 @@ class ViewTypeController extends GetxController {
     {'label': 'List', 'icon': CupertinoIcons.list_bullet},
   ];
 
-  var selectedViewType = 'List'.obs;
+  var selectedViewType = 'Stacked'.obs;
 
   void setViewType(String value) {
     selectedViewType.value = value;

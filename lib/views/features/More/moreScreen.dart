@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
+import 'package:muslim_calendar/routes/app_routes.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/constants/image_strings.dart';
 
@@ -115,10 +116,10 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
+      appBar:  CustomAppBar(
         title: '',
         showOtherIcons: false,
-        spacing: 3,
+        // spacing: 3,
         bgColor: TColors.primary,
         showDarkLogo: true,
       ),
@@ -208,7 +209,7 @@ class MoreScreen extends StatelessWidget {
                   title: "Sign out",
                   isDestructive: true,
                   onTap: () {
-                    // Handle sign out
+                    Get.offAllNamed(AppRoutes.loginScreen);
                   },
                 ),
               ],

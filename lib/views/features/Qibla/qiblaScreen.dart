@@ -18,7 +18,7 @@ class QiblaScreen extends StatelessWidget {
 
     return SafeArea(
       child: Scaffold(
-        appBar: const CustomAppBar(title: '1446'),
+        appBar:  CustomAppBar(title: '1446'),
         body: Obx(() {
           if (controller.loading.value) {
             return const Center(child: CircularProgressIndicator());
