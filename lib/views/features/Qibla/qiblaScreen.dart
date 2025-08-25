@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
@@ -40,7 +39,7 @@ class QiblaScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.location_on, color: TColors.primary, size: 16.h),
+                    const Icon(Icons.location_on, color: TColors.primary, size: 16),
                     const SizedBox(width: 8),
                     Obx(() {
                       if (controller.city.value.isEmpty) {

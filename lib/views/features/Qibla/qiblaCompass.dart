@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
@@ -35,8 +34,8 @@ class QiblaCompass extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Container(
-                width: 280.w,
-                height: 280.h,
+                width: 280,
+                height: 280,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: TColors.primary,

@@ -318,8 +318,8 @@ class _YearlyCalendarState extends State<YearlyCalendar> {
                                                       2, // Added spacing
                                                   crossAxisSpacing:
                                                       2, // Added spacing
-                                                  // childAspectRatio:
-                                                  //     1., // Better aspect ratio
+                                                  childAspectRatio:
+                                                      1.2, // Better aspect ratio
                                                 ),
                                                 itemCount:
                                                     42, // 6 weeks * 7 days
