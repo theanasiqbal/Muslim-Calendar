@@ -17,12 +17,13 @@ class IslamicSchoolController extends GetxController {
     DropdownItemModel(value: '0', label: 'shafi'.tr, imagePath: ''),
     DropdownItemModel(value: '0', label: 'maliki'.tr, imagePath: ''),
     DropdownItemModel(value: '0', label: 'hanbali'.tr, imagePath: ''),
+    DropdownItemModel(value: '0', label: 'Jaffari', imagePath: ''),
     DropdownItemModel(
         value: '1', label: 'preferNotToSay'.tr, imagePath: ''),
   ];
 
   void selectSchool(String school, int index) {
-    selectedSchool.value = school;
+    // selectedSchool.value = school;
     selectedSchoolIndex.value = index;
     selectedPractice.value = '';
     print("Selected school: $school, index: $index");
@@ -35,18 +36,18 @@ class IslamicSchoolController extends GetxController {
   }
 
   continuePressed() async {
-    if (selectedPracticeIndex.value != -1 && selectedSchoolIndex.value != -1) {
+    if (selectedPracticeIndex.value != -1) {
       // ✅ Store both as 0–4 (practice) and 0–1 (school)
       final schoolIndex = selectedSchoolIndex.value.toString();
       final practiceIndex = selectedPracticeIndex.value.toString();
 
       print("Attempting to save data:");
-      print("School index: $schoolIndex");
+      // print("School index: $schoolIndex");
       print("Practice index: $practiceIndex");
 
       try {
-        await UserPreferencesUtils.storeSchoolOfThought(schoolIndex);
-        print("✅ School of thought saved successfully");
+        // await UserPreferencesUtils.storeSchoolOfThought(schoolIndex);
+        // print("✅ School of thought saved successfully");
 
         await UserPreferencesUtils.storePractice(practiceIndex);
         print("✅ Practice saved successfully");

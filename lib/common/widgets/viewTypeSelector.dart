@@ -22,8 +22,6 @@ class ViewTypePopup extends StatelessWidget {
   final ViewTypeController controller = Get.put(ViewTypeController());
 
 
-
-
   @override
   Widget build(BuildContext context) {
     return CupertinoPopupSurface(

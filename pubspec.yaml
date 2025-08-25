@@ -58,10 +58,10 @@ dependencies:
 
 
   # Firebase
-#  firebase_core: ^4.0.0  # or the latest stable version
-#  firebase_auth: ^6.0.0
-#  cloud_firestore: ^6.0.0
-#  firebase_storage: ^13.0.0
+  #  firebase_core: ^4.0.0  # or the latest stable version
+  #  firebase_auth: ^6.0.0
+  #  cloud_firestore: ^6.0.0
+  #  firebase_storage: ^13.0.0
 
 
   #--------------- ./ PACKAGES END ------------------#
@@ -107,14 +107,6 @@ flutter:
 
   #--------------- LOCAL FONTS ------------------#
   fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Poppins-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 800
 
     - family: PublicSans
       fonts:

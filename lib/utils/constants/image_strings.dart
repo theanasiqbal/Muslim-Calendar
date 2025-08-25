@@ -6,7 +6,7 @@ class TImages {
 
   // -- App Logos
   static const String darkAppLogo = "assets/splash_images/dark-AppLogo.png";
-  static const String lightAppLogo = "assets/splash_images/light-AppLogo.png";
+  static const String lightAppLogo = "assets/splash_images/icon.png";
 
   // -- Social Logos
   static const String google = "assets/logos/google-icon.png";

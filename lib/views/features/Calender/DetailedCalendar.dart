@@ -7,6 +7,7 @@ import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import '../../../common/widgets/custom_app_bar.dart';
+import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
@@ -252,8 +253,7 @@ class _DetailedCalendarState extends State<DetailedCalendar> {
                                   GestureDetector(
                                     onTap: () {
                                       if (dayEvents.isNotEmpty) {
-                                        _showEventBottomSheet(
-                                            context, currentDate);
+                                        showEventBottomSheet(context, currentDate, events);
                                       }
                                     },
                                     child: Column(
@@ -350,178 +350,6 @@ class _DetailedCalendarState extends State<DetailedCalendar> {
           ),
         );
       }),
-    );
-  }
-
-  void _showEventBottomSheet(BuildContext context, DateTime date) {
-    final dayEvents =
-        events.where((e) => DateUtils.isSameDay(e.date, date)).toList();
-    final hijriDate = HijriCalendar.fromDate(date);
-
-    // Function to get ordinal suffix for day (1st, 2nd, 3rd, etc.)
-    String _getOrdinalSuffix(int day) {
-      if (day >= 11 && day <= 13) {
-        return 'th';
-      }
-      switch (day % 10) {
-        case 1:
-          return 'st';
-        case 2:
-          return 'nd';
-        case 3:
-          return 'rd';
-        default:
-          return 'th';
-      }
-    }
-
-    showModalBottomSheet(
-      builder: (context) {
-        return Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.85,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    TIconSvg.buildSvgPicture(
-                      src: 'assets/icons/bottomSheetDot.svg',
-                      height: 14,
-                      width: 14,
-                    ),
-                    Expanded(
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: TColors.white,
-                            fontFamily: 'PublicSans',
-                            fontWeight: FontWeight.w600,
-                          ),
-                          children: [
-                            TextSpan(
-                              text:
-                                  '${hijriDate.hDay}${_getOrdinalSuffix(hijriDate.hDay)} ${hijriDate.getLongMonthName()}, ${hijriDate.hYear} AH',
-                            ),
-                            const TextSpan(text: ' - '),
-                            TextSpan(
-                              text: DateFormat('EEEE, d MMMM, y').format(date),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Timeline Container
-              Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(30),
-                  ),
-                ),
-                padding: const EdgeInsets.only(top: 20, left: 16, right: 16),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: dayEvents.length,
-                  itemBuilder: (context, index) {
-                    final event = dayEvents[index];
-                    return TimelineTile(
-                      // alignment: TimelineAlign.manual,
-                      // lineXY: 0.1,
-                      isFirst: index == 0,
-                      // isLast: index == dayEvents.length - 1,
-                      indicatorStyle: const IndicatorStyle(
-                        width: 20,
-                        color: TColors.primary,
-                        padding: EdgeInsets.all(6),
-                      ),
-                      beforeLineStyle: const LineStyle(
-                        color: TColors.grey,
-                        thickness: 3,
-                      ),
-                      afterLineStyle: const LineStyle(
-                        color: TColors.grey,
-                        thickness: 3,
-                      ),
-                      endChild: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                  color: _getEventColor(event.eventType),
-                                  borderRadius: BorderRadius.circular(6)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14.0, vertical: 4),
-                                child: Text(
-                                  event.eventType.capitalizeFirst.toString(),
-                                  style: const TextStyle(
-                                      fontFamily: 'PublicSans',
-                                      fontWeight: FontWeight.w600,
-                                      color: TColors.white),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              event.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  event.time,
-                                  style: TextStyle(
-                                    color: Colors.grey[600],
-                                  ),
-                                ),
-                                Text(
-                                  event.location,
-                                  style: TextStyle(
-                                    color: Colors.grey[600],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-      backgroundColor: TColors.primary,
-      context: context,
-      isScrollControlled: true, // Added for better timeline scrolling
-      barrierColor: TColors.transparent,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30.0),
-        ),
-      ),
     );
   }
 }

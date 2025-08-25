@@ -35,15 +35,15 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
               const LocationIconWidget(
                 src: TImages.mosque,
               ),
-              const Spacer(flex: 1),
-              Row(
-                children: [
-                  Expanded(
-                      flex: 3,
-                      child: _buildSchoolOption(context, 0, 'sunni'.tr)),
-                  Expanded(child: _buildSchoolOption(context, 1, 'shia'.tr)),
-                ],
-              ),
+              // const Spacer(flex: 1),
+              // Row(
+              //   children: [
+              //     Expanded(
+              //         flex: 3,
+              //         child: _buildSchoolOption(context, 0, 'sunni'.tr)),
+              //     Expanded(child: _buildSchoolOption(context, 1, 'shia'.tr)),
+              //   ],
+              // ),
               const Spacer(
                 flex: 1,
               ),
