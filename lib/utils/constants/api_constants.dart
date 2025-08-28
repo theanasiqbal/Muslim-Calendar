@@ -1,5 +1,15 @@
+class ApiConstants {
+  static const String baseUrl = 'https://kind-asp-obviously.ngrok-free.app';
+  // static const String basePayments = '$baseUrl/payments/';
 
-/* -- LIST OF Constants used in APIs -- */
+  // PaymentGateway Mode set it to test or live.
+  // static const String paymentGateWayMode = 'test';
 
-// Example
-const String tSecretAPIKey = "cwt_live_b2da6ds3df3e785v8ddc59198f7615ba";
+  // Authentication Endpoints
+  static const String subAuthUrl = '/user/auth';
+
+  static const String register = '$baseUrl$subAuthUrl/register';
+  static const String login = '$baseUrl$subAuthUrl/login';
+  static const String verifyOtp = '$baseUrl$subAuthUrl/verify-email';
+  static const String logout = '$baseUrl$subAuthUrl/logout';
+}

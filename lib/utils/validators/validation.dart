@@ -1,10 +1,23 @@
 class ValidationUtils {
-
   // Regex patterns for validation
   static final RegExp titleRegExp = RegExp(r'^[a-zA-Z0-9\s\-_,.]{3,100}$');
   static final RegExp locationRegExp = RegExp(r'^[a-zA-Z0-9\s\-,.]{5,200}$');
   static final RegExp tagRegExp = RegExp(r'^[a-zA-Z0-9\s\-_#]{0,30}$');
   static final RegExp notesRegExp = RegExp(r'^[\s\S]{0,1000}$');
+
+  ///  OTP Validation
+  String? validateOtp(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'OTP cannot be empty';
+    }
+    if (value.length != 4) {
+      return 'Please enter a valid 4-digit OTP';
+    }
+    if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+      return 'OTP must contain only digits';
+    }
+    return null; // Passed validation
+  }
 
   // Validate Full Name
   String? validateFullName(String? value) {

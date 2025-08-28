@@ -6,6 +6,7 @@ import 'package:muslim_calendar/models/EventFormRequestModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 
 import '../../../models/custom_DropDownItemModel.dart';
+import '../../../utils/helpers/user_preference.dart';
 
 class EventController {
   final EventFormRequestModel model = EventFormRequestModel();
@@ -27,6 +28,7 @@ class EventController {
   var isRepeat = true.obs;
   var isAllDay = true.obs;
   var isReminderRepeat = true.obs;
+
 
   final List<DropdownItemModel> eventTypeOptions = [
     DropdownItemModel(label: 'Prayer', imagePath: ''),
@@ -91,6 +93,17 @@ class EventController {
   }
 
   // Save form data to model
+
+  Future<void> checkAccessToken() async {
+    final token = UserPreferencesUtils.getAccessToken;
+
+    if (token == null || token.isEmpty) {
+      showSignUpBanner.value = true; // not logged in
+    } else {
+      showSignUpBanner.value = false; // logged in
+    }
+  }
+
   bool addEvent() {
     if (formKey.currentState?.validate() ?? false) {
       formKey.currentState?.save();

@@ -5,10 +5,13 @@ import 'package:muslim_calendar/common/widgets/ActionButtonWidget.dart';
 import 'package:muslim_calendar/utils/validators/validation.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/constants/sizes.dart';
+import 'package:muslim_calendar/views/auth/otp.dart';
 
 import '../../common/widgets/auth/shared_widgets.dart';
+import '../../common/widgets/customSnackbar.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
-
+import '../../controllers/features/auth/registerController.dart';
+import '../../utils/loaders/circular_loader.dart';
 
 class RegisterScreen extends StatelessWidget {
   RegisterScreen({super.key});
@@ -16,10 +19,15 @@ class RegisterScreen extends StatelessWidget {
 
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
   final TextEditingController nameController = TextEditingController();
   final ValidationUtils validationUtils = ValidationUtils();
-  final buttonController1 = Get.put(ActionButtonController(), tag: 'registerBtn');
+
+  final buttonController1 =
+      Get.put(ActionButtonController(), tag: 'registerBtn');
+
+  final registerController = Get.put(RegisterController());
 
   @override
   Widget build(BuildContext context) {
@@ -34,67 +42,68 @@ class RegisterScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   AuthHeader(),
-
+                  AuthHeader(),
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-
                   const Text(
                     'Create your account',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-
                   const SizedBox(height: 8),
-
                   AuthFooterText(
                     text: 'Already have an account? ',
                     actionText: 'SIGN IN',
                     onActionPressed: () => Get.back(),
                   ),
-
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-
                   AuthFormField(
                     label: "Full Name",
                     controller: nameController,
                     validator: validationUtils.validateFullName,
                   ),
-
                   AuthFormField(
                     label: "Email",
                     controller: emailController,
                     validator: validationUtils.validateEmail,
                     keyboardType: TextInputType.emailAddress,
                   ),
-
                   AuthFormField(
                     label: "Password",
                     controller: passwordController,
                     validator: validationUtils.validatePassword,
                     isPassword: true,
                   ),
-
                   AuthFormField(
                     label: "Confirm Password",
                     controller: confirmPasswordController,
-                    validator: (value) => validationUtils.validateConfirmPassword(
-                        value,
-                        passwordController.text
-                    ),
+                    validator: (value) =>
+                        validationUtils.validateConfirmPassword(
+                            value, passwordController.text),
                     isPassword: true,
                   ),
-
                   const SizedBox(height: TSizes.spaceBtwInputFields * 2),
-
-                  ActionButtonWidget(
-                    backgroundColor: TColors.primary,
-                    textColor: TColors.white,
-                    title: 'Register',
-                    onPressed: _validateAndRegister,
-                    controller: buttonController1,
-                  ),
-
+                  registerController.isLoading.value
+                      ? const Center(
+                          child: TCircularLoader(
+                            foregroundColor: TColors.primary,
+                            size: 34,
+                          ),
+                        )
+                      : ActionButtonWidget(
+                          backgroundColor: TColors.primary,
+                          textColor: TColors.white,
+                          title: 'Register',
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              await registerController.register(
+                                email: emailController.text,
+                                name: nameController.text,
+                                password: passwordController.text,
+                              );
+                            }
+                          },
+                          controller: buttonController1,
+                        ),
                   const SizedBox(height: 20),
-
                   AuthSocialButtons(
                     title: 'Sign Up',
                     onGooglePressed: _handleGoogleRegister,
@@ -107,21 +116,6 @@ class RegisterScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _validateAndRegister() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      // Only proceed if validation passes
-      _handleRegister();
-    }
-  }
-
-  Future<void> _handleRegister() async {
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-
-    // Your login logic here
-    debugPrint('Logging in with email: $email');
   }
 
   Future<void> _handleGoogleRegister() async {

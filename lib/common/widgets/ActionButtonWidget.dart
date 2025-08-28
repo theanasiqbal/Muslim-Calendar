@@ -53,7 +53,7 @@ class ActionButtonWidget extends StatelessWidget {
                 title,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.bold,
                   color: textColor ?? Colors.white,
                 ),
               ),

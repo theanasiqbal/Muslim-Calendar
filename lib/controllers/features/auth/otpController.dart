@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
+import 'package:muslim_calendar/models/auth/otp/VerifyOtpResponseModel.dart';
+import '../../../models/auth/otp/VerifyOtpRequestModel.dart';
+import '../../../routes/app_routes.dart';
+import '../../../utils/constants/api_constants.dart';
+import '../../../utils/helpers/user_preference.dart';
+import '../../../utils/validators/validation.dart';
+import '../../../utils/http/http_client.dart';
+
+class OtpController extends GetxController {
+  var isLoading = false.obs;
+  VerifyOtpResponseModel? verifyOtpResponseModel;
+  final email = UserPreferencesUtils.getEmail;
+
+  final TextEditingController otpController = TextEditingController();
+  final validationUtils = Get.put(ValidationUtils());
+
+  Future<void> validateOtp() async {
+    final otp = otpController.text.trim();
+    final error = validationUtils.validateOtp(otp.toString());
+
+
+    if (error != null) {
+      CustomSnackBar.showError(message: error);
+      return;
+    }
+    verifyOtp(
+      email: email,
+      code: otp,
+    );
+  }
+
+  Future<void> verifyOtp({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      isLoading.value = true;
+      final deviceID = UserPreferencesUtils.getDeviceId;
+
+      // Build request model
+      final requestModel = VerifyOtpRequestModel(
+        otp: Otp(
+          email: email,
+          code: code,
+        ),
+        deviceDetails: DeviceDetails(
+          deviceId: deviceID,
+        ),
+      );
+
+      // Make API call using generic helper
+      verifyOtpResponseModel = await THttpHelper.post<VerifyOtpResponseModel>(
+        endpoint: ApiConstants.verifyOtp,
+        requestData: requestModel.toJson(),
+        fromJson: (json) => VerifyOtpResponseModel.fromJson(json),
+      );
+
+      CustomSnackBar.showSuccess(message: verifyOtpResponseModel!.message);
+      UserPreferencesUtils.saveID(verifyOtpResponseModel!.data.user.id);
+      UserPreferencesUtils.saveRefreshToken(
+          verifyOtpResponseModel!.data.refreshToken);
+      UserPreferencesUtils.saveAccessToken(
+          verifyOtpResponseModel!.data.accessToken);
+
+      Get.offNamed(AppRoutes.navViews);
+    } catch (e) {
+      isLoading.value = false;
+      CustomSnackBar.showError(message: e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  @override
+  void onClose() {
+    otpController.dispose();
+    super.onClose();
+  }
+}
