@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
+import 'package:muslim_calendar/views/features/Calender/calender_settings_screen.dart';
 import '../../../common/widgets/CustomGraidentLine.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
@@ -17,16 +18,21 @@ class CompactCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-          title: "1447",
-          showLeading: true,
-          showSearch: true,
-          onLeadingTap: () {
-            viewTypeController.setViewType('');
-            Get.clearRouteTree();
-          },
-          onViewTypeTap: () {
-            showViewTypeMenu(Get.context!);
-          }),
+        title: "1447",
+        showLeading: true,
+        showSearch: true,
+        onLeadingTap: () {
+          // viewTypeController.setViewType('');
+          // Get.clearRouteTree();
+          Get.back();
+        },
+        onViewTypeTap: () {
+          showViewTypeMenu(Get.context!);
+        },
+        onInfoTap: () {
+          Get.to(() => const CalendarSettingsScreen()); // Navigate to settings
+        },
+      ),
       body: Column(
         children: [
           // Week Days Row
@@ -95,7 +101,8 @@ class CompactCalendar extends StatelessWidget {
             final currentDate = startOfWeek.add(Duration(days: index));
             final isToday = DateUtils.isSameDay(currentDate, today);
 
-            return Text(DateFormat('E').format(currentDate)[0], // First letter only
+            return Text(
+              DateFormat('E').format(currentDate)[0], // First letter only
               style: TextStyle(
                 fontSize: 14,
                 color: isToday ? TColors.primary : TColors.black,

@@ -97,7 +97,6 @@ flutter:
 
   #--------------- LOCAL ASSETS ------------------#
   assets:
-    - assets/logos/
     - assets/icons/
     - assets/icons/settingIcon/
     - assets/flags/
