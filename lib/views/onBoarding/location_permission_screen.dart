@@ -25,7 +25,7 @@ class LocationPermissionScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 2),
-               HeaderTextWidget(
+              HeaderTextWidget(
                 title: 'onBoardingTitle1'.tr,
                 subtitle: 'onBoardingSubTitle1'.tr,
               ),
@@ -39,7 +39,8 @@ class LocationPermissionScreen extends StatelessWidget {
                 title: 'onBoardingButtonTitle1'.tr,
                 onPressed: () async {
                   await controller.requestLocationPermission();
-                  CustomSnackBar.showSuccess( message: 'Location permission enabled');
+                  CustomSnackBar.showSuccess(
+                      message: 'Location permission enabled');
                 },
                 controller: Get.find(tag: 'btn1'),
               ),
@@ -60,23 +61,4 @@ class LocationPermissionScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildActionButtons() {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
-        onPressed: () {
-          // You can trigger controller.askPermission();
-          // controller.requestLocationPermission();
-        },
-        child: const Text(
-          '',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-      ),
-    );
-  }
-
-
 }

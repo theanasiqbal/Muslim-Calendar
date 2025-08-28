@@ -23,16 +23,16 @@ class CalenderViewsMainScreen extends StatelessWidget {
           switch (controller.selectedViewType.value) {
             case "Compact":
               // return CompactCalendar();
-              return CompactMainCalendar();
+              return const CompactMainCalendar();
 
             case "Stacked":
               return const StackedCalendar(); // use your custom widget here
             case "Details":
-              return DetailedCalendar();
+              return const DetailedCalendar();
             case "List":
-              return Listcalendarscreen();
+              return const Listcalendarscreen();
             default:
-              return YearlyCalendar();
+              return const YearlyCalendar();
           }
         }),
       ),

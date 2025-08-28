@@ -373,6 +373,7 @@ import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
+import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../models/eventModel.dart';
@@ -388,7 +389,8 @@ class Listcalendarscreen extends StatefulWidget {
 class _ListcalendarscreenState extends State<Listcalendarscreen> {
   final HijriCalendarController controller = Get.put(HijriCalendarController());
   final ViewTypeController viewTypeController = Get.put(ViewTypeController());
-
+  final CalendarDisplayService displayService =
+      Get.put(CalendarDisplayService());
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _monthKey = GlobalKey();
   double _monthHeight = 300.0;
@@ -575,7 +577,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Date display
+                  // Date display - Updated to use display service
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -587,29 +589,29 @@ class _ListcalendarscreenState extends State<Listcalendarscreen> {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 3.0),
-                          child: Text(
-                            controller.showCalendarType.value
-                                ? '${currentHijri.hDay}'
-                                : '${currentDate.day}',
-                            style: TextStyle(
-                              color: isToday ? TColors.white : null,
-                              fontSize: 14,
-                              fontFamily: 'PublicSans',
-                            ),
-                          ),
+                          child: Obx(() => Text(
+                                displayService.isIslamicPrimary
+                                    ? '${currentHijri.hDay}'
+                                    : '${currentDate.day}',
+                                style: TextStyle(
+                                  color: isToday ? TColors.white : null,
+                                  fontSize: 14,
+                                  fontFamily: 'PublicSans',
+                                ),
+                              )),
                         ),
                       ),
                       const SizedBox(width: 2),
-                      Text(
-                        controller.showCalendarType.value
-                            ? '${currentDate.day}'
-                            : '${currentHijri.hDay}',
-                        style: const TextStyle(
-                          fontFamily: 'PublicSans',
-                          fontSize: 10,
-                          color: Colors.grey,
-                        ),
-                      ),
+                      Obx(() => Text(
+                            displayService.isIslamicPrimary
+                                ? '${currentDate.day}'
+                                : '${currentHijri.hDay}',
+                            style: const TextStyle(
+                              fontFamily: 'PublicSans',
+                              fontSize: 10,
+                              color: Colors.grey,
+                            ),
+                          )),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -747,27 +749,44 @@ class _ListcalendarscreenState extends State<Listcalendarscreen> {
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Column(
                         children: [
-                          // Header
+                          // Header - Updated with new switching logic
                           Padding(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 10.0),
                             child: Row(
                               children: [
-                                InkWell(
-                                  onTap: () {
-                                    controller.showCalendarType.value = true;
-                                  },
-                                  child: Text(
-                                    hijri.getLongMonthName(),
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                      color: isTargetMonth
-                                          ? TColors.primary
-                                          : TColors.primary,
-                                    ),
-                                  ),
-                                ),
+                                Obx(() => InkWell(
+                                      onTap: () {
+                                        displayService.setIslamicPrimary();
+                                      },
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: displayService.isIslamicPrimary
+                                              ? TColors.grey.withOpacity(0.6)
+                                              : Colors.transparent,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal:
+                                              displayService.isIslamicPrimary
+                                                  ? 16
+                                                  : 0,
+                                          vertical:
+                                              displayService.isIslamicPrimary
+                                                  ? 8
+                                                  : 0,
+                                        ),
+                                        child: Text(
+                                          hijri.getLongMonthName(),
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w600,
+                                            color: TColors.primary,
+                                          ),
+                                        ),
+                                      ),
+                                    )),
                                 const SizedBox(width: 5),
                                 Text(
                                   '${hijri.hYear} AH',
@@ -778,28 +797,40 @@ class _ListcalendarscreenState extends State<Listcalendarscreen> {
                                   ),
                                 ),
                                 const Spacer(),
-                                InkWell(
-                                  onTap: () {
-                                    controller.showCalendarType.value = false;
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: TColors.grey.withOpacity(0.6),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 8),
-                                    child: Text(
-                                      DateFormat('MMM yyyy')
-                                          .format(gregorianMonth),
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: TColors.primary,
+                                Obx(() => InkWell(
+                                      onTap: () {
+                                        displayService.setGregorianPrimary();
+                                      },
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: displayService
+                                                  .isGregorianPrimary
+                                              ? TColors.grey.withOpacity(0.6)
+                                              : Colors.transparent,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal:
+                                              displayService.isGregorianPrimary
+                                                  ? 16
+                                                  : 0,
+                                          vertical:
+                                              displayService.isGregorianPrimary
+                                                  ? 8
+                                                  : 0,
+                                        ),
+                                        child: Text(
+                                          DateFormat('MMM yyyy')
+                                              .format(gregorianMonth),
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: TColors.primary,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                ),
+                                    )),
                               ],
                             ),
                           ),

@@ -191,7 +191,6 @@ class UserPreferencesUtils {
     return accessToken; // return nullable directly
   }
 
-
   static Future<void> saveRefreshToken(String refreshToken) async {
     await _storage.saveData('refreshToken', refreshToken);
     log("✅ Refresh Token Stored Successfully");
@@ -201,6 +200,19 @@ class UserPreferencesUtils {
     final refreshToken = _storage.readData<String>('refreshToken');
     log("🔍 UserPreferencesUtils.refreshToken: $refreshToken");
     return refreshToken.toString();
+  }
+
+  // Hijri Offset
+  static int? get hijriOffset {
+    final offset = _storage.readData<int>('hijri_offset');
+    log("🔍 UserPreferencesUtils.hijriOffset: $offset");
+    return offset;
+  }
+
+  static Future<void> storeHijriOffset(int offset) async {
+    log("💾 Storing hijri offset: $offset");
+    await _storage.saveData('hijri_offset', offset);
+    log("✅ Hijri offset stored successfully");
   }
 
   static Future<void> clearAllData() async {
@@ -230,6 +242,7 @@ class UserPreferencesUtils {
       'latitude': latitude,
       'longitude': longitude,
       'city': city,
+      'hijriOffset': hijriOffset,
       'schoolOfThought': schoolOfThought,
       'schoolOfPractise': schoolOfPractise,
       'calculationMethod': calculationMethod,

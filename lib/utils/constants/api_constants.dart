@@ -12,4 +12,7 @@ class ApiConstants {
   static const String login = '$baseUrl$subAuthUrl/login';
   static const String verifyOtp = '$baseUrl$subAuthUrl/verify-email';
   static const String logout = '$baseUrl$subAuthUrl/logout';
+
+  static const String hijriAdjustment =
+      "https://dev.muslimcalendar.app/user/calendar/add-offset";
 }
