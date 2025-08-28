@@ -1,10 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/commonControllers/ViewTypeController.dart';
 
- showViewTypeMenu(BuildContext context) {
+showViewTypeMenu(BuildContext context) {
   showCupertinoModalPopup(
     context: context,
     builder: (_) => Align(
@@ -21,7 +22,6 @@ import '../../controllers/commonControllers/ViewTypeController.dart';
 class ViewTypePopup extends StatelessWidget {
   final ViewTypeController controller = Get.put(ViewTypeController());
 
-
   @override
   Widget build(BuildContext context) {
     return CupertinoPopupSurface(
@@ -31,34 +31,42 @@ class ViewTypePopup extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: controller.viewTypes.map((item) {
-            final isSelected = controller.selectedViewType.value == item['label'];
+            final isSelected =
+                controller.selectedViewType.value == item['label'];
             return InkWell(
               onTap: () {
                 controller.setViewType(item['label']);
                 Get.back();
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: isSelected ? Colors.grey.shade100 : Colors.transparent,
                 ),
                 child: Row(
                   children: [
-                    if (isSelected)
-                      const Icon(CupertinoIcons.check_mark, size: 18)
-                    else
-                      const SizedBox(width: 18),
-                    const SizedBox(width: 8),
+                    // SVG icon as leading
+                    SvgPicture.asset(
+                      item['svg'],
+                      width: 20,
+                      height: 20,
+                      colorFilter: ColorFilter.mode(
+                        isSelected ? Colors.black : Colors.grey,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         item['label'],
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                     ),
-                    Icon(item['icon'], size: 20),
                   ],
                 ),
               ),
@@ -69,5 +77,3 @@ class ViewTypePopup extends StatelessWidget {
     );
   }
 }
-
-

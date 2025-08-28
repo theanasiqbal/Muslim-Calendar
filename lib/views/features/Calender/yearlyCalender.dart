@@ -11,7 +11,9 @@ import '../../../utils/constants/colors.dart';
 import 'StackedCalendar.dart';
 
 class YearlyCalendar extends StatefulWidget {
-  const YearlyCalendar({super.key});
+  const YearlyCalendar({
+    super.key,
+  });
 
   @override
   State<YearlyCalendar> createState() => _YearlyCalendarState();
@@ -238,7 +240,7 @@ class _YearlyCalendarState extends State<YearlyCalendar> {
                                 controller.setTargetHijriDate(
                                     hijri.hYear, hijri.hMonth);
                                 viewTypeController.selectedViewType.value =
-                                    'Stacked';
+                                    'Compact';
                               },
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

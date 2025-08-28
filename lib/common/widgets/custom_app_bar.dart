@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
+import '../../controllers/commonControllers/ViewTypeController.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/device/device_utility.dart';
 
@@ -13,6 +15,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Color bgColor;
   final VoidCallback? onViewTypeTap;
   final VoidCallback? onLeadingTap;
+  final VoidCallback? onInfoTap; // Add this parameter
 
   CustomAppBar({
     required this.title,
@@ -23,10 +26,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bgColor = TColors.transparent,
     this.onViewTypeTap,
     this.onLeadingTap,
+    this.onInfoTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final ViewTypeController viewTypeController =
+        Get.find<ViewTypeController>();
     return AppBar(
       backgroundColor: bgColor,
       automaticallyImplyLeading: false,
@@ -57,6 +63,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   : 'assets/splash_images/light-AppLogo-appBar.png',
               height: 34,
             ),
+            // Padding(
+            //   padding: const EdgeInsets.only(bottom: 20), // pushes it up
+            //   child: Image.asset(
+            //     showDarkLogo
+            //         ? 'assets/splash_images/dark-AppLogo.png'
+            //         : 'assets/splash_images/light-AppLogo-appBar.png',
+            //     height: 34,
+            //   ),
+            // ),
 
             // Title text (centered but behind logo)
             Positioned(
@@ -81,11 +96,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   if (showOtherIcons)
                     InkWell(
                       onTap: onViewTypeTap,
-                      child: const Icon(
-                        Icons.grid_on,
-                        color: TColors.primary,
-                        size: 24,
-                      ),
+                      child: Obx(() => SvgPicture.asset(
+                            viewTypeController.getCurrentSvgIcon(),
+                            width: 20,
+                            height: 20,
+                            colorFilter: const ColorFilter.mode(
+                              TColors.primary,
+                              BlendMode.srcIn,
+                            ),
+                          )),
                     ),
                   if (showSearch) const SizedBox(width: 8),
                   if (showSearch)
@@ -95,11 +114,20 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       size: 24,
                     ),
                   if (showOtherIcons) const SizedBox(width: 8),
+                  // if (showOtherIcons)
+                  //   const Icon(
+                  //     Icons.info_outline,
+                  //     color: TColors.primary,
+                  //     size: 24,
+                  //   ),
                   if (showOtherIcons)
-                    const Icon(
-                      Icons.info_outline,
-                      color: TColors.primary,
-                      size: 24,
+                    InkWell(
+                      onTap: onInfoTap, // Use the callback instead of null
+                      child: const Icon(
+                        Icons.info_outline,
+                        color: TColors.primary,
+                        size: 24,
+                      ),
                     ),
                 ],
               ),
