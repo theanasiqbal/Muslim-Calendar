@@ -26,7 +26,7 @@ class CustomSnackBar {
       snackPosition: SnackPosition.TOP,
       backgroundColor: backgroundColor.withOpacity(0.7),
       colorText: TColors.textSecondary,
-      duration: const Duration(seconds: 3),
+      duration: const Duration(seconds: 5),
     );
   }
 

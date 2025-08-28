@@ -9,8 +9,8 @@ class TImages {
   static const String lightAppLogo = "assets/splash_images/icon.png";
 
   // -- Social Logos
-  static const String google = "assets/logos/google-icon.png";
-  static const String facebook = "assets/logos/facebook-icon.png";
+  static const String google = "";
+  static const String facebook = "";
 
   // -- Others Svgs
   static const String shadow = "assets/on_boarding_images/shadow.svg";

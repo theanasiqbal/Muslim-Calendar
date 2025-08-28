@@ -3,8 +3,21 @@
 // import 'package:flutter/services.dart';
 //
 //
-// /// Helper functions for cloud-related operations.
-// class TCloudHelperFunctions {
+// Helper functions for cloud-related operations.
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+
+class TCloudHelperFunctions {
+  static Future<String> getFcmToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      return token ?? "no_token";
+    } catch (e) {
+      print("❌ FCM token error: $e");
+      return "no_token";
+    }
+  }
+}
 //
 //   /// Helper function to check the state of a single database record.
 //   ///

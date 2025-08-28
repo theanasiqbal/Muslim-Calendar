@@ -2,10 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:muslim_calendar/views/features/Calender/ListCalendarScreen.dart';
 import 'package:muslim_calendar/views/features/Calender/StackedCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
-import 'package:muslim_calendar/views/features/Calender/compact_main_calender.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 
 import '../../../common/widgets/custom_app_bar.dart';
@@ -24,15 +22,15 @@ class CalenderViewsMainScreen extends StatelessWidget {
         child: Obx(() {
           switch (controller.selectedViewType.value) {
             case "Compact":
-              // return CompactCalendar();
-              return CompactMainCalendar();
-
+              return CompactCalendar();
             case "Stacked":
               return const StackedCalendar(); // use your custom widget here
             case "Details":
               return DetailedCalendar();
             case "List":
-              return Listcalendarscreen();
+              return DetailedCalendar();
+            case "Yearly":
+              return YearlyCalendar();
             default:
               return YearlyCalendar();
           }

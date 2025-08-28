@@ -136,6 +136,73 @@ class UserPreferencesUtils {
     log("✅ Notification preferences stored successfully");
   }
 
+  static Future<void> saveDeviceId(String deviceId) async {
+    await _storage.saveData('device_id', deviceId);
+    log("✅ device_id stored successfully");
+  }
+
+  static String get getDeviceId {
+    final deviceId = _storage.readData<String>('device_id');
+    log("🔍 UserPreferencesUtils.deviceID: $deviceId");
+    return deviceId.toString();
+  }
+
+  static Future<void> saveFcmToken(String fcmToken) async {
+    await _storage.saveData('fcm_token', fcmToken);
+    log("✅ FcmToken stored successfully");
+  }
+
+  static String get getFcmToken {
+    final fcmToken = _storage.readData<String>('fcm_token');
+    log("🔍 UserPreferencesUtils.fcmToken: $fcmToken");
+    return fcmToken.toString();
+  }
+
+  static Future<void> saveEmail(String email) async {
+    await _storage.saveData('email', email);
+    log("✅ email stored successfully");
+  }
+
+  static String get getEmail {
+    final email = _storage.readData<String>('email');
+    log("🔍 UserPreferencesUtils.email: $email");
+    return email.toString();
+  }
+
+  static Future<void> saveID(String id) async {
+    await _storage.saveData('id', id);
+    log("✅ id stored successfully");
+  }
+
+  static String get getID {
+    final id = _storage.readData<String>('id');
+    log("🔍 UserPreferencesUtils.id: $id");
+    return id.toString();
+  }
+
+  static Future<void> saveAccessToken(String accessToken) async {
+    await _storage.saveData('accessToken', accessToken);
+    log("✅ AccessToken Stored Successfully");
+  }
+
+  static String? get getAccessToken {
+    final accessToken = _storage.readData<String>('accessToken');
+    log("🔍 UserPreferencesUtils.accessToken: $accessToken");
+    return accessToken; // return nullable directly
+  }
+
+
+  static Future<void> saveRefreshToken(String refreshToken) async {
+    await _storage.saveData('refreshToken', refreshToken);
+    log("✅ Refresh Token Stored Successfully");
+  }
+
+  static String get getRefreshToken {
+    final refreshToken = _storage.readData<String>('refreshToken');
+    log("🔍 UserPreferencesUtils.refreshToken: $refreshToken");
+    return refreshToken.toString();
+  }
+
   static Future<void> clearAllData() async {
     log("🗑️ Clearing all user preferences data");
     await _storage.clearAll();
@@ -155,6 +222,10 @@ class UserPreferencesUtils {
   static Map<String, dynamic> getAllPreferences() {
     return {
       'onboardingCompleted': isOnboardingCompleted,
+      'fcmId': getFcmToken,
+      'deviceId': getDeviceId,
+      'accessToken': getAccessToken,
+      'refreshToken': getRefreshToken,
       'hasLocation': hasStoredLocation,
       'latitude': latitude,
       'longitude': longitude,

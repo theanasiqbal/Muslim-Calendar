@@ -33,7 +33,7 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.otpScreen,
-      page: () => const OtpScreen(),
+      page: () =>  OtpScreen(),
     ),
     GetPage(
       name: AppRoutes.locationPermission,

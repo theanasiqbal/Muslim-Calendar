@@ -38,7 +38,14 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final TextEditingController _eventNotes = TextEditingController();
 
   @override
+  void initState() {
+    _controller.checkAccessToken();
+    super.initState();
+  }
+
+  @override
   void dispose() {
+    // controller.dispose();
     super.dispose();
   }
 
@@ -57,6 +64,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Obx(() {
+            if (_controller.showSignUpBanner.value) {
+              Future.delayed(Duration.zero, () {
+                showDialog(
+                  barrierDismissible: false,
+                  context: context,
+                  builder: (context) => const showLoginBanner(),
+                );
+              });
+            }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -587,13 +603,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   textColor: TColors.white,
                   title: 'Add',
                   onPressed: () async {
-                    var returnValue = _controller.addEvent();
-                    returnValue
-                        ? null
-                        : showDialog(
-                            context: context,
-                            builder: (context) => const showLoginBanner(),
-                          );
+                    // var returnValue = _controller.addEvent();
+                    // returnValue
+                    //     ? null
+                    //     : showDialog(
+                    //         context: context,
+                    //         builder: (context) => const showLoginBanner(),
+                    //       );
                   },
                   controller: Get.find(tag: 'btn1'),
                 ),

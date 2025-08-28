@@ -40,9 +40,9 @@ class AuthHeader extends StatelessWidget {
               "MUSLIM\nCALENDAR",
               textAlign: TextAlign.start,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                height: 1,
-                fontSize: 14, // Reduced font size if needed
-              ),
+                    height: 1,
+                    fontSize: 14, // Reduced font size if needed
+                  ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -80,9 +80,10 @@ class AuthHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min, // Important: prevent row from expanding
         children: [
-          const Icon(Icons.location_on, size: 14),
+          const Icon(Icons.location_on, size: 14, color: TColors.primary,),
           const SizedBox(width: 4),
-          Expanded( // Wrap text in Expanded
+          Expanded(
+            // Wrap text in Expanded
             child: Obx(() {
               return Text(
                 authHeaderController.cityName.value,
@@ -111,11 +112,11 @@ class AuthHeader extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Obx(
-            () => DropdownButtonHideUnderline(
+        () => DropdownButtonHideUnderline(
           child: DropdownButton<DropdownItemModel>(
             isExpanded: true, // Important: makes dropdown respect constraints
             value: controller.languages.firstWhere(
-                  (item) => item.label == controller.selectedLanguage.value,
+              (item) => item.label == controller.selectedLanguage.value,
               orElse: () => controller.languages.first,
             ),
             items: controller.languages.map((DropdownItemModel item) {
