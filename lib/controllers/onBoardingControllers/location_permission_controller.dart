@@ -74,6 +74,7 @@ import '../../../models/hijri_adjustment/hijri_adjustment_request_model.dart';
 import '../../../models/hijri_adjustment/hijri_adjustment_response_model.dart';
 import '../../../common/widgets/customSnackbar.dart';
 import '../../views/onBoarding/hijri_date_adjustmentdialog.dart';
+import '../commonControllers/hijri_adjustment_controller.dart';
 
 class LocationPermissionController extends GetxController {
   final isLoading = false.obs;
@@ -128,9 +129,9 @@ class LocationPermissionController extends GetxController {
     await Get.dialog(
       HijriDateAdjustmentDialog(
         onContinueDefault: handleContinueWithDefault,
-        onCorrectNow: handleCorrectNowWithOffset, // Updated to handle offset
+        onCorrectNow: handleCorrectNowWithOffset,
       ),
-      barrierDismissible: false, // Prevent dismissing by tapping outside
+      barrierDismissible: false,
     );
 
     // After dialog is closed and hijri adjustment is complete, navigate to next screen
@@ -139,9 +140,9 @@ class LocationPermissionController extends GetxController {
 
   // Navigate to the next screen after dialog interaction
   void _navigateToNextScreen() {
-    isLoading.value = false; // Ensure loading is stopped
+    isLoading.value = false;
     log("➡️ Navigating to Islamic School Selection");
-    Get.offNamed(AppRoutes.islamicSchoolSelection);
+    Get.offNamed(AppRoutes.navViews);
   }
 
   // Skip location permission
@@ -153,43 +154,60 @@ class LocationPermissionController extends GetxController {
   }
 
   // Method to handle continue with default
-  void handleContinueWithDefault() {
+  void handleContinueWithDefault() async {
     log("📅 User selected: Continue with Default");
-    // Store default offset (0) without API call
-    UserPreferencesUtils.storeHijriOffset(0);
-    Get.back(); // Close dialog - this will trigger navigation in _showHijriDateDialog
+
+    // Store default offset (0) and update controller
+    final hijriController = Get.find<HijriAdjustmentController>();
+    await hijriController.setOffset(0);
+    // Store default offset (0) as fallback
+    await UserPreferencesUtils.storeHijriOffset(0);
+
+    Get.back(); // Close dialog
   }
 
-  // Method to handle correct now with selected offset
-  Future<void> handleCorrectNowWithOffset(int selectedOffset) async {
-    log("📅 User selected: Correct Now with offset: $selectedOffset");
+  // Updated method in LocationPermissionController
+  Future<void> handleCorrectNowWithOffset() async {
+    log("📅 User selected: Correct Now - making API call");
 
     try {
       // Get stored data from preferences
       final latitude = UserPreferencesUtils.latitude;
       final longitude = UserPreferencesUtils.longitude;
       final city = UserPreferencesUtils.city;
+      final deviceId = UserPreferencesUtils.getDeviceId;
+      final fcmToken = UserPreferencesUtils.getFcmToken;
 
       // Validate required data
       if (latitude == null || longitude == null || city == null) {
         CustomSnackBar.showError(message: 'Location data not available');
-        Get.back(); // Close dialog
+        Get.back();
         return;
       }
 
+      if (deviceId.isEmpty || fcmToken.isEmpty) {
+        CustomSnackBar.showError(message: 'Device information not available');
+        Get.back();
+        return;
+      }
+
+      // Create location data
+      final locationData = LocationData(
+        city: city,
+        name: city, // You might want to use a different name if available
+        country:
+            "Unknown", // You'll need to get this from location service or API
+        coordinates: [
+          longitude,
+          latitude
+        ], // Note: [lng, lat] format for GeoJSON
+      );
+
       // Create request model with new structure
       final requestModel = HijriAdjustmentRequestModel(
-        offset: selectedOffset,
-        location: LocationData(
-          type: "Point",
-          coordinates: [longitude, latitude], // GeoJSON format [lng, lat]
-          name: city,
-          city: city,
-          country:
-              "Unknown", // You might want to get country from reverse geocoding
-        ),
-        radius: 0,
-        name: city,
+        deviceId: deviceId,
+        fcmId: fcmToken,
+        location: locationData,
       );
 
       log("📤 Making Hijri adjustment API call...");
@@ -205,8 +223,18 @@ class LocationPermissionController extends GetxController {
       log("📥 Hijri adjustment response: ${response.message}");
       log("📥 Offset received: ${response.data.offset}");
 
-      // Store the offset in shared preferences
+      // Store the offset received from API response
       await UserPreferencesUtils.storeHijriOffset(response.data.offset);
+
+      // Update the hijri controller with the received offset (if it exists)
+      try {
+        final hijriController = Get.find<HijriAdjustmentController>();
+        await hijriController.setOffset(response.data.offset);
+        log("✅ Hijri controller updated with offset: ${response.data.offset}");
+      } catch (e) {
+        // Controller not found, but offset is already stored in preferences
+        log("⚠️ HijriAdjustmentController not found, but offset stored in preferences");
+      }
 
       // Close dialog first
       Get.back();
@@ -219,6 +247,15 @@ class LocationPermissionController extends GetxController {
 
       // Store default offset (0) as fallback
       await UserPreferencesUtils.storeHijriOffset(0);
+
+      // Update controller if it exists
+      try {
+        final hijriController = Get.find<HijriAdjustmentController>();
+        await hijriController.setOffset(0);
+        log("✅ Hijri controller updated with fallback offset: 0");
+      } catch (e) {
+        log("⚠️ HijriAdjustmentController not found, but fallback offset stored in preferences");
+      }
 
       // Close dialog first
       Get.back();

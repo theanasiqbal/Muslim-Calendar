@@ -34,7 +34,7 @@ class LanguageController extends GetxController {
 
   continuePressed() {
     if (selectedLanguage.isNotEmpty) {
-      Get.toNamed(AppRoutes.locationPermission);
+      Get.toNamed(AppRoutes.islamicSchoolSelection);
     } else {
       CustomSnackBar.showWarning(message: "Please choose a Language.");
     }

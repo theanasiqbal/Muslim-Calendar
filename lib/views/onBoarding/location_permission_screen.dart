@@ -5,6 +5,7 @@ import '../../common/widgets/customSnackbar.dart';
 import '../../common/widgets/onBoarding/buildHeaderText.dart';
 import '../../common/widgets/onBoarding/onBoardingIcon.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
+import '../../controllers/commonControllers/hijri_adjustment_controller.dart';
 import '../../controllers/onBoardingControllers/location_permission_controller.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/image_strings.dart';
@@ -17,6 +18,8 @@ class LocationPermissionScreen extends StatelessWidget {
     final controller = Get.put(LocationPermissionController());
     final buttonController1 = Get.put(ActionButtonController(), tag: 'btn1');
     final buttonController2 = Get.put(ActionButtonController(), tag: 'btn2');
+    // Initialize HijriAdjustmentController here
+    Get.put(HijriAdjustmentController());
     return Scaffold(
       backgroundColor: TColors.primary,
       body: SafeArea(
@@ -45,15 +48,15 @@ class LocationPermissionScreen extends StatelessWidget {
                 controller: Get.find(tag: 'btn1'),
               ),
               const SizedBox(height: 8),
-              ActionButtonWidget(
-                backgroundColor: TColors.white,
-                textColor: TColors.black,
-                title: 'skip'.tr,
-                onPressed: () async {
-                  await controller.skipForNow();
-                },
-                controller: Get.find(tag: 'btn2'),
-              ),
+              // ActionButtonWidget(
+              //   backgroundColor: TColors.white,
+              //   textColor: TColors.black,
+              //   title: 'skip'.tr,
+              //   onPressed: () async {
+              //     await controller.skipForNow();
+              //   },
+              //   controller: Get.find(tag: 'btn2'),
+              // ),
               const SizedBox(height: 40),
             ],
           ),

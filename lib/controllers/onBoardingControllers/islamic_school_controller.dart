@@ -18,8 +18,7 @@ class IslamicSchoolController extends GetxController {
     DropdownItemModel(value: '0', label: 'maliki'.tr, imagePath: ''),
     DropdownItemModel(value: '0', label: 'hanbali'.tr, imagePath: ''),
     DropdownItemModel(value: '0', label: 'Jaffari', imagePath: ''),
-    DropdownItemModel(
-        value: '1', label: 'preferNotToSay'.tr, imagePath: ''),
+    DropdownItemModel(value: '1', label: 'preferNotToSay'.tr, imagePath: ''),
   ];
 
   void selectSchool(String school, int index) {
@@ -63,7 +62,7 @@ class IslamicSchoolController extends GetxController {
         // print("Retrieved school: $savedSchool");
         // print("Retrieved practice: $savedPractice");
 
-        Get.offNamed(AppRoutes.navViews);
+        Get.offNamed(AppRoutes.locationPermission);
       } catch (e) {
         print("❌ Error saving data: $e");
         CustomSnackBar.showError(message: "Failed to save preferences");

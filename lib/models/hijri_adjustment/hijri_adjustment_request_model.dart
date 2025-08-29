@@ -1,33 +1,30 @@
 // hijri_adjustment_request_model.dart
 class HijriAdjustmentRequestModel {
-  final int offset;
+  final String deviceId;
+  final String fcmId;
   final LocationData location;
-  final double radius;
-  final String name;
 
   HijriAdjustmentRequestModel({
-    required this.offset,
+    required this.deviceId,
+    required this.fcmId,
     required this.location,
-    this.radius = 0,
-    this.name = "",
   });
 
   Map<String, dynamic> toJson() {
     return {
-      'offset': offset,
+      'device_id': deviceId,
+      'fcm_id': fcmId,
       'location': location.toJson(),
-      'radius': radius,
-      'name': name,
     };
   }
 }
 
 class LocationData {
-  final String type;
-  final List<double> coordinates;
-  final String name;
   final String city;
+  final String name;
+  final String type;
   final String country;
+  final List<double> coordinates;
 
   LocationData({
     required this.city,
@@ -39,11 +36,11 @@ class LocationData {
 
   Map<String, dynamic> toJson() {
     return {
-      'type': type,
-      'coordinates': coordinates,
-      'name': name,
       'city': city,
+      'name': name,
+      'type': type,
       'country': country,
+      'coordinates': coordinates,
     };
   }
 }
