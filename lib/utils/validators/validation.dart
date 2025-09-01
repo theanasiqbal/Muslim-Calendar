@@ -55,6 +55,17 @@ class ValidationUtils {
     return null;
   }
 
+  String? validateRepeat(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Enter End Repeat';
+    }
+    // Regex for full name (allows letters and spaces)
+    if (!RegExp(r'^[a-zA-Z ]+$').hasMatch(value)) {
+      return 'End Repeat can only contain letters and spaces';
+    }
+    return null;
+  }
+
   // Validate Password
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
@@ -87,15 +98,17 @@ class ValidationUtils {
     return null;
   }
 
-  String? validateTitle(String? value) {
+  String? validateTitle(String? value, {required String contextTitle}) {
     if (value == null || value.isEmpty) {
-      return 'Event title is required';
+      return '$contextTitle title is required';
     }
     if (!titleRegExp.hasMatch(value)) {
-      return 'Title must be 3-100 characters (letters, numbers, spaces, -_,.)';
+      return '$contextTitle title must be 3-100 characters '
+          '(letters, numbers, spaces, -_,.)';
     }
     return null;
   }
+
 
   String? validateLocation(String? value) {
     if (value == null || value.isEmpty) {
