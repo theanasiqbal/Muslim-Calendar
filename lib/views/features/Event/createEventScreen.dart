@@ -95,7 +95,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   //     ? 'e.g Cultural Event'
                   //     : 'e.g Bring Coffee',
                   keyboardType: TextInputType.text,
-                  validator: _validationUtils.validateTitle,
+                  validator: (value) => _validationUtils.validateTitle(value,
+                      contextTitle:
+                          _controller.isRemainder.value ? "Event" : "Reminder"),
                 ),
                 const SizedBox(height: TSizes.spaceBtwInputFields),
                 Text(_controller.isRemainder.value
@@ -116,7 +118,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   },
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please select an event type';
+                      return _controller.isRemainder.value
+                          ? "Please select an event type"
+                          : "Please select an Reminder type";
                     }
                     return null;
                   },
@@ -390,6 +394,12 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                 .value = value;
                                           }
                                         },
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Select Repeat Type';
+                                          }
+                                          return null;
+                                        },
                                       ),
                                       const SizedBox(
                                         height: 10,
@@ -408,6 +418,12 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                 .value = value;
                                           }
                                         },
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Select Recurring Type';
+                                          }
+                                          return null;
+                                        },
                                       ),
                                     ],
                                   ),
@@ -424,127 +440,225 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceEvenly,
                                     children: [
-                                      GestureDetector(
-                                        onTap: () {
-                                          showDialog(
-                                            context: context,
-                                            builder: (context) =>
-                                                MonthCalendarPopup(
-                                              controller: controller,
-                                              initialMonth: DateTime.now(),
-                                              onDateSelected: (date) {
-                                                // Update your selected date here
-                                                _controller.selectedEventDate
-                                                        .value =
-                                                    DateFormat('yyyy-MM-dd')
-                                                        .format(date);
-                                              },
-                                            ),
+                                      FormField<String>(
+                                        validator: (value) {
+                                          if (_controller.selectedEventStartDate
+                                              .value.isEmpty) {
+                                            return 'Please select a Start date';
+                                          }
+                                          return null;
+                                        },
+                                        builder:
+                                            (FormFieldState<String> field) {
+                                          return Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              GestureDetector(
+                                                onTap: () {
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (context) =>
+                                                        MonthCalendarPopup(
+                                                      controller: controller,
+                                                      initialMonth:
+                                                          DateTime.now(),
+                                                      onDateSelected: (date) {
+                                                        _controller
+                                                            .selectedEventStartDate
+                                                            .value = DateFormat(
+                                                                'yyyy-MM-dd')
+                                                            .format(date);
+
+                                                        // Important: notify FormField that value changed
+                                                        field.didChange(_controller
+                                                            .selectedEventStartDate
+                                                            .value);
+                                                      },
+                                                    ),
+                                                  );
+                                                },
+                                                child: Container(
+                                                  height: 57,
+                                                  width: double.infinity,
+                                                  decoration: BoxDecoration(
+                                                    color: TColors.primary
+                                                        .withValues(alpha: .2),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                    border: Border.all(
+                                                      color: field.hasError
+                                                          ? TColors.error
+                                                          : TColors.primary,
+                                                      width: 1.5,
+                                                    ),
+                                                  ),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 12),
+                                                    child: Row(
+                                                      spacing: 8,
+                                                      children: [
+                                                        TIconSvg
+                                                            .buildSvgPicture(
+                                                          height: 17,
+                                                          src:
+                                                              'assets/icons/solar-calendar.svg',
+                                                        ),
+                                                        Text(
+                                                          _controller
+                                                                  .selectedEventStartDate
+                                                                  .value
+                                                                  .isEmpty
+                                                              ? 'Start Date'
+                                                              : _controller
+                                                                  .selectedEventStartDate
+                                                                  .value,
+                                                          style:
+                                                              const TextStyle(
+                                                            color: TColors
+                                                                .textHintColor,
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontFamily:
+                                                                'PublicSans',
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              if (field.hasError)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 12, top: 4),
+                                                  child: Text(
+                                                    field.errorText ?? '',
+                                                    style: const TextStyle(
+                                                      color: Colors.red,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
                                           );
                                         },
-                                        child: Container(
-                                          height: 57,
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: TColors.primary
-                                                .withValues(alpha: .2),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: TColors
-                                                  .primary, // Color of the border
-                                              width:
-                                                  1.5, // Thickness of the border
-                                            ),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 12, vertical: 0),
-                                            child: Row(
-                                              spacing: 8,
-                                              children: [
-                                                TIconSvg.buildSvgPicture(
-                                                    height: 17,
-                                                    src:
-                                                        'assets/icons/solar-calendar.svg'),
-                                                Text(
-                                                  _controller
-                                                      .selectedEventStartDate
-                                                      .value,
-                                                  style: const TextStyle(
-                                                      color:
-                                                          TColors.textHintColor,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontFamily: 'PublicSans'),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
                                       ),
                                       const SizedBox(
                                         height: 10,
                                       ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          showDialog(
-                                            context: context,
-                                            builder: (context) =>
-                                                MonthCalendarPopup(
-                                              controller: controller,
-                                              initialMonth: DateTime.now(),
-                                              onDateSelected: (date) {
-                                                // Update your selected date here
-                                                _controller.selectedEventDate
-                                                        .value =
-                                                    DateFormat('yyyy-MM-dd')
-                                                        .format(date);
-                                              },
-                                            ),
+                                      FormField<String>(
+                                        validator: (value) {
+                                          if (_controller.selectedEventEndDate
+                                              .value.isEmpty) {
+                                            return 'Please Select a End date';
+                                          }
+                                          return null;
+                                        },
+                                        builder:
+                                            (FormFieldState<String> field) {
+                                          return Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              GestureDetector(
+                                                onTap: () {
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (context) =>
+                                                        MonthCalendarPopup(
+                                                      controller: controller,
+                                                      initialMonth:
+                                                          DateTime.now(),
+                                                      onDateSelected: (date) {
+                                                        _controller
+                                                            .selectedEventEndDate
+                                                            .value = DateFormat(
+                                                                'yyyy-MM-dd')
+                                                            .format(date);
+
+                                                        // Important: notify FormField that value changed
+                                                        field.didChange(_controller
+                                                            .selectedEventEndDate
+                                                            .value);
+                                                      },
+                                                    ),
+                                                  );
+                                                },
+                                                child: Container(
+                                                  height: 57,
+                                                  width: double.infinity,
+                                                  decoration: BoxDecoration(
+                                                    color: TColors.primary
+                                                        .withValues(alpha: .2),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                    border: Border.all(
+                                                      color: field.hasError
+                                                          ? TColors.error
+                                                          : TColors.primary,
+                                                      width: 1.5,
+                                                    ),
+                                                  ),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 12),
+                                                    child: Row(
+                                                      spacing: 8,
+                                                      children: [
+                                                        TIconSvg
+                                                            .buildSvgPicture(
+                                                          height: 17,
+                                                          src:
+                                                              'assets/icons/solar-calendar.svg',
+                                                        ),
+                                                        Text(
+                                                          _controller
+                                                                  .selectedEventEndDate
+                                                                  .value
+                                                                  .isEmpty
+                                                              ? 'End Date'
+                                                              : _controller
+                                                                  .selectedEventEndDate
+                                                                  .value,
+                                                          style:
+                                                              const TextStyle(
+                                                            color: TColors
+                                                                .textHintColor,
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontFamily:
+                                                                'PublicSans',
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              if (field.hasError)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 12, top: 4),
+                                                  child: Text(
+                                                    field.errorText ?? '',
+                                                    style: const TextStyle(
+                                                      color: Colors.red,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
                                           );
                                         },
-                                        child: Container(
-                                          height: 57,
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: TColors.primary
-                                                .withValues(alpha: .2),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: TColors
-                                                  .primary, // Color of the border
-                                              width:
-                                                  1.5, // Thickness of the border
-                                            ),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 12, vertical: 0),
-                                            child: Row(
-                                              spacing: 8,
-                                              children: [
-                                                TIconSvg.buildSvgPicture(
-                                                    height: 17,
-                                                    src:
-                                                        'assets/icons/solar-calendar.svg'),
-                                                Text(
-                                                  _controller
-                                                      .selectedEventEndDate
-                                                      .value,
-                                                  style: const TextStyle(
-                                                      color:
-                                                          TColors.textHintColor,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontFamily: 'PublicSans'),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      )
+                                      ),
                                     ],
                                   ),
                                 )
@@ -602,6 +716,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                           .value = value;
                                                     }
                                                   },
+                                                  validator: (value) {
+                                                    if (value == null ||
+                                                        value.isEmpty) {
+                                                      return 'Select Repeat Type';
+                                                    }
+                                                    return null;
+                                                  },
                                                 ),
                                               ),
                                               const SizedBox(
@@ -614,10 +735,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                   controller:
                                                       _eventTitle, // Add controller
                                                   labelText: 'End Repeat',
-                                                  keyboardType: TextInputType
-                                                      .emailAddress,
+                                                  keyboardType:
+                                                      TextInputType.text,
                                                   validator: _validationUtils
-                                                      .validateEmail,
+                                                      .validateRepeat,
                                                 ),
                                               ),
                                             ],
@@ -698,12 +819,20 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         textColor: TColors.white,
                         title: 'Add',
                         onPressed: () async {
-                          _controller.createEvent(
-                            eventTitle: _eventTitle,
-                            eventLocation: _eventLocation,
-                            eventTag: _eventTag,
-                            eventNotes: _eventNotes,
-                          );
+                          // Check if form is valid before calling createEvent
+                          if (_controller.formKey.currentState!.validate()) {
+                            _controller.isRemainder.value
+                                ? _controller.createEvent(
+                                    eventTitle: _eventTitle,
+                                    eventLocation: _eventLocation,
+                                    eventTag: _eventTag,
+                                    eventNotes: _eventNotes,
+                                  )
+                                : _controller.createReminder(
+                                    eventReminder: _eventTitle,
+                                    eventNotes: _eventNotes,
+                                  );
+                          }
                         },
                         controller: Get.find(tag: 'btn1'),
                       ),

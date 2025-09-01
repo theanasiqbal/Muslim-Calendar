@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
 import 'package:muslim_calendar/controllers/commonControllers/navController.dart';
 import 'package:muslim_calendar/models/EventFormRequestModel.dart';
+import 'package:muslim_calendar/models/events/createReminderRequestModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 
 import '../../../models/custom_DropDownItemModel.dart';
@@ -28,8 +29,8 @@ class EventController {
   var selectedEventTime = ''.obs;
   var selectedEventDate = ''.obs;
 
-  var selectedEventStartDate = 'Start Date'.obs;
-  var selectedEventEndDate = 'End Date'.obs;
+  var selectedEventStartDate = ''.obs;
+  var selectedEventEndDate = ''.obs;
 
   var isRepeat = false.obs;
   var isAllDay = false.obs;
@@ -100,17 +101,12 @@ class EventController {
       );
 
       // Convert to UTC and format with ms + Z
-      final formatted =
-          DateFormat("HH:mm:ss.SSS'Z'").format(selectedDateTime.toUtc());
+      // Convert to formatted string without UTC shift
+      final formatted = DateFormat("HH:mm:ss.SSS'Z'").format(selectedDateTime);
 
+      // Save value
       selectedEventTime.value = formatted; // <-- saves "21:33:15.127Z"
     }
-  }
-
-  String formatTimeOfDay(TimeOfDay tod) {
-    final now = DateTime.now();
-    final dt = DateTime(now.year, now.month, now.day, tod.hour, tod.minute);
-    return DateFormat.Hm().format(dt); // Or any other format you prefer
   }
 
   // Save form data to model
@@ -132,24 +128,25 @@ class EventController {
     required TextEditingController eventNotes,
   }) async {
     try {
-      print('=== EVENT FORM VALUES ===');
-      print('Event Title: ${eventTitle.text}');
-      print('Event Location: ${eventLocation.text}');
-      print('Event Type: ${selectedEventType.value}');
-      print('Event Tag: ${eventTag.text}');
-      print('Event Notes: ${eventNotes.text}');
-      print('Repeat Type: ${selectedRepeatType.value}');
-      print('Alert Type: ${selectedAlertType.value}');
-      print('Repeat Recurring: ${selectedRepeatRecurring.value}');
-      print('Is Remainder: ${isRemainder.value}');
-      print('Event Time: ${selectedEventTime.value}');
-      print('Event Date: ${selectedEventDate.value}');
-      print('Start Date: ${selectedEventStartDate.value}');
-      print('End Date: ${selectedEventEndDate.value}');
-      print('Is Repeat: ${isRepeat.value}');
-      print('Is All Day: ${isAllDay.value}');
-      print('Is Reminder Repeat: ${isReminderRepeat.value}');
-      print('Show Sign Up Banner: ${showSignUpBanner.value}');
+      // print('=== EVENT FORM VALUES ===');
+      // print('Event Title: ${eventTitle.text}');
+      // print('Event Location: ${eventLocation.text}');
+      // print('Event Type: ${selectedEventType.value}');
+      // print('Event Tag: ${eventTag.text}');
+      // print('Event Notes: ${eventNotes.text}');
+      // print('Repeat Type: ${selectedRepeatType.value}');
+      // print('Alert Type: ${selectedAlertType.value}');
+      // print('Repeat Recurring: ${selectedRepeatRecurring.value}');
+      // print('Is Remainder: ${isRemainder.value}');
+      // print('Event Time: ${selectedEventTime.value}');
+      // print('Event Date: ${selectedEventDate.value}');
+      // print('Start Date: ${selectedEventStartDate.value}');
+      // print('End Date: ${selectedEventEndDate.value}');
+      // print('Is Repeat: ${isRepeat.value}');
+      // print('Is All Day: ${isAllDay.value}');
+      // print('Is Reminder Repeat: ${isReminderRepeat.value}');
+      // print('Show Sign Up Banner: ${showSignUpBanner.value}');
+
       isLoading.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
       final city = UserPreferencesUtils.city;
@@ -159,30 +156,28 @@ class EventController {
       final requestModel = CreateEventRequestModel(
         deviceId: deviceID,
         title: eventTitle.text,
-        // make optional
-        endTime: selectedEventTime.value,
-        isAllDay: isAllDay.value,
-        description: '',
+        eventType: selectedEventType.value,
+        eventDate: selectedEventDate.value,
+        eventTime: selectedEventTime.value,
         location: Location(
-          id: 0,
           type: 'Point',
           coordinates: [
-            longitude!,
             latitude!,
+            longitude!,
           ],
           name: city,
           city: city,
           country: country,
         ),
         daysOfWeek: selectedRepeatType.value,
+
+        // Optional fields
+        isAllDay: isAllDay.value,
+        startDate: selectedEventStartDate.value,
+        endDate: selectedEventEndDate.value,
         alert: selectedAlertType.value,
-        tags: eventTag.text,
-        eventType: selectedEventType.value,
-        // make optional
-        startTime: selectedEventTime.value,
-        eventDate: selectedEventDate.value,
-        eventTime: selectedEventTime.value,
         endRecurring: selectedRepeatRecurring.value,
+        tags: eventTag.text,
         notes: eventNotes.text,
       );
 
@@ -194,12 +189,85 @@ class EventController {
       );
 
       CustomSnackBar.showSuccess(message: responseModel.message);
+      eventTitle.clear();
+      eventTag.clear();
+      eventNotes.clear();
+
+      selectedEventType.value = '';
+      selectedEventDate.value = '';
+      selectedEventTime.value = '';
+      selectedEventStartDate.value = '';
+      selectedEventEndDate.value = '';
+      selectedRepeatType.value = '';
+      selectedAlertType.value = '';
+      selectedRepeatRecurring.value = '';
+      isRemainder.value = true;
+      isRepeat.value = false;
+      isAllDay.value = false;
+      isReminderRepeat.value = true;
 
       final navController = NavController();
-      navController.selectedIndex.value = 0;
+      navController.changeTab(0);
+    } catch (e) {
+      isLoading.value = false;
+      CustomSnackBar.showError(message: e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
-      // Navigate if needed
-      Get.back(); // go back after successful event creation
+  Future<void> createReminder({
+    required TextEditingController eventReminder,
+    required TextEditingController eventNotes,
+  }) async {
+    try {
+      // print('=== Reminder FORM VALUES ===');
+      print('Reminder Title: ${eventReminder.text}');
+      print('Reminder type: ${selectedEventType.value}');
+      print('Reminder timer: ${selectedEventTime.value}');
+      print('Reminder is repeat: ${isRepeat.value}');
+      print('Reminder repeat type: ${selectedRepeatType.value}');
+      print('Reminder Title: ${selectedEventDate.value}');
+      print('Reminder notes: ${eventNotes.value}');
+
+      isLoading.value = true;
+      final deviceID = UserPreferencesUtils.getDeviceId;
+      final requestModel = CreateReminderRequestModel(
+        deviceId: deviceID,
+        title: eventReminder.text,
+        type: selectedEventType.value,
+        time: selectedEventTime.value,
+        repeat: isReminderRepeat.value,
+        daysOfWeek: selectedRepeatType.value,
+        date: selectedEventDate.value,
+        endDate: selectedEventDate.value,
+        notes: eventNotes.text,
+      );
+
+      // API call using generic helper
+      final responseModel = await THttpHelper.post<CreateEventResponseModel>(
+        endpoint: ApiConstants.createReminder,
+        requestData: requestModel.toJson(),
+        fromJson: (json) => CreateEventResponseModel.fromJson(json),
+      );
+
+      CustomSnackBar.showSuccess(message: responseModel.message);
+      eventReminder.clear();
+      eventNotes.clear();
+
+      selectedEventType.value = '';
+      selectedEventDate.value = '';
+      selectedEventTime.value = '';
+      selectedEventStartDate.value = '';
+      selectedEventEndDate.value = '';
+      selectedRepeatType.value = '';
+      selectedAlertType.value = '';
+      selectedRepeatRecurring.value = '';
+      isRemainder.value = false;
+      isReminderRepeat.value = false;
+
+      final navController = NavController();
+      navController.changeTab(0);
     } catch (e) {
       isLoading.value = false;
       CustomSnackBar.showError(message: e.toString());
