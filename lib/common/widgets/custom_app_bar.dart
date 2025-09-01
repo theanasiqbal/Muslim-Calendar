@@ -57,25 +57,25 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
 
             // Centered logo
-            Image.asset(
-              showDarkLogo
-                  ? 'assets/splash_images/dark-AppLogo.png'
-                  : 'assets/splash_images/light-AppLogo-appBar.png',
-              height: 34,
-            ),
-            // Padding(
-            //   padding: const EdgeInsets.only(bottom: 20), // pushes it up
-            //   child: Image.asset(
-            //     showDarkLogo
-            //         ? 'assets/splash_images/dark-AppLogo.png'
-            //         : 'assets/splash_images/light-AppLogo-appBar.png',
-            //     height: 34,
-            //   ),
+            // Image.asset(
+            //   showDarkLogo
+            //       ? 'assets/splash_images/dark-AppLogo.png'
+            //       : 'assets/splash_images/light-AppLogo-appBar.png',
+            //   height: 34,
             // ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20), // pushes it up
+              child: Image.asset(
+                showDarkLogo
+                    ? 'assets/splash_images/dark-AppLogo.png'
+                    : 'assets/splash_images/light-AppLogo-appBar.png',
+                height: 31,
+              ),
+            ),
 
             // Title text (centered but behind logo)
             Positioned(
-              left: 40,
+              left: 30,
               child: showLeading
                   ? Text(
                       title,

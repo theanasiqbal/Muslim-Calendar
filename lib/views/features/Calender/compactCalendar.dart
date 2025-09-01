@@ -1,238 +1,3 @@
-/*import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart';
-import 'package:muslim_calendar/views/features/Calender/calender_settings_screen.dart';
-import '../../../common/widgets/CustomGraidentLine.dart';
-import '../../../common/widgets/custom_app_bar.dart';
-import '../../../common/widgets/viewTypeSelector.dart';
-import '../../../controllers/commonControllers/ViewTypeController.dart';
-import '../../../controllers/features/calenderController.dart';
-import '../../../utils/constants/colors.dart';
-
-class CompactCalendar extends StatelessWidget {
-  final HijriCalendarController controller = Get.put(HijriCalendarController());
-  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "1447",
-        showLeading: true,
-        showSearch: true,
-        onLeadingTap: () {
-          // viewTypeController.setViewType('');
-          // Get.clearRouteTree();
-          Get.back();
-        },
-        onViewTypeTap: () {
-          showViewTypeMenu(Get.context!);
-        },
-        onInfoTap: () {
-          Get.to(() => const CalendarSettingsScreen()); // Navigate to settings
-        },
-      ),
-      body: Column(
-        children: [
-          // Week Days Row
-          _buildCurrentWeekCalendar(),
-
-          // Time and Month Header
-          _buildHeader(),
-
-          // 24 hour day List
-          _buildAllDayEvents(),
-
-          // Time Slots
-          Expanded(child: _buildTimeSlots()),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    final hijri = HijriCalendar.now(); // Get current Hijri date
-    final gregorian = DateTime.now(); // Get current Gregorian date
-
-    return Padding(
-      padding:
-          const EdgeInsets.only(bottom: 12.0, top: 24, left: 20, right: 20),
-      child: Column(
-        children: [
-          // Current time (e.g., "9:41 AM")
-          // Text(
-          //   DateFormat('h:mm a').format(gregorian),
-          //   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          // ),
-          // const SizedBox(height: 8),
-          // // Hijri month name (e.g., "Dhu al-Qadah")
-          // Text(
-          //   hijri.getLongMonthName(),
-          //   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          // ),
-          // const SizedBox(height: 8),
-          // Full date in format "Friday-14 Dhu al-Qidah, 1446 H"
-          Text(
-            '${DateFormat('EEEE').format(gregorian)}-${hijri.hDay} ${hijri.getLongMonthName()}, ${hijri.hYear} H',
-            style: const TextStyle(fontSize: 18, fontFamily: 'PublicSans'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCurrentWeekCalendar() {
-    final today = DateTime.now();
-    final currentHijri = HijriCalendar.fromDate(today);
-
-    // Get the start of week (Sunday)
-    final startOfWeek = today.subtract(Duration(days: today.weekday % 7));
-
-    return Column(
-      children: [
-        // Weekday letters row
-        const SizedBox(
-          height: 16,
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(7, (index) {
-            final currentDate = startOfWeek.add(Duration(days: index));
-            final isToday = DateUtils.isSameDay(currentDate, today);
-
-            return Text(
-              DateFormat('E').format(currentDate)[0], // First letter only
-              style: TextStyle(
-                fontSize: 14,
-                color: isToday ? TColors.primary : TColors.black,
-                fontWeight: FontWeight.bold,
-              ),
-            );
-          }),
-        ),
-
-        const SizedBox(
-          height: 10,
-        ),
-        const CustomGradientLine(),
-        const SizedBox(
-          height: 10,
-        ),
-        // Dates row
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(7, (index) {
-            final currentDate = startOfWeek.add(Duration(days: index));
-            final dayHijri = HijriCalendar.fromDate(currentDate);
-            final isToday = DateUtils.isSameDay(currentDate, today);
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              // mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: isToday ? TColors.primary : null,
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${dayHijri.hDay}',
-                      style: TextStyle(
-                        color: isToday ? TColors.white : null,
-                        fontSize: 12,
-                        fontFamily: 'PublicSans',
-                      ),
-                    ),
-                  ),
-                ),
-                Text(
-                  '${currentDate.day}',
-                  style: const TextStyle(
-                      fontFamily: 'PublicSans',
-                      fontSize: 10,
-                      color: Colors.grey),
-                ),
-              ],
-            );
-          }),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAllDayEvents() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          const Text(
-            'all-day',
-            style: TextStyle(color: TColors.black),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: TColors.primary.withValues(alpha: .6),
-                borderRadius: BorderRadius.circular(50),
-              ),
-              child: Row(
-                spacing: 5,
-                children: [
-                  Container(
-                    height: 10,
-                    width: 10,
-                    decoration: BoxDecoration(
-                      color: TColors.allDayEvent,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                  ),
-                  const Text(
-                    'Muharram',
-                    style: TextStyle(fontFamily: "PublicSans"),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTimeSlots() {
-    return ListView.builder(
-      padding: const EdgeInsets.only(left: 16),
-      itemCount: 24, // 24 hours
-      itemBuilder: (context, index) {
-        // Convert 24-hour index to 12-hour format
-        final hour = index % 12 == 0 ? 12 : index % 12;
-        final period = index < 12 ? 'AM' : 'PM';
-
-        return SizedBox(
-          height: 60,
-          child: Row(
-            children: [
-              Text(
-                '$hour $period', // e.g., "12 AM", "1 AM"..."12 PM", "1 PM"
-                style: const TextStyle(color: TColors.black),
-              ),
-              const Expanded(child: CustomGradientLine()),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-*/
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -366,10 +131,13 @@ class _CompactCalendarState extends State<CompactCalendar> {
   @override
   Widget build(BuildContext context) {
     final hijri = _getAdjustedHijriDate(selectedDate);
+    final gregorian = selectedDate;
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: "${hijri.hYear}",
+        title: displayService.isIslamicPrimary
+            ? hijri.getLongMonthName() // Islamic month name
+            : DateFormat('MMMM').format(gregorian), // Gregorian month name
         showLeading: true,
         showSearch: true,
         onLeadingTap: () {
@@ -412,8 +180,8 @@ class _CompactCalendarState extends State<CompactCalendar> {
 
   Widget _buildHorizontalMonthCalendar(List<DateTime> monthDates) {
     return Container(
-      height: 120,
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      height: 110,
+      padding: const EdgeInsets.symmetric(vertical: 13),
       child: Column(
         children: [
           // Combined weekday letters and dates in single PageView
@@ -462,9 +230,10 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                 fontSize: 12,
                                 color: isSelected
                                     ? TColors.primary
-                                    : TColors.black, // Always enabled color
+                                    : TColors
+                                        .textHintColor, // Always enabled color
                                 fontWeight: isSelected
-                                    ? FontWeight.bold
+                                    ? FontWeight.w400
                                     : FontWeight.normal,
                               ),
                             ),
@@ -474,7 +243,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
                             // Space for the gradient line (but don't put it here)
                             const SizedBox(height: 2),
 
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 14),
 
                             // Date container
                             Row(
@@ -482,8 +251,8 @@ class _CompactCalendarState extends State<CompactCalendar> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Container(
-                                  width: 28,
-                                  height: 28,
+                                  width: 20,
+                                  height: 20,
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? TColors.primary
@@ -506,15 +275,16 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                                 ? TColors.white
                                                 : (isToday
                                                     ? TColors.primary
-                                                    : TColors.black),
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
+                                                    : const Color.fromRGBO(
+                                                        33, 43, 54, 1)),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
                                             fontFamily: 'PublicSans',
                                           ),
                                         )),
                                   ),
                                 ),
-                                const SizedBox(width: 2),
+                                const SizedBox(width: 0),
                                 Obx(() => Text(
                                       displayService.isIslamicPrimary
                                           ? '${date.day}'
@@ -522,7 +292,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                       style: const TextStyle(
                                         fontFamily: 'PublicSans',
                                         fontSize: 9,
-                                        color: Colors.grey,
+                                        color: Color.fromRGBO(33, 43, 54, 1),
                                       ),
                                     )),
                               ],
@@ -587,10 +357,11 @@ class _CompactCalendarState extends State<CompactCalendar> {
                     ? '${DateFormat('EEEE').format(gregorian)}-${hijri.hDay} ${hijri.getLongMonthName()}, ${hijri.hYear} H'
                     : '${DateFormat('EEEE, MMMM d, yyyy').format(gregorian)} - ${hijri.hDay} ${hijri.getShortMonthName()}',
                 style: const TextStyle(
-                  fontSize: 18,
-                  fontFamily: 'PublicSans',
-                  fontWeight: FontWeight.w600,
-                ),
+                    fontSize: 14,
+                    fontFamily: 'PublicSans',
+                    fontWeight: FontWeight.w400,
+                    color: Color.fromRGBO(33, 43, 54, 1),
+                    height: 1.5),
               )),
         ],
       ),
@@ -608,7 +379,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
             'all-day',
             style: TextStyle(color: TColors.black, fontSize: 12),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
           Expanded(
             child: allDayEvents.isEmpty
                 ? Container(
@@ -640,20 +411,18 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                       horizontal: 10, vertical: 6),
                                   width: double.infinity,
                                   decoration: BoxDecoration(
-                                    color: _getEventColor(event.eventType)
-                                        .withOpacity(0.6),
+                                    color: Color.fromRGBO(112, 205, 187, 1),
                                     borderRadius: BorderRadius.circular(50),
                                   ),
                                   child: Row(
                                     children: [
                                       Container(
-                                        height: 10,
-                                        width: 10,
+                                        height: 9,
+                                        width: 9,
                                         decoration: BoxDecoration(
-                                          color:
-                                              _getEventColor(event.eventType),
+                                          color: TColors.allDayEvent,
                                           borderRadius:
-                                              BorderRadius.circular(50),
+                                              BorderRadius.circular(20),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -661,23 +430,14 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                         child: Text(
                                           event.title,
                                           style: const TextStyle(
-                                            fontFamily: "PublicSans",
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
+                                            color: TColors.darkGrey,
+                                            fontSize: 9,
+                                            fontFamily: 'PublicSans',
+                                            fontWeight: FontWeight.w400,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      if (event.location != null)
-                                        Text(
-                                          ' • ${event.location}',
-                                          style: const TextStyle(
-                                            fontFamily: "PublicSans",
-                                            fontSize: 10,
-                                            color: TColors.darkGrey,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
                                     ],
                                   ),
                                 ),
@@ -698,7 +458,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
       children: List.generate(24, (index) {
         // Convert 24-hour index to 12-hour format
         final hour = index % 12 == 0 ? 12 : index % 12;
-        final period = index < 12 ? 'AM' : 'PM';
+        final period = index < 12 ? 'am' : 'pm';
 
         // Get events for this hour
         final hourEvents = timedEvents.where((event) {
@@ -727,26 +487,44 @@ class _CompactCalendarState extends State<CompactCalendar> {
         }).toList();
 
         return Container(
-          height: 60,
+          height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
               SizedBox(
-                width: 60,
-                child: Text(
-                  '$hour $period',
-                  style: const TextStyle(
-                    color: TColors.black,
-                    fontSize: 12,
-                    fontFamily: 'PublicSans',
-                  ),
-                ),
-              ),
+                  width: 50,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$hour ',
+                        style: const TextStyle(
+                            color: Color.fromRGBO(33, 43, 54, 1),
+                            fontSize: 12,
+                            height: 1.5,
+                            fontFamily: 'PublicSans',
+                            fontWeight: FontWeight.w400),
+                      ),
+                      Baseline(
+                        baseline: 18, // tweak this value until it looks perfect
+                        baselineType: TextBaseline.alphabetic,
+                        child: Text(
+                          '$period',
+                          style: const TextStyle(
+                              color: Color.fromRGBO(33, 43, 54, 1),
+                              fontSize: 10, // slightly smaller for better look
+                              height: 1.5,
+                              fontFamily: 'PublicSans',
+                              fontWeight: FontWeight.w400),
+                        ),
+                      ),
+                    ],
+                  )),
               Expanded(
                 child: Stack(
                   children: [
                     const Positioned(
-                      top: 30,
+                      top: 0,
                       left: 0,
                       right: 0,
                       child: CustomGradientLine(),
@@ -756,47 +534,85 @@ class _CompactCalendarState extends State<CompactCalendar> {
                         final eventIndex = entry.key;
                         final event = entry.value;
                         return Positioned(
-                          top: 5 + (eventIndex * 20.0),
-                          left: 8,
+                          top: 2 + (eventIndex * 20.0),
+                          left: 3,
                           right: 8,
                           child: GestureDetector(
                             onTap: () => _navigateToEventDetails(event),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _getEventColor(event.eventType),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      event.title,
-                                      style: const TextStyle(
-                                        color: TColors.white,
-                                        fontSize: 11,
-                                        fontFamily: 'PublicSans',
-                                        fontWeight: FontWeight.w500,
+                                height: 41,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Color.fromRGBO(112, 205, 187, 1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Vertical line
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.only(left: 13.0),
+                                      child: Container(
+                                        width: 1,
+                                        height: 28, // adjust as per design
+                                        color: TColors.darkGrey,
+                                        margin: const EdgeInsets.only(right: 6),
                                       ),
-                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                                  if (event.time != null)
-                                    Text(
-                                      ' ${event.time}',
-                                      style: const TextStyle(
-                                        color: TColors.white,
-                                        fontSize: 9,
-                                        fontFamily: 'PublicSans',
+
+                                    // Title + Location
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          // Event Title
+                                          Text(
+                                            event.title,
+                                            style: const TextStyle(
+                                              color: TColors.darkGrey,
+                                              fontSize: 9,
+                                              fontFamily: 'PublicSans',
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+
+                                          const SizedBox(height: 6),
+
+                                          // Location Row
+                                          Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.location_on,
+                                                size: 9,
+                                                color: TColors.darkGrey,
+                                              ),
+                                              const SizedBox(width: 1),
+                                              Expanded(
+                                                child: Text(
+                                                  event.location ?? "",
+                                                  style: const TextStyle(
+                                                    color: TColors.darkGrey,
+                                                    fontSize: 9,
+                                                    fontFamily: 'PublicSans',
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
                                       ),
-                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                ],
-                              ),
-                            ),
+                                  ],
+                                )),
                           ),
                         );
                       }).toList(),

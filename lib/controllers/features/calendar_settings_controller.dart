@@ -84,7 +84,7 @@ class CalendarSettingsController extends GetxController {
 
       // Make API call - using hijriAdjustment endpoint as specified
       final response = await THttpHelper.post<CalendarCorrectionResponseModel>(
-        endpoint: ApiConstants.hijriAdjustment,
+        endpoint: ApiConstants.calendarCorrection,
         requestData: requestModel.toJson(),
         fromJson: (json) => CalendarCorrectionResponseModel.fromJson(json),
       );

@@ -97,7 +97,7 @@ class EventsDataService {
       ),
       Event(
         title: 'Checkup Dad',
-        time: '2:30 PM - 3:30 PM',
+        time: '1:00 PM - 2:00 PM',
         location: 'Srinagar',
         date: today,
         eventType: 'family',
