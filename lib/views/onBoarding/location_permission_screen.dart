@@ -6,6 +6,7 @@ import '../../common/widgets/onBoarding/buildHeaderText.dart';
 import '../../common/widgets/onBoarding/onBoardingIcon.dart';
 import '../../controllers/commonControllers/ActionButtonController.dart';
 import '../../controllers/commonControllers/hijri_adjustment_controller.dart';
+import '../../controllers/features/calendar_settings_controller.dart';
 import '../../controllers/onBoardingControllers/location_permission_controller.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/image_strings.dart';
@@ -20,6 +21,7 @@ class LocationPermissionScreen extends StatelessWidget {
     final buttonController2 = Get.put(ActionButtonController(), tag: 'btn2');
     // Initialize HijriAdjustmentController here
     Get.put(HijriAdjustmentController());
+    Get.put(CalendarSettingsController()); // Add calendar settings controller
     return Scaffold(
       backgroundColor: TColors.primary,
       body: SafeArea(
