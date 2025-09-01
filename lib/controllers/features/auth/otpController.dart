@@ -17,10 +17,12 @@ class OtpController extends GetxController {
   final TextEditingController otpController = TextEditingController();
   final validationUtils = Get.put(ValidationUtils());
 
+  late bool isResetPass;
+  late String forgotEmail;
+
   Future<void> validateOtp() async {
     final otp = otpController.text.trim();
     final error = validationUtils.validateOtp(otp.toString());
-
 
     if (error != null) {
       CustomSnackBar.showError(message: error);
@@ -59,13 +61,23 @@ class OtpController extends GetxController {
       );
 
       CustomSnackBar.showSuccess(message: verifyOtpResponseModel!.message);
-      UserPreferencesUtils.saveID(verifyOtpResponseModel!.data.user.id);
-      UserPreferencesUtils.saveRefreshToken(
-          verifyOtpResponseModel!.data.refreshToken);
-      UserPreferencesUtils.saveAccessToken(
-          verifyOtpResponseModel!.data.accessToken);
-
-      Get.offNamed(AppRoutes.navViews);
+      print(isResetPass);
+      if (isResetPass == true) {
+        Get.offAllNamed(
+          AppRoutes.resetPassword,
+          arguments: {
+            "otp": code,
+            "email": email,
+          },
+        );
+      } else {
+        UserPreferencesUtils.saveID(verifyOtpResponseModel!.data.user.id);
+        UserPreferencesUtils.saveRefreshToken(
+            verifyOtpResponseModel!.data.refreshToken);
+        UserPreferencesUtils.saveAccessToken(
+            verifyOtpResponseModel!.data.accessToken);
+        Get.offAllNamed(AppRoutes.navViews);
+      }
     } catch (e) {
       isLoading.value = false;
       CustomSnackBar.showError(message: e.toString());

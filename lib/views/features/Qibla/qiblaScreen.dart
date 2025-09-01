@@ -73,8 +73,7 @@ class QiblaScreen extends StatelessWidget {
               Text(
                 controller.isAligned.value ? "May your Salah be accepted!" : "",
                 style: TextStyle(
-                  color:
-                      controller.isAligned.value ? Colors.green : Colors.grey,
+                  color: TColors.black,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -85,6 +84,7 @@ class QiblaScreen extends StatelessWidget {
                 currentHeading: controller.currentHeading.value,
                 isAligned: controller.isAligned.value,
               ),
+              const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 30.0),
                 child: Text(
@@ -94,7 +94,7 @@ class QiblaScreen extends StatelessWidget {
                       : "Align your device, direction not locked yet.",
                   style: TextStyle(
                     color:
-                        controller.isAligned.value ? Colors.green : Colors.grey,
+                        controller.isAligned.value ? TColors.primary : Colors.grey,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

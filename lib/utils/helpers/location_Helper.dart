@@ -38,4 +38,17 @@ class LocationService {
     }
     return "Unknown";
   }
+
+  static Future<String> getCountryFromCoordinates(
+      double lat, double lng) async {
+    try {
+      final placemarks = await placemarkFromCoordinates(lat, lng);
+      if (placemarks.isNotEmpty) {
+        return placemarks.first.country ?? "Unknown";
+      }
+    } catch (e) {
+      log("❌ City fetch error: $e");
+    }
+    return "Unknown";
+  }
 }

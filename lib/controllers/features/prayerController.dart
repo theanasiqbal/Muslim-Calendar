@@ -1,8 +1,10 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
-import 'dart:developer';
+import 'package:get_storage/get_storage.dart';
 
 import '../../models/prayers/prayerTimingsResponse.dart';
 import '../../utils/helpers/location_Helper.dart';
@@ -16,6 +18,7 @@ class PrayerController extends GetxController {
   final RxInt schoolOfPractise = 1.obs;
 
   final Dio _dio = Dio();
+  final _storage = GetStorage();
 
   /// Store next prayer info
   final RxString nextPrayerName = ''.obs;
@@ -36,7 +39,72 @@ class PrayerController extends GetxController {
     super.onClose();
   }
 
-// In your prayer screen controller
+  // Refresh prayer times when adjustments change
+  void refreshPrayerTimes() async {
+    final lat = UserPreferencesUtils.latitude;
+    final lng = UserPreferencesUtils.longitude;
+
+    if (lat != null && lng != null) {
+      log("🔄 Prayer time adjustments changed, refreshing prayer times...");
+      await fetchPrayerTimes(lat, lng);
+    }
+  }
+
+  // Get prayer time adjustments from local storage
+  List<int> get _prayerTimeAdjustments {
+    final savedAdjustments = _storage.read('prayer_time_adjustments');
+
+    if (savedAdjustments == null) {
+      return [0, 0, 0, 0, 0, 0];
+    }
+
+    // Handle different data types that might be stored
+    if (savedAdjustments is List<int>) {
+      return _handleAdjustmentsLength(savedAdjustments);
+    } else if (savedAdjustments is List<dynamic>) {
+      try {
+        final intList = savedAdjustments
+            .map((item) => int.tryParse(item.toString()) ?? 0)
+            .toList();
+        return _handleAdjustmentsLength(intList);
+      } catch (e) {
+        log("Error converting dynamic list to int list: $e");
+        return [0, 0, 0, 0, 0, 0];
+      }
+    } else {
+      log("Unexpected data type in prayer_time_adjustments: ${savedAdjustments.runtimeType}");
+      return [0, 0, 0, 0, 0, 0];
+    }
+  }
+
+  // Helper method to handle adjustments length (migration from 5 to 6 prayers)
+  List<int> _handleAdjustmentsLength(List<int> adjustments) {
+    if (adjustments.length == 5) {
+      // Migrate from old format (5 prayers) to new format (6 prayers)
+      final updatedAdjustments = List<int>.from(adjustments)
+        ..add(0); // Add Isha'a with default 0
+      _storage.write('prayer_time_adjustments', updatedAdjustments);
+      return updatedAdjustments;
+    } else if (adjustments.length < 6) {
+      // Pad with zeros if for some reason we have less than 6 values
+      final paddedAdjustments = List<int>.from(adjustments);
+      while (paddedAdjustments.length < 6) {
+        paddedAdjustments.add(0);
+      }
+      _storage.write('prayer_time_adjustments', paddedAdjustments);
+      return paddedAdjustments;
+    } else if (adjustments.length > 6) {
+      // Trim if we have more than 6 values (shouldn't happen, but just in case)
+      final trimmedAdjustments = adjustments.sublist(0, 6);
+      _storage.write('prayer_time_adjustments', trimmedAdjustments);
+      return trimmedAdjustments;
+    }
+
+    // Exactly 6 values, return as is
+    return adjustments;
+  }
+
+  // In your prayer screen controller
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
@@ -110,7 +178,6 @@ class PrayerController extends GetxController {
     }
   }
 
-
   Future<void> fetchPrayerTimes(double lat, double lng) async {
     try {
       final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
@@ -121,19 +188,26 @@ class PrayerController extends GetxController {
       }
 
       final now = DateTime.now();
-      final date =
-          "${now.day.toString().padLeft(2, '0')}-${now.month.toString().padLeft(2, '0')}-${now.year}";
+      final adjustments = _prayerTimeAdjustments;
+
+      // Manually build the URL with individual prayer time adjustments
       final url =
-      // "https://api.aladhan.com/v1/timings/$date?latitude=$lat&longitude=$lng&method=1&school=${schoolOfPractise.value}";
-          'http://api.aladhan.com/v1/timings/${now.millisecondsSinceEpoch ~/ 1000}?latitude=$lat&longitude=$lng&method=1&asr=$schoolOfPractise&school=$schoolOfPractise';
-      print(url);
+          'http://api.aladhan.com/v1/timings/${now.millisecondsSinceEpoch ~/ 1000}?'
+          'latitude=$lat&'
+          'longitude=$lng&'
+          'method=1&'
+          'asr=$schoolOfPractise&'
+          'school=$schoolOfPractise&' // Fajr
+          'tune=0,${adjustments[0]},${adjustments[1]},${adjustments[2]},${adjustments[3]},${adjustments[4]},0,${adjustments[5]},0'; // Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight
+      // Tune in this way i.e - Imsak,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Sunset,Isha,Midnight
+      print("API URL with manual adjustments: $url");
       final response = await _dio.get(url);
       print(response.statusCode);
 
       if (response.statusCode == 200) {
         final data = PrayerTimingsResponse.fromJson(response.data);
         final timings = data.data.timings;
-        print(timings.asr);
+        print("Fajr: ${timings.fajr}, Asr: ${timings.asr}");
 
         String _format(String time) {
           final parsed = _parseTime(time);

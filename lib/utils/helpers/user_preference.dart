@@ -5,6 +5,15 @@ import '../local_storage/storage_utility.dart';
 class UserPreferencesUtils {
   static final _storage = TLocalStorage();
 
+  static List<int> get prayerTimeAdjustments {
+    return _storage.readData<List<int>>('prayer_time_adjustments') ??
+        [0, 0, 0, 0, 0];
+  }
+
+  static set prayerTimeAdjustments(List<int> values) {
+    _storage.saveData('prayer_time_adjustments', values);
+  }
+
   // Onboarding Status
   static bool get isOnboardingCompleted {
     final completed = _storage.readData<bool>('onboarding_completed') ?? false;
@@ -37,10 +46,16 @@ class UserPreferencesUtils {
     return lng;
   }
 
-  static String? get city {
+  static String get city {
     final city = _storage.readData<String>('user_city');
     log("🔍 UserPreferencesUtils.city: $city");
-    return city;
+    return city.toString();
+  }
+
+  static String get country {
+    final country = _storage.readData<String>('user_country');
+    log("🔍 UserPreferencesUtils.country: $country");
+    return country.toString();
   }
 
   // School of Sunni Shia (Madhab)
@@ -89,12 +104,14 @@ class UserPreferencesUtils {
     required double latitude,
     required double longitude,
     required String cityName,
+    required String countryName,
   }) async {
-    log("💾 Storing location data: Lat: $latitude, Lng: $longitude, City: $cityName");
+    log("💾 Storing location data: Lat: $latitude, Lng: $longitude, City: $cityName, Country: $countryName");
 
     await _storage.saveData('user_latitude', latitude);
     await _storage.saveData('user_longitude', longitude);
     await _storage.saveData('user_city', cityName);
+    await _storage.saveData('user_country', countryName);
     await _storage.saveData('location_retrieved', true);
 
     log("✅ Location data stored successfully");

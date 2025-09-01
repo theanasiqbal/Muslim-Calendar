@@ -33,13 +33,19 @@ class LocationPermissionController extends GetxController {
         position.longitude,
       );
 
-      log("🏙️ City obtained: $city");
+      final country = await LocationService.getCountryFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      log("🏙️ Country obtained: $country");
 
       // Store data using LocationUtils
       await UserPreferencesUtils.storeLocationData(
         latitude: position.latitude,
         longitude: position.longitude,
         cityName: city,
+        countryName: country,
       );
 
       // Navigate to next screen
@@ -106,11 +112,19 @@ class LocationPermissionController extends GetxController {
 
       log("🏙️ City obtained: $city");
 
+      final country = await LocationService.getCountryFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      log("🏙️ Country obtained: $country");
+
       // Store data using LocationUtils
       await UserPreferencesUtils.storeLocationData(
         latitude: position.latitude,
         longitude: position.longitude,
         cityName: city,
+        countryName: country,
       );
 
       log("✅ Location data stored successfully");

@@ -62,6 +62,14 @@ class LoginScreen extends StatelessWidget {
                         validator: validationUtils.validatePassword,
                         isPassword: true,
                       ),
+                      GestureDetector(
+                        onTap: () {
+                          Get.toNamed(AppRoutes.forgotPasswordScreen);
+                        },
+                        child: const Align(
+                            alignment: Alignment.centerRight,
+                            child: Text("Forgot Password?")),
+                      ),
                       const SizedBox(height: TSizes.spaceBtwInputFields * 2),
                       loginController.isLoading.value
                           ? const Center(

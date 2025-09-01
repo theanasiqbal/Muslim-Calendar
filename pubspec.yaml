@@ -37,6 +37,7 @@ dependencies:
   firebase_messaging: ^16.0.0
 
 
+
   # Icons
   iconsax: ^0.0.8
   cupertino_icons: ^1.0.6
@@ -58,6 +59,7 @@ dependencies:
   geocoding: ^4.0.0
   hijri: ^3.0.0
   timeline_tile: ^2.0.0
+  firebase_core: ^4.0.0
 
 
   # Firebase

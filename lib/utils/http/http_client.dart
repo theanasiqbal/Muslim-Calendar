@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
 
+import '../helpers/user_preference.dart';
 import '../local_storage/storage_utility.dart';
 
 class THttpHelper {
@@ -34,6 +35,7 @@ class THttpHelper {
     required T Function(Map<String, dynamic>) fromJson,
     Map<String, String>? headers,
   }) async {
+    final accessToken = UserPreferencesUtils.getAccessToken;
     print(endpoint);
     print("Inside Post Method Request Data $requestData");
     final response = await http.post(
@@ -42,7 +44,7 @@ class THttpHelper {
       headers: {
         'Content-Type': 'application/json; charset=UTF-8',
         'Accept': 'application/json',
-        'Authorization': 'Bearer ${TLocalStorage().readData('token')}',
+        'Authorization': 'Bearer $accessToken',
       },
     );
 

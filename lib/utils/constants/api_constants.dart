@@ -12,6 +12,12 @@ class ApiConstants {
   static const String login = '$baseUrl$subAuthUrl/login';
   static const String verifyOtp = '$baseUrl$subAuthUrl/verify-otp';
   static const String logout = '$baseUrl$subAuthUrl/logout';
+  static const String forgotPassword = '$baseUrl$subAuthUrl/forgot-password';
+  static const String resetPassword = '$baseUrl$subAuthUrl/reset-password';
+
+  // Event API
+  static const String subEventUrl = '/user/event';
+  static const String createEvent = '$baseUrl$subEventUrl/create';
 
   static const String hijriAdjustment = "$baseUrl/public/register-device";
   static const String calendarCorrection = "$baseUrl/public/add-offset";
