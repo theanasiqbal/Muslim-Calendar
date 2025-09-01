@@ -15,7 +15,9 @@ class CustomDropdownWithImage extends StatelessWidget {
   final Color color;
   final bool showFLag;
   final double fontSize;
-  final void Function(String?) onChanged; // Change this line
+  final void Function(String?) onChanged;
+  final String? Function(String?)? validator; // <-- added validator
+
 
   const CustomDropdownWithImage({
     super.key,
@@ -27,6 +29,7 @@ class CustomDropdownWithImage extends StatelessWidget {
     required this.onChanged, // Change this line
     this.showFLag = true,
     this.fontSize = 16,
+    this.validator,
   });
 
   @override
@@ -102,6 +105,7 @@ class CustomDropdownWithImage extends StatelessWidget {
           );
         }).toList(),
         onChanged: onChanged,
+        validator: validator,
       );
     });
   }

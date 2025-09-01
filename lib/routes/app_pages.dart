@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
+import 'package:muslim_calendar/views/auth/forgotPassword.dart';
 import 'package:muslim_calendar/views/auth/otp.dart';
 import 'package:muslim_calendar/views/auth/register.dart';
+import 'package:muslim_calendar/views/auth/resetPassword.dart';
 import 'package:muslim_calendar/views/features/Calender/CalenderViewsMainScreen.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import 'package:muslim_calendar/views/features/Prayer/prayerSettingScreen.dart';
@@ -33,7 +35,15 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.otpScreen,
-      page: () =>  OtpScreen(),
+      page: () => OtpScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.forgotPasswordScreen,
+      page: () => ForgotPassword(),
+    ),
+    GetPage(
+      name: AppRoutes.resetPassword,
+      page: () => ResetPassword(),
     ),
     GetPage(
       name: AppRoutes.locationPermission,
@@ -66,9 +76,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.prayer,
       page: () => const PrayerScreen(),
-    ),GetPage(
+    ),
+    GetPage(
       name: AppRoutes.prayerSettings,
-      page: () =>  PrayerSettingScreen(),
+      page: () => PrayerSettingScreen(),
     ),
     GetPage(
       name: AppRoutes.qibla,

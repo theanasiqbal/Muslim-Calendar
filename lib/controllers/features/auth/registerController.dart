@@ -19,7 +19,7 @@ class RegisterController extends GetxController {
     try {
       isLoading.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
-      // final fcmToken = UserPreferencesUtils.getDeviceId;
+      final fcmToken = UserPreferencesUtils.getDeviceId;
 
       // Build request model
       final requestModel = RegisterRequestModel(
@@ -30,7 +30,7 @@ class RegisterController extends GetxController {
         ),
         deviceDetails: DeviceDetails(
           deviceId: deviceID,
-          fcmId: '000000000000000000001TEST',
+          fcmId: fcmToken,
         ),
       );
 

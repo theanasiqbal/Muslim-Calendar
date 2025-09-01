@@ -23,6 +23,9 @@ class OtpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final args = Get.arguments;
+    verifyOtpController.isResetPass = args['isResetPass'];
+    verifyOtpController.forgotEmail = args['email'];
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -35,9 +38,11 @@ class OtpScreen extends StatelessWidget {
                 children: [
                   AuthHeader(),
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-                  const Text(
-                    "Verify your account",
-                    style: TextStyle(
+                  Text(
+                    verifyOtpController.isResetPass
+                        ? "Verify it's your"
+                        : 'Verify your account',
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
@@ -50,7 +55,9 @@ class OtpScreen extends StatelessWidget {
                           const TextStyle(fontSize: 14, color: Colors.black87),
                       children: [
                         TextSpan(
-                          text: verifyOtpController.email,
+                          text: verifyOtpController.isResetPass
+                              ? verifyOtpController.forgotEmail
+                              : verifyOtpController.email,
                           style: const TextStyle(color: TColors.primary),
                         ),
                       ],

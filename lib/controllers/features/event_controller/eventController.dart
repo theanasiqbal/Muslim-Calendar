@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
+import 'package:muslim_calendar/controllers/commonControllers/navController.dart';
 import 'package:muslim_calendar/models/EventFormRequestModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 
 import '../../../models/custom_DropDownItemModel.dart';
+import '../../../models/events/createEventRequestModel.dart';
+import '../../../models/events/createEventResponseModel.dart';
+import '../../../utils/constants/api_constants.dart';
 import '../../../utils/helpers/user_preference.dart';
+import '../../../utils/http/http_client.dart';
 
 class EventController {
   final EventFormRequestModel model = EventFormRequestModel();
@@ -17,6 +22,7 @@ class EventController {
   var selectedAlertType = ''.obs;
   var selectedRepeatRecurring = ''.obs;
   final isRemainder = true.obs;
+  final isLoading = false.obs;
   final showSignUpBanner = false.obs;
 
   var selectedEventTime = ''.obs;
@@ -25,10 +31,9 @@ class EventController {
   var selectedEventStartDate = 'Start Date'.obs;
   var selectedEventEndDate = 'End Date'.obs;
 
-  var isRepeat = true.obs;
-  var isAllDay = true.obs;
+  var isRepeat = false.obs;
+  var isAllDay = false.obs;
   var isReminderRepeat = true.obs;
-
 
   final List<DropdownItemModel> eventTypeOptions = [
     DropdownItemModel(label: 'Prayer', imagePath: ''),
@@ -81,8 +86,24 @@ class EventController {
       },
     );
 
-    if (picked != null && picked != selectedEventTime.value) {
-      selectedEventTime.value = formatTimeOfDay(picked);
+    if (picked != null) {
+      // Combine with current date
+      final now = DateTime.now();
+      final selectedDateTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        picked.hour,
+        picked.minute,
+        now.second, // keep current seconds
+        now.millisecond, // keep current ms
+      );
+
+      // Convert to UTC and format with ms + Z
+      final formatted =
+          DateFormat("HH:mm:ss.SSS'Z'").format(selectedDateTime.toUtc());
+
+      selectedEventTime.value = formatted; // <-- saves "21:33:15.127Z"
     }
   }
 
@@ -104,16 +125,86 @@ class EventController {
     }
   }
 
-  bool addEvent() {
-    if (formKey.currentState?.validate() ?? false) {
-      formKey.currentState?.save();
-      if (showSignUpBanner.value) {
-        CustomSnackBar.showPrimary(message: 'Api Coming Soon');
-        return true;
-      } else {
-        showSignUpBanner.value = false;
-      }
+  Future<void> createEvent({
+    required TextEditingController eventTitle,
+    required TextEditingController eventLocation,
+    required TextEditingController eventTag,
+    required TextEditingController eventNotes,
+  }) async {
+    try {
+      print('=== EVENT FORM VALUES ===');
+      print('Event Title: ${eventTitle.text}');
+      print('Event Location: ${eventLocation.text}');
+      print('Event Type: ${selectedEventType.value}');
+      print('Event Tag: ${eventTag.text}');
+      print('Event Notes: ${eventNotes.text}');
+      print('Repeat Type: ${selectedRepeatType.value}');
+      print('Alert Type: ${selectedAlertType.value}');
+      print('Repeat Recurring: ${selectedRepeatRecurring.value}');
+      print('Is Remainder: ${isRemainder.value}');
+      print('Event Time: ${selectedEventTime.value}');
+      print('Event Date: ${selectedEventDate.value}');
+      print('Start Date: ${selectedEventStartDate.value}');
+      print('End Date: ${selectedEventEndDate.value}');
+      print('Is Repeat: ${isRepeat.value}');
+      print('Is All Day: ${isAllDay.value}');
+      print('Is Reminder Repeat: ${isReminderRepeat.value}');
+      print('Show Sign Up Banner: ${showSignUpBanner.value}');
+      isLoading.value = true;
+      final deviceID = UserPreferencesUtils.getDeviceId;
+      final city = UserPreferencesUtils.city;
+      final country = UserPreferencesUtils.country;
+      final longitude = UserPreferencesUtils.longitude;
+      final latitude = UserPreferencesUtils.latitude;
+      final requestModel = CreateEventRequestModel(
+        deviceId: deviceID,
+        title: eventTitle.text,
+        // make optional
+        endTime: selectedEventTime.value,
+        isAllDay: isAllDay.value,
+        description: '',
+        location: Location(
+          id: 0,
+          type: 'Point',
+          coordinates: [
+            longitude!,
+            latitude!,
+          ],
+          name: city,
+          city: city,
+          country: country,
+        ),
+        daysOfWeek: selectedRepeatType.value,
+        alert: selectedAlertType.value,
+        tags: eventTag.text,
+        eventType: selectedEventType.value,
+        // make optional
+        startTime: selectedEventTime.value,
+        eventDate: selectedEventDate.value,
+        eventTime: selectedEventTime.value,
+        endRecurring: selectedRepeatRecurring.value,
+        notes: eventNotes.text,
+      );
+
+      // API call using generic helper
+      final responseModel = await THttpHelper.post<CreateEventResponseModel>(
+        endpoint: ApiConstants.createEvent,
+        requestData: requestModel.toJson(),
+        fromJson: (json) => CreateEventResponseModel.fromJson(json),
+      );
+
+      CustomSnackBar.showSuccess(message: responseModel.message);
+
+      final navController = NavController();
+      navController.selectedIndex.value = 0;
+
+      // Navigate if needed
+      Get.back(); // go back after successful event creation
+    } catch (e) {
+      isLoading.value = false;
+      CustomSnackBar.showError(message: e.toString());
+    } finally {
+      isLoading.value = false;
     }
-    return false;
   }
 }

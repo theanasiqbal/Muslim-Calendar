@@ -16,7 +16,7 @@ class PrayerScreen extends StatelessWidget {
     final PrayerController controller = Get.put(PrayerController());
 
     return Scaffold(
-      appBar:  CustomAppBar(
+      appBar: CustomAppBar(
         title: "",
         showLeading: false,
         showOtherIcons: false,
@@ -47,7 +47,7 @@ class PrayerScreen extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerRight,
                         child: InkWell(
-                          onTap: (){
+                          onTap: () {
                             Get.toNamed(AppRoutes.prayerSettings);
                           },
                           child: TIconSvg.buildSvgPicture(

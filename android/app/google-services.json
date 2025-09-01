@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "932001985999",
+    "project_id": "muslim-calendar-8202b",
+    "storage_bucket": "muslim-calendar-8202b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:932001985999:android:9444bcec45b675a79b8eba",
+        "android_client_info": {
+          "package_name": "com.muslim_calendar_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBd_KeWqvl6wNp8gQFjdBIPe9YHdjLmVOA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

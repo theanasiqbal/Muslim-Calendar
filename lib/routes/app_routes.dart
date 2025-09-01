@@ -3,6 +3,8 @@ class AppRoutes {
   static const loginScreen = '/login';
   static const registerScreen = '/register';
   static const otpScreen = '/otp';
+  static const forgotPasswordScreen = '/forgotPassword';
+  static const resetPassword = '/resetPassword';
   static const locationPermission = '/location-permission';
   static const islamicSchoolSelection = '/islamic-school-selection';
   static const languageSelection = '/language-selection';

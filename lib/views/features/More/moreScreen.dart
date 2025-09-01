@@ -135,7 +135,13 @@ class _MoreScreenState extends State<MoreScreen> {
                               moreController.signOut();
                             },
                           )
-                        : const SizedBox.shrink(),
+                        : MoreMenuTile(
+                            icon:  const Icon(Icons.login),
+                            title: "Sign In",
+                            onTap: () {
+                              Get.toNamed(AppRoutes.loginScreen);
+                            },
+                          ),
                   ],
                 ),
               ),
