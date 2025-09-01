@@ -11,7 +11,7 @@ class CustomGradientLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 2,
-      margin: const EdgeInsets.symmetric(horizontal: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 0),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.centerLeft,

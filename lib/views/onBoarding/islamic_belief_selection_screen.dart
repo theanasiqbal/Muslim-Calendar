@@ -98,16 +98,16 @@ class IslamicSchoolSelectionScreen extends StatelessWidget {
                 controller: Get.find(tag: 'btn1'),
               ),
               const SizedBox(height: 8),
-              ActionButtonWidget(
-                // id: 'skip_button',
-                backgroundColor: TColors.white,
-                textColor: TColors.black,
-                title: 'skip'.tr,
-                onPressed: () async {
-                  await controller.skipForNow();
-                },
-                controller: Get.find(tag: 'btn2'),
-              ),
+              // ActionButtonWidget(
+              //   // id: 'skip_button',
+              //   backgroundColor: TColors.white,
+              //   textColor: TColors.black,
+              //   title: 'skip'.tr,
+              //   onPressed: () async {
+              //     await controller.skipForNow();
+              //   },
+              //   controller: Get.find(tag: 'btn2'),
+              // ),
               const SizedBox(height: 40),
             ],
           ),

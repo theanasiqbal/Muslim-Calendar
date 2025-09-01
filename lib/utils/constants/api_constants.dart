@@ -1,5 +1,5 @@
 class ApiConstants {
-  static const String baseUrl = 'https://kind-asp-obviously.ngrok-free.app';
+  static const String baseUrl = 'https://dev.muslimcalendar.app';
   // static const String basePayments = '$baseUrl/payments/';
 
   // PaymentGateway Mode set it to test or live.
@@ -10,6 +10,9 @@ class ApiConstants {
 
   static const String register = '$baseUrl$subAuthUrl/register';
   static const String login = '$baseUrl$subAuthUrl/login';
-  static const String verifyOtp = '$baseUrl$subAuthUrl/verify-email';
+  static const String verifyOtp = '$baseUrl$subAuthUrl/verify-otp';
   static const String logout = '$baseUrl$subAuthUrl/logout';
+
+  static const String hijriAdjustment = "$baseUrl/public/register-device";
+  static const String calendarCorrection = "$baseUrl/public/add-offset";
 }
