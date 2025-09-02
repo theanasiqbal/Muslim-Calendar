@@ -628,6 +628,7 @@ import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
+import '../../../controllers/commonControllers/islamic_events_package_controller.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 
@@ -648,6 +649,7 @@ class _StackedCalendarState extends State<StackedCalendar>
   final CalendarDisplayService displayService =
       Get.put(CalendarDisplayService());
   late final HijriAdjustmentController hijriAdjustmentController;
+  late final IslamicEventsController islamicEventsController;
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _monthKey = GlobalKey();
   double _monthHeight = 300.0;
@@ -687,6 +689,9 @@ class _StackedCalendarState extends State<StackedCalendar>
     _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
     );
+
+    // ✅ Only FIND already initialized controllers
+    islamicEventsController = Get.find<IslamicEventsController>();
 
     // Initialize or find HijriAdjustmentController
     try {
@@ -858,7 +863,164 @@ class _StackedCalendarState extends State<StackedCalendar>
         : minHeight;
   }
 
-  // Helper function to group dates into weeks - MADE REACTIVE
+  // // Helper function to group dates into weeks - MADE REACTIVE
+  // List<List<Widget>> _buildCalendarWeeks(
+  //   DateTime firstGregorianDate,
+  //   int daysInHijriMonth,
+  //   int firstWeekday,
+  //   HijriCalendar originalHijri, // For boundary checks
+  //   HijriCalendar displayHijri, // For display purposes
+  // ) {
+  //   List<List<Widget>> weeks = [];
+  //   List<Widget> currentWeek = [];
+
+  //   // Add empty cells for days before the first day of the month
+  //   for (int i = 0; i < firstWeekday; i++) {
+  //     currentWeek.add(const SizedBox());
+  //   }
+
+  //   // Add all days of the month
+  //   for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
+  //     final currentDate = DateTime(
+  //       firstGregorianDate.year,
+  //       firstGregorianDate.month,
+  //       firstGregorianDate.day + dayIndex,
+  //     );
+
+  //     // Use original hijri date for boundary checking (to ensure all dates are included)
+  //     final originalCurrentHijri = _getOriginalHijriDate(currentDate);
+  //     // Use adjusted hijri date for display
+  //     final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
+  //     final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+
+  //     // Show all dates that belong to the original Hijri month
+  //     if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
+  //         originalCurrentHijri.hYear != originalHijri.hYear) {
+  //       currentWeek.add(const SizedBox());
+  //     } else {
+  //       // Get all events for this date
+  //       final dayEvents = events
+  //           .where((event) => DateUtils.isSameDay(event.date, currentDate))
+  //           .toList();
+
+  //       currentWeek.add(
+  //         GestureDetector(
+  //           onTap: () {
+  //             if (dayEvents.isNotEmpty) {
+  //               _navigateToCompactCalendar(currentDate);
+  //             }
+  //           },
+  //           child: Container(
+  //             padding: const EdgeInsets.all(2),
+  //             child: Column(
+  //               mainAxisAlignment: MainAxisAlignment.start,
+  //               crossAxisAlignment: CrossAxisAlignment.center,
+  //               children: [
+  //                 // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
+  //                 Row(
+  //                   mainAxisAlignment: MainAxisAlignment.center,
+  //                   crossAxisAlignment: CrossAxisAlignment.end,
+  //                   children: [
+  //                     Container(
+  //                       decoration: BoxDecoration(
+  //                         color: isToday ? TColors.primary : null,
+  //                         borderRadius: BorderRadius.circular(50),
+  //                       ),
+  //                       child: Padding(
+  //                         padding: const EdgeInsets.symmetric(horizontal: 3.0),
+  //                         child: Obx(() => Text(
+  //                               displayService.isIslamicPrimary
+  //                                   ? '${_getAdjustedHijriDate(currentDate).hDay}' // This will now update reactively
+  //                                   : '${currentDate.day}',
+  //                               style: TextStyle(
+  //                                 color: isToday ? TColors.white : null,
+  //                                 fontSize: 14,
+  //                                 fontFamily: 'PublicSans',
+  //                               ),
+  //                             )),
+  //                       ),
+  //                     ),
+  //                     const SizedBox(width: 2),
+  //                     Obx(() => Text(
+  //                           displayService.isIslamicPrimary
+  //                               ? '${currentDate.day}'
+  //                               : '${_getAdjustedHijriDate(currentDate).hDay}', // This will now update reactively
+  //                           style: const TextStyle(
+  //                             fontFamily: 'PublicSans',
+  //                             fontSize: 10,
+  //                             color: Colors.grey,
+  //                           ),
+  //                         )),
+  //                   ],
+  //                 ),
+  //                 const SizedBox(height: 2),
+
+  //                 // Events display - using Flexible to prevent overflow
+
+  //                 if (dayEvents.isNotEmpty)
+  //                   Column(
+  //                     mainAxisAlignment: MainAxisAlignment.center,
+  //                     children: [
+  //                       ...dayEvents
+  //                           .take(2) // Show first 2 events
+  //                           .map(
+  //                             (event) => Container(
+  //                               width: 20,
+  //                               decoration: BoxDecoration(
+  //                                 color: _getEventColor(event.eventType),
+  //                                 borderRadius: BorderRadius.circular(50),
+  //                               ),
+  //                               height: 2,
+  //                               margin: const EdgeInsets.symmetric(vertical: 2),
+  //                             ),
+  //                           ),
+  //                       if (dayEvents.length > 2)
+  //                         Container(
+  //                           width: 20,
+  //                           decoration: BoxDecoration(
+  //                             color: Colors.grey,
+  //                             borderRadius: BorderRadius.circular(50),
+  //                           ),
+  //                           height: 2,
+  //                           margin: const EdgeInsets.symmetric(vertical: 1),
+  //                           child: Center(
+  //                             child: Text(
+  //                               '+${dayEvents.length - 2}',
+  //                               style: const TextStyle(
+  //                                 fontSize: 8,
+  //                                 color: Colors.white,
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                     ],
+  //                   ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     }
+
+  //     // If we've filled a week (7 days), add it to weeks and start a new week
+  //     if (currentWeek.length == 7) {
+  //       weeks.add([...currentWeek]);
+  //       currentWeek.clear();
+  //     }
+  //   }
+
+  //   // Add the last week if it's not complete
+  //   if (currentWeek.isNotEmpty) {
+  //     // Fill the remaining days of the week with empty cells
+  //     while (currentWeek.length < 7) {
+  //       currentWeek.add(const SizedBox());
+  //     }
+  //     weeks.add(currentWeek);
+  //   }
+
+  //   return weeks;
+  // }
+
   List<List<Widget>> _buildCalendarWeeks(
     DateTime firstGregorianDate,
     int daysInHijriMonth,
@@ -893,15 +1055,22 @@ class _StackedCalendarState extends State<StackedCalendar>
           originalCurrentHijri.hYear != originalHijri.hYear) {
         currentWeek.add(const SizedBox());
       } else {
-        // Get all events for this date
+        // ✅ App events
         final dayEvents = events
             .where((event) => DateUtils.isSameDay(event.date, currentDate))
             .toList();
 
+        // ✅ Islamic (Hijri) events
+        final islamicEvent = islamicEventsController.getEvent(
+          adjustedCurrentHijri.hDay,
+          adjustedCurrentHijri.hMonth,
+        );
+
         currentWeek.add(
           GestureDetector(
             onTap: () {
-              if (dayEvents.isNotEmpty) {
+              // Navigate if there are either app events OR Islamic events
+              if (dayEvents.isNotEmpty || islamicEvent != null) {
                 _navigateToCompactCalendar(currentDate);
               }
             },
@@ -925,12 +1094,16 @@ class _StackedCalendarState extends State<StackedCalendar>
                           padding: const EdgeInsets.symmetric(horizontal: 3.0),
                           child: Obx(() => Text(
                                 displayService.isIslamicPrimary
-                                    ? '${_getAdjustedHijriDate(currentDate).hDay}' // This will now update reactively
+                                    ? '${_getAdjustedHijriDate(currentDate).hDay}'
                                     : '${currentDate.day}',
                                 style: TextStyle(
                                   color: isToday ? TColors.white : null,
                                   fontSize: 14,
                                   fontFamily: 'PublicSans',
+                                  // 🔥 Bold text if Islamic event exists
+                                  fontWeight: islamicEvent != null
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
                                 ),
                               )),
                         ),
@@ -939,7 +1112,7 @@ class _StackedCalendarState extends State<StackedCalendar>
                       Obx(() => Text(
                             displayService.isIslamicPrimary
                                 ? '${currentDate.day}'
-                                : '${_getAdjustedHijriDate(currentDate).hDay}', // This will now update reactively
+                                : '${_getAdjustedHijriDate(currentDate).hDay}',
                             style: const TextStyle(
                               fontFamily: 'PublicSans',
                               fontSize: 10,
@@ -950,45 +1123,82 @@ class _StackedCalendarState extends State<StackedCalendar>
                   ),
                   const SizedBox(height: 2),
 
-                  // Events display - using Flexible to prevent overflow
-
-                  if (dayEvents.isNotEmpty)
+                  // 🔥 Events display - App events (stacked) + Islamic event indicator
+                  if (dayEvents.isNotEmpty || islamicEvent != null)
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        ...dayEvents
-                            .take(2) // Show first 2 events
-                            .map(
-                              (event) => Container(
-                                width: 20,
-                                decoration: BoxDecoration(
-                                  color: _getEventColor(event.eventType),
-                                  borderRadius: BorderRadius.circular(50),
+                        // App events - stacked display (existing functionality)
+                        if (dayEvents.isNotEmpty)
+                          Column(
+                            children: [
+                              ...dayEvents
+                                  .take(2) // Show first 2 events
+                                  .map(
+                                    (event) => Container(
+                                      width: 20,
+                                      decoration: BoxDecoration(
+                                        color: _getEventColor(event.eventType),
+                                        borderRadius: BorderRadius.circular(50),
+                                      ),
+                                      height: 2,
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 2),
+                                    ),
+                                  ),
+                              if (dayEvents.length > 2)
+                                Container(
+                                  width: 20,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey,
+                                    borderRadius: BorderRadius.circular(50),
+                                  ),
+                                  height: 2,
+                                  margin:
+                                      const EdgeInsets.symmetric(vertical: 1),
+                                  child: Center(
+                                    child: Text(
+                                      '+${dayEvents.length - 2}',
+                                      style: const TextStyle(
+                                        fontSize: 8,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                                height: 2,
-                                margin: const EdgeInsets.symmetric(vertical: 2),
-                              ),
-                            ),
-                        if (dayEvents.length > 2)
+                            ],
+                          ),
+
+                        // 🔥 Islamic event indicator (green dot)
+                        if (islamicEvent != null)
                           Container(
-                            width: 20,
-                            decoration: BoxDecoration(
-                              color: Colors.grey,
-                              borderRadius: BorderRadius.circular(50),
+                            width: 10,
+                            height: 10,
+                            margin: EdgeInsets.only(
+                              top: dayEvents.isNotEmpty
+                                  ? 4
+                                  : 0, // Add spacing if app events exist
                             ),
-                            height: 2,
-                            margin: const EdgeInsets.symmetric(vertical: 1),
-                            child: Center(
-                              child: Text(
-                                '+${dayEvents.length - 2}',
-                                style: const TextStyle(
-                                  fontSize: 8,
-                                  color: Colors.white,
-                                ),
-                              ),
+                            decoration: const BoxDecoration(
+                              color: Colors.green,
+                              shape: BoxShape.circle,
                             ),
                           ),
                       ],
+                    ),
+
+                  // 🔥 Optional: Show Islamic event name (like in compact version)
+                  if (islamicEvent != null)
+                    Text(
+                      islamicEvent.name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 8,
+                        fontFamily: 'PublicSans',
+                        color: Colors.green,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                 ],
               ),

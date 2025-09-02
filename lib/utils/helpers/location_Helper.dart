@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:country_picker/country_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -41,14 +42,50 @@ class LocationService {
 
   static Future<String> getCountryFromCoordinates(
       double lat, double lng) async {
+    print("🔍 Getting Called with coordinates: $lat, $lng");
+
     try {
       final placemarks = await placemarkFromCoordinates(lat, lng);
+      print("📍 Placemarks found: ${placemarks.length}");
+
       if (placemarks.isNotEmpty) {
-        return placemarks.first.country ?? "Unknown";
+        final placemark = placemarks.first;
+
+        print("🔍 Placemark details:");
+        print("   Country: ${placemark.country}");
+        print("   IsoCountryCode: ${placemark.isoCountryCode}");
+
+        // 1. Direct country name
+        if (placemark.country != null &&
+            placemark.country!.isNotEmpty &&
+            placemark.country! != "Unknown") {
+          print("✅ Using direct country: ${placemark.country}");
+          return placemark.country!;
+        }
+
+        // 2. Fallback: ISO + country_picker (covers all countries globally)
+        if (placemark.isoCountryCode != null &&
+            placemark.isoCountryCode!.isNotEmpty) {
+          final iso = placemark.isoCountryCode!.toUpperCase();
+
+          try {
+            final countries = CountryService().getAll();
+            final country = countries.firstWhere(
+              (c) => c.countryCode.toUpperCase() == iso,
+            );
+            print("✅ Found via CountryPicker: ${country.name}");
+            return country.name;
+          } catch (e) {
+            print("⚠️ CountryPicker lookup failed for $iso: $e");
+          }
+        }
       }
     } catch (e) {
-      log("❌ City fetch error: $e");
+      print("❌ Geocoding error: $e");
     }
+
+    // 3. Absolute fallback (only if everything fails)
+    print("🌍 Using ultimate fallback → Unknown");
     return "Unknown";
   }
 }

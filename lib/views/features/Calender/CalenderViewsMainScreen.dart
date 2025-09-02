@@ -9,11 +9,14 @@ import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
+import '../../../controllers/commonControllers/islamic_events_package_controller.dart';
 import '../../../controllers/features/calenderController.dart';
 import 'DetailedCalendar.dart';
 
 class CalenderViewsMainScreen extends StatelessWidget {
   final ViewTypeController controller = Get.put(ViewTypeController());
+  final IslamicEventsController islamicEventsController =
+      Get.put(IslamicEventsController(), permanent: true); // ✅ Init here
 
   @override
   Widget build(BuildContext context) {

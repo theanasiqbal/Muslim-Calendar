@@ -7,6 +7,7 @@ import '../../../utils/http/http_client.dart';
 
 import '../../../common/widgets/customSnackbar.dart';
 import '../../models/calendar_correction_response_model.dart';
+import '../../utils/helpers/location_Helper.dart';
 import '../commonControllers/hijri_adjustment_controller.dart';
 
 class CalendarSettingsController extends GetxController {
@@ -59,14 +60,19 @@ class CalendarSettingsController extends GetxController {
         return;
       }
 
+      final country = await LocationService.getCountryFromCoordinates(
+        latitude,
+        longitude,
+      );
+
       // Create location data for API
       final locationData = LocationData(
         type: "Point",
-        coordinates: [longitude, latitude],
+        coordinates: [latitude, longitude],
         name: city,
         city: city,
         country:
-            "Unknown", // You can enhance this by getting country from location service
+            country, // You can enhance this by getting country from location service
       );
 
       // Create request model
@@ -77,6 +83,7 @@ class CalendarSettingsController extends GetxController {
         location: locationData,
         radius: 0,
         name: city,
+        country: country,
       );
 
       log("📤 Making calendar correction API call...");
@@ -118,6 +125,7 @@ class CalendarSettingsController extends GetxController {
     } catch (e) {
       log("❌ Calendar correction API error: $e");
       errorMessage.value = 'Failed to update calendar correction: $e';
+      print("AddOffsetError:${e}");
 
       // Show error message
       CustomSnackBar.showError(message: 'Failed to update calendar correction');

@@ -617,6 +617,7 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
+import 'package:muslim_calendar/models/event_model_response.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import '../../../common/widgets/custom_app_bar.dart';
@@ -624,10 +625,10 @@ import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
+import '../../../controllers/commonControllers/islamic_events_package_controller.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 
-import '../../../models/eventModel.dart';
 import '../../../utils/constants/colors.dart';
 import 'calender_settings_screen.dart';
 
@@ -645,6 +646,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
   final CalendarDisplayService displayService =
       Get.put(CalendarDisplayService());
   late final HijriAdjustmentController hijriAdjustmentController;
+  late final IslamicEventsController islamicEventsController;
+
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _monthKey = GlobalKey();
   double _monthHeight = 300.0;
@@ -658,42 +661,15 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
   // Track if initial positioning is done
   bool _isInitialPositionSet = false;
 
-  // Sample events data
-  final List<Event> events = [
-    Event(
-      title: 'Recite Surah Mulk',
-      time: '7:30 PM',
-      location: 'Anywhere',
-      date: DateTime.now(),
-      eventType: 'you',
-    ),
-    Event(
-      title: 'Kids new session',
-      time: '5:30 PM - 6:30 PM',
-      location: 'Online',
-      date: DateTime.now(),
-      eventType: 'noor',
-    ),
-    Event(
-      title: 'Checkup Dad',
-      time: '2:30 PM - 3:30 PM',
-      location: 'Srinagar',
-      date: DateTime.now(),
-      eventType: 'family',
-    ),
-    Event(
-      title: 'Checkup Dad',
-      time: '2:30 PM - 3:30 PM',
-      location: 'Srinagar',
-      date: DateTime.now().add(const Duration(days: 1)),
-      eventType: 'family',
-    ),
-  ];
+  // Get events from the service
+  late List<Event> events;
 
   @override
   void initState() {
     super.initState();
 
+// Initialize events from service
+    events = EventsDataService.getSampleEvents();
     // Initialize animation controllers - More smooth, quick and easy
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 400),
@@ -710,6 +686,9 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
     _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
     );
+
+    // ✅ Only FIND already initialized controllers
+    islamicEventsController = Get.find<IslamicEventsController>();
 
     // Initialize or find HijriAdjustmentController
     try {
@@ -847,6 +826,17 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
     }
   }
 
+  void _navigateToCompactCalendar(DateTime selectedDate) {
+    Get.to(
+      () => CompactCalendar(
+        selectedDate: selectedDate,
+        events: events, // Pass the real events list
+      ),
+      transition: Transition.rightToLeft,
+      duration: const Duration(milliseconds: 300),
+    );
+  }
+
   // Helper function to calculate the maximum height needed for a week
   double _calculateWeekHeight(List<List<Event>> weekEvents) {
     int maxEventsInWeek = 0;
@@ -870,7 +860,145 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
         : minHeight;
   }
 
-  // Helper function to group dates into weeks - MADE REACTIVE
+  // // Helper function to group dates into weeks - MADE REACTIVE
+  // List<List<Widget>> _buildCalendarWeeks(
+  //   DateTime firstGregorianDate,
+  //   int daysInHijriMonth,
+  //   int firstWeekday,
+  //   HijriCalendar originalHijri, // For boundary checks
+  //   HijriCalendar displayHijri, // For display purposes
+  // ) {
+  //   List<List<Widget>> weeks = [];
+  //   List<Widget> currentWeek = [];
+
+  //   // Add empty cells for days before the first day of the month
+  //   for (int i = 0; i < firstWeekday; i++) {
+  //     currentWeek.add(const SizedBox());
+  //   }
+
+  //   // Add all days of the month
+  //   for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
+  //     final currentDate = DateTime(
+  //       firstGregorianDate.year,
+  //       firstGregorianDate.month,
+  //       firstGregorianDate.day + dayIndex,
+  //     );
+
+  //     // Use original hijri date for boundary checking (to ensure all dates are included)
+  //     final originalCurrentHijri = _getOriginalHijriDate(currentDate);
+  //     // Use adjusted hijri date for display
+  //     final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
+  //     final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+
+  //     // Show all dates that belong to the original Hijri month
+  //     if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
+  //         originalCurrentHijri.hYear != originalHijri.hYear) {
+  //       currentWeek.add(const SizedBox());
+  //     } else {
+  //       // Get all events for this date
+  //       final dayEvents = events
+  //           .where((event) => DateUtils.isSameDay(event.date, currentDate))
+  //           .toList();
+
+  //       currentWeek.add(
+  //         GestureDetector(
+  //           onTap: () {
+  //             if (dayEvents.isNotEmpty) {
+  //               showEventBottomSheet(context, currentDate, events);
+  //             }
+  //           },
+  //           child: Container(
+  //             padding: const EdgeInsets.all(2),
+  //             child: Column(
+  //               mainAxisAlignment: MainAxisAlignment.start,
+  //               crossAxisAlignment: CrossAxisAlignment.center,
+  //               children: [
+  //                 // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
+  //                 Row(
+  //                   mainAxisAlignment: MainAxisAlignment.center,
+  //                   crossAxisAlignment: CrossAxisAlignment.end,
+  //                   children: [
+  //                     Container(
+  //                       decoration: BoxDecoration(
+  //                         color: isToday ? TColors.primary : null,
+  //                         borderRadius: BorderRadius.circular(50),
+  //                       ),
+  //                       child: Padding(
+  //                         padding: const EdgeInsets.symmetric(horizontal: 3.0),
+  //                         child: Obx(() => Text(
+  //                               displayService.isIslamicPrimary
+  //                                   ? '${_getAdjustedHijriDate(currentDate).hDay}' // This will now update reactively
+  //                                   : '${currentDate.day}',
+  //                               style: TextStyle(
+  //                                 color: isToday ? TColors.white : null,
+  //                                 fontSize: 14,
+  //                                 fontFamily: 'PublicSans',
+  //                               ),
+  //                             )),
+  //                       ),
+  //                     ),
+  //                     const SizedBox(width: 2),
+  //                     Obx(() => Text(
+  //                           displayService.isIslamicPrimary
+  //                               ? '${currentDate.day}'
+  //                               : '${_getAdjustedHijriDate(currentDate).hDay}', // This will now update reactively
+  //                           style: const TextStyle(
+  //                             fontFamily: 'PublicSans',
+  //                             fontSize: 10,
+  //                             color: Colors.grey,
+  //                           ),
+  //                         )),
+  //                   ],
+  //                 ),
+  //                 const SizedBox(height: 2),
+
+  //                 // Events display - using Flexible to prevent overflow
+  //                 if (dayEvents.isNotEmpty)
+  //                   Row(
+  //                     mainAxisAlignment: MainAxisAlignment.center,
+  //                     children: dayEvents
+  //                         .map(
+  //                           (event) => Expanded(
+  //                             child: Container(
+  //                               decoration: BoxDecoration(
+  //                                 color: _getEventColor(event.eventType),
+  //                                 borderRadius: BorderRadius.circular(50),
+  //                               ),
+  //                               height: 5,
+  //                               margin: const EdgeInsets.symmetric(
+  //                                   horizontal: 1, vertical: 4),
+  //                             ),
+  //                           ),
+  //                         )
+  //                         .toList(),
+  //                   ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     }
+
+  //     // If we've filled a week (7 days), add it to weeks and start a new week
+  //     if (currentWeek.length == 7) {
+  //       weeks.add([...currentWeek]);
+  //       currentWeek.clear();
+  //     }
+  //   }
+
+  //   // Add the last week if it's not complete
+  //   if (currentWeek.isNotEmpty) {
+  //     // Fill the remaining days of the week with empty cells
+  //     while (currentWeek.length < 7) {
+  //       currentWeek.add(const SizedBox());
+  //     }
+  //     weeks.add(currentWeek);
+  //   }
+
+  //   return weeks;
+  // }
+
+// Helper function to group dates into weeks - MADE REACTIVE
   List<List<Widget>> _buildCalendarWeeks(
     DateTime firstGregorianDate,
     int daysInHijriMonth,
@@ -905,16 +1033,27 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
           originalCurrentHijri.hYear != originalHijri.hYear) {
         currentWeek.add(const SizedBox());
       } else {
-        // Get all events for this date
+        // ✅ App events
         final dayEvents = events
             .where((event) => DateUtils.isSameDay(event.date, currentDate))
             .toList();
 
+        // ✅ Islamic (Hijri) events
+        final islamicEvent = islamicEventsController.getEvent(
+          adjustedCurrentHijri.hDay,
+          adjustedCurrentHijri.hMonth,
+        );
+
         currentWeek.add(
           GestureDetector(
             onTap: () {
+              // Different navigation based on event type
               if (dayEvents.isNotEmpty) {
+                // App events -> show bottom sheet (original behavior)
                 showEventBottomSheet(context, currentDate, events);
+              } else if (islamicEvent != null) {
+                // Islamic events only -> navigate to compact calendar
+                _navigateToCompactCalendar(currentDate);
               }
             },
             child: Container(
@@ -937,12 +1076,16 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                           padding: const EdgeInsets.symmetric(horizontal: 3.0),
                           child: Obx(() => Text(
                                 displayService.isIslamicPrimary
-                                    ? '${_getAdjustedHijriDate(currentDate).hDay}' // This will now update reactively
+                                    ? '${_getAdjustedHijriDate(currentDate).hDay}'
                                     : '${currentDate.day}',
                                 style: TextStyle(
                                   color: isToday ? TColors.white : null,
                                   fontSize: 14,
                                   fontFamily: 'PublicSans',
+                                  // 🔥 Bold text if Islamic event exists
+                                  fontWeight: islamicEvent != null
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
                                 ),
                               )),
                         ),
@@ -951,7 +1094,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                       Obx(() => Text(
                             displayService.isIslamicPrimary
                                 ? '${currentDate.day}'
-                                : '${_getAdjustedHijriDate(currentDate).hDay}', // This will now update reactively
+                                : '${_getAdjustedHijriDate(currentDate).hDay}',
                             style: const TextStyle(
                               fontFamily: 'PublicSans',
                               fontSize: 10,
@@ -962,25 +1105,57 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                   ),
                   const SizedBox(height: 2),
 
-                  // Events display - using Flexible to prevent overflow
-                  if (dayEvents.isNotEmpty)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: dayEvents
-                          .map(
-                            (event) => Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: _getEventColor(event.eventType),
-                                  borderRadius: BorderRadius.circular(50),
-                                ),
-                                height: 5,
-                                margin: const EdgeInsets.symmetric(
-                                    horizontal: 1, vertical: 4),
-                              ),
+                  // 🔥 Events display - App events (horizontal bars) + Islamic event indicator
+                  if (dayEvents.isNotEmpty || islamicEvent != null)
+                    Column(
+                      children: [
+                        // App events - horizontal bar display (existing functionality)
+                        if (dayEvents.isNotEmpty)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: dayEvents
+                                .map(
+                                  (event) => Expanded(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: _getEventColor(event.eventType),
+                                        borderRadius: BorderRadius.circular(50),
+                                      ),
+                                      height: 5,
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 1, vertical: 4),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+
+                        // 🔥 Islamic event indicator (green dot)
+                        if (islamicEvent != null)
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: Colors.green,
+                              shape: BoxShape.circle,
                             ),
-                          )
-                          .toList(),
+                          ),
+                      ],
+                    ),
+
+                  // 🔥 Optional: Show Islamic event name (small text below)
+                  if (islamicEvent != null)
+                    Text(
+                      islamicEvent.name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 6,
+                        fontFamily: 'PublicSans',
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                 ],
               ),
@@ -1054,45 +1229,52 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                           controller: _scrollController,
                           padding: const EdgeInsets.only(bottom: 40),
                           itemCount: controller.monthList.length,
+                          // Replace your ListView.builder itemBuilder method with this corrected version:
+
                           itemBuilder: (context, monthIndex) {
                             final gregorianMonth =
                                 controller.monthList[monthIndex];
 
-                            // For display purposes, show the adjusted Hijri month name
-                            final hijriForDisplay =
+                            // Use ADJUSTED hijri date for BOTH display and boundary calculations
+                            final adjustedHijri =
                                 _getAdjustedHijriDate(gregorianMonth);
 
-                            // For month boundaries, use the original calculation to ensure all dates are included
-                            final originalHijri =
-                                HijriCalendar.fromDate(gregorianMonth);
-
-                            // Check if this is the target month (for highlighting)
-                            final isTargetMonth =
-                                false; // You can implement this logic if needed
-
-                            // Get the first day of the original Hijri month (without offset)
+                            // Get the first day of the ADJUSTED Hijri month
                             final firstDayOfHijriMonth = HijriCalendar()
-                              ..hYear = originalHijri.hYear
-                              ..hMonth = originalHijri.hMonth
+                              ..hYear = adjustedHijri.hYear
+                              ..hMonth = adjustedHijri.hMonth
                               ..hDay = 1;
-                            final firstGregorianDate =
+
+                            // Convert back to Gregorian but subtract the offset to get the correct Gregorian date
+                            final tempFirstGregorianDate =
                                 firstDayOfHijriMonth.hijriToGregorian(
                                     firstDayOfHijriMonth.hYear,
                                     firstDayOfHijriMonth.hMonth,
                                     firstDayOfHijriMonth.hDay);
 
-                            // Get the last day of the original Hijri month (without offset)
+                            // Subtract the offset to get the actual Gregorian date that corresponds to this Hijri date
+                            final firstGregorianDate =
+                                tempFirstGregorianDate.subtract(Duration(
+                                    days: hijriAdjustmentController.offset));
+
+                            // Get the last day of the ADJUSTED Hijri month
                             final lastDayOfHijriMonth = HijriCalendar()
-                              ..hYear = originalHijri.hYear
-                              ..hMonth = originalHijri.hMonth
-                              ..hDay = originalHijri.lengthOfMonth;
-                            final lastGregorianDate =
+                              ..hYear = adjustedHijri.hYear
+                              ..hMonth = adjustedHijri.hMonth
+                              ..hDay = adjustedHijri.lengthOfMonth;
+
+                            final tempLastGregorianDate =
                                 lastDayOfHijriMonth.hijriToGregorian(
                                     lastDayOfHijriMonth.hYear,
                                     lastDayOfHijriMonth.hMonth,
                                     lastDayOfHijriMonth.hDay);
 
-                            // Calculate the days to show (from first to last day of Hijri month)
+                            // Subtract the offset to get the actual Gregorian date
+                            final lastGregorianDate =
+                                tempLastGregorianDate.subtract(Duration(
+                                    days: hijriAdjustmentController.offset));
+
+                            // Calculate the days to show
                             final daysInHijriMonth = lastGregorianDate
                                     .difference(firstGregorianDate)
                                     .inDays +
@@ -1100,13 +1282,13 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                             final firstWeekday =
                                 firstGregorianDate.weekday % 7; // Sunday=0
 
-                            // Build calendar weeks using original boundaries but adjusted display
+                            // Build calendar weeks using ADJUSTED boundaries for consistency
                             final calendarWeeks = _buildCalendarWeeks(
                               firstGregorianDate,
                               daysInHijriMonth,
                               firstWeekday,
-                              originalHijri, // Use original for boundary checks
-                              hijriForDisplay, // Use adjusted for display
+                              adjustedHijri, // Use adjusted for BOTH boundary checks AND display
+                              adjustedHijri, // Use adjusted for display
                             );
 
                             return Padding(
@@ -1146,8 +1328,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                                                       : 0,
                                                 ),
                                                 child: Text(
-                                                  hijriForDisplay
-                                                      .getLongMonthName(), // Use adjusted hijri for month name
+                                                  adjustedHijri
+                                                      .getLongMonthName(), // Use adjustedHijri
                                                   style: const TextStyle(
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.w600,
@@ -1158,7 +1340,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                                             )),
                                         const SizedBox(width: 5),
                                         Text(
-                                          '${hijriForDisplay.hYear} AH', // Use adjusted hijri for year
+                                          '${adjustedHijri.hYear} AH', // Use adjustedHijri
                                           style: const TextStyle(
                                             fontSize: 10,
                                             fontFamily: 'PublicSans',

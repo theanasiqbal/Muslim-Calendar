@@ -3,10 +3,9 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
+import 'package:muslim_calendar/models/event_model_response.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:timeline_tile/timeline_tile.dart';
-
-import '../../../models/eventModel.dart';
 
 /// Reusable function to show events in a bottom sheet
 void showEventBottomSheet(
@@ -162,9 +161,9 @@ void showEventBottomSheet(
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(event.time,
+                              Text(event.time ?? "",
                                   style: TextStyle(color: Colors.grey[600])),
-                              Text(event.location,
+                              Text(event.location ?? "",
                                   style: TextStyle(color: Colors.grey[600])),
                             ],
                           ),
