@@ -16,4 +16,5 @@ class AppRoutes {
   static const prayerSettings = '/prayerSettings';
   static const qibla = '/qibla';
   static const more = '/more';
+  static const searchResults = '/search-results';
 }

@@ -674,6 +674,7 @@ import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/views/features/Calender/calender_settings_screen.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
+import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
@@ -941,166 +942,6 @@ class _DetailedCalendarState extends State<DetailedCalendar>
         : minHeight;
   }
 
-  // // Helper function to group dates into weeks - MADE REACTIVE
-  // List<List<Widget>> _buildCalendarWeeks(
-  //   DateTime firstGregorianDate,
-  //   int daysInHijriMonth,
-  //   int firstWeekday,
-  //   HijriCalendar originalHijri, // For boundary checks
-  //   HijriCalendar displayHijri, // For display purposes
-  // ) {
-  //   List<List<Widget>> weeks = [];
-  //   List<Widget> currentWeek = [];
-  //   List<List<Event>> currentWeekEvents = [];
-  //   List<Event> currentDayEvents = [];
-
-  //   // Add empty cells for days before the first day of the month
-  //   for (int i = 0; i < firstWeekday; i++) {
-  //     currentWeek.add(const SizedBox());
-  //     currentWeekEvents.add([]);
-  //   }
-
-  //   // Add all days of the month
-  //   for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
-  //     final currentDate = DateTime(
-  //       firstGregorianDate.year,
-  //       firstGregorianDate.month,
-  //       firstGregorianDate.day + dayIndex,
-  //     );
-
-  //     // Use original hijri date for boundary checking (to ensure all dates are included)
-  //     final originalCurrentHijri = _getOriginalHijriDate(currentDate);
-  //     // Use adjusted hijri date for display
-  //     final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
-  //     final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
-
-  //     // Show all dates that belong to the original Hijri month
-  //     if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
-  //         originalCurrentHijri.hYear != originalHijri.hYear) {
-  //       currentWeek.add(const SizedBox());
-  //       currentWeekEvents.add([]);
-  //     } else {
-  //       // Get all events for this date
-  //       final dayEvents = events
-  //           .where((event) => DateUtils.isSameDay(event.date, currentDate))
-  //           .toList();
-
-  //       currentWeekEvents.add(dayEvents);
-
-  //       currentWeek.add(
-  //         GestureDetector(
-  //           onTap: () {
-  //             if (dayEvents.isNotEmpty) {
-  //               _navigateToCompactCalendar(currentDate);
-  //             }
-  //           },
-  //           child: Container(
-  //             padding: const EdgeInsets.all(2),
-  //             child: Column(
-  //               mainAxisAlignment: MainAxisAlignment.start,
-  //               crossAxisAlignment: CrossAxisAlignment.center,
-  //               children: [
-  //                 // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
-  //                 Row(
-  //                   mainAxisAlignment: MainAxisAlignment.center,
-  //                   crossAxisAlignment: CrossAxisAlignment.end,
-  //                   children: [
-  //                     Container(
-  //                       decoration: BoxDecoration(
-  //                         color: isToday ? TColors.primary : null,
-  //                         borderRadius: BorderRadius.circular(50),
-  //                       ),
-  //                       child: Padding(
-  //                         padding: const EdgeInsets.symmetric(horizontal: 3.0),
-  //                         child: Obx(() => Text(
-  //                               displayService.isIslamicPrimary
-  //                                   ? '${_getAdjustedHijriDate(currentDate).hDay}' // This will now update reactively
-  //                                   : '${currentDate.day}',
-  //                               style: TextStyle(
-  //                                 color: isToday ? TColors.white : null,
-  //                                 fontSize: 14,
-  //                                 fontFamily: 'PublicSans',
-  //                               ),
-  //                             )),
-  //                       ),
-  //                     ),
-  //                     const SizedBox(width: 2),
-  //                     Obx(() => Text(
-  //                           displayService.isIslamicPrimary
-  //                               ? '${currentDate.day}'
-  //                               : '${_getAdjustedHijriDate(currentDate).hDay}', // This will now update reactively
-  //                           style: const TextStyle(
-  //                             fontFamily: 'PublicSans',
-  //                             fontSize: 10,
-  //                             color: Colors.grey,
-  //                           ),
-  //                         )),
-  //                   ],
-  //                 ),
-  //                 const SizedBox(height: 2),
-
-  //                 // Events display - now flexible
-  //                 if (dayEvents.isNotEmpty)
-  //                   Flexible(
-  //                     child: Column(
-  //                       mainAxisAlignment: MainAxisAlignment.start,
-  //                       children: [
-  //                         // Show first few events based on available space
-  //                         ...dayEvents.map((event) => Container(
-  //                               width: 40,
-  //                               decoration: BoxDecoration(
-  //                                 color: _getEventColor(event.eventType),
-  //                                 borderRadius: BorderRadius.circular(6),
-  //                               ),
-  //                               height: 10,
-  //                               margin:
-  //                                   const EdgeInsets.symmetric(vertical: 0.5),
-  //                               child: Center(
-  //                                 child: Text(
-  //                                   event.title.length > 6
-  //                                       ? '${event.title.substring(0, 9)}...'
-  //                                       : event.title,
-  //                                   style: const TextStyle(
-  //                                     fontSize: 6,
-  //                                     color: Colors.white,
-  //                                     fontWeight: FontWeight.bold,
-  //                                   ),
-  //                                   textAlign: TextAlign.center,
-  //                                   maxLines: 1,
-  //                                   overflow: TextOverflow.ellipsis,
-  //                                 ),
-  //                               ),
-  //                             )),
-  //                       ],
-  //                     ),
-  //                   ),
-  //               ],
-  //             ),
-  //           ),
-  //         ),
-  //       );
-  //     }
-
-  //     // If we've filled a week (7 days), add it to weeks and start a new week
-  //     if (currentWeek.length == 7) {
-  //       weeks.add([...currentWeek]);
-  //       currentWeek.clear();
-  //       currentWeekEvents.clear();
-  //     }
-  //   }
-
-  //   // Add the last week if it's not complete
-  //   if (currentWeek.isNotEmpty) {
-  //     // Fill the remaining days of the week with empty cells
-  //     while (currentWeek.length < 7) {
-  //       currentWeek.add(const SizedBox());
-  //     }
-  //     weeks.add(currentWeek);
-  //   }
-
-  //   return weeks;
-  // }
-
 // Helper function to group dates into weeks - MADE REACTIVE
   List<List<Widget>> _buildCalendarWeeks(
     DateTime firstGregorianDate,
@@ -1156,9 +997,15 @@ class _DetailedCalendarState extends State<DetailedCalendar>
         currentWeek.add(
           GestureDetector(
             onTap: () {
-              // Navigate if there are either app events OR Islamic events
-              if (dayEvents.isNotEmpty || islamicEvent != null) {
+              if (dayEvents.isNotEmpty) {
+                // ✅ Navigate to the first normal Event (or show a list if multiple)
                 _navigateToCompactCalendar(currentDate);
+              } else if (islamicEvent != null) {
+                // ✅ Navigate to HijriEvent
+                Get.to(() => EventDetailsScreen(
+                      hijriEvent: islamicEvent,
+                      eventColor: Colors.green, // green dot for Islamic events
+                    ));
               }
             },
             child: Container(
@@ -1268,7 +1115,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
                       child: Text(
-                        islamicEvent.name,
+                        islamicEvent.title,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 6,
