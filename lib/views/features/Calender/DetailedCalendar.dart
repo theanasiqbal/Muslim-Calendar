@@ -671,6 +671,8 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
+import 'package:muslim_calendar/controllers/features/event_controller/eventController.dart';
+import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/views/features/Calender/calender_settings_screen.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
@@ -701,6 +703,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
       Get.put(CalendarDisplayService());
   late final HijriAdjustmentController hijriAdjustmentController;
   late final IslamicEventsController islamicEventsController;
+  late final EventController eventController;
 
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _monthKey = GlobalKey();
@@ -714,51 +717,6 @@ class _DetailedCalendarState extends State<DetailedCalendar>
 
   // Track if initial positioning is done
   bool _isInitialPositionSet = false;
-
-  final List<Event> events = [
-    Event(
-      title: 'Recite Surah Mulk',
-      time: '7:30 PM',
-      location: 'Anywhere',
-      date: DateTime.now(),
-      eventType: 'you',
-    ),
-    Event(
-      title: 'Kids new session',
-      time: '5:30 PM - 6:30 PM',
-      location: 'Online',
-      date: DateTime.now(),
-      eventType: 'noor',
-    ),
-    Event(
-      title: 'Checkup Dad',
-      time: '2:30 PM - 3:30 PM',
-      location: 'Srinagar',
-      date: DateTime.now(),
-      eventType: 'family',
-    ),
-    Event(
-      title: 'Another Event',
-      time: '4:30 PM - 5:30 PM',
-      location: 'Home',
-      date: DateTime.now(),
-      eventType: 'family',
-    ),
-    Event(
-      title: 'Prayer Time',
-      time: '6:30 PM',
-      location: 'Mosque',
-      date: DateTime.now(),
-      eventType: 'you',
-    ),
-    Event(
-      title: 'Checkup Dad',
-      time: '2:30 PM - 3:30 PM',
-      location: 'Srinagar',
-      date: DateTime.now().add(Duration(days: 1)),
-      eventType: 'family',
-    ),
-  ];
 
   @override
   void initState() {
@@ -780,6 +738,8 @@ class _DetailedCalendarState extends State<DetailedCalendar>
     _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
     );
+    //Initialize controllers
+    eventController = Get.put(EventController());
 
     // ✅ Only FIND already initialized controllers
     islamicEventsController = Get.find<IslamicEventsController>();
@@ -789,6 +749,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
     } catch (e) {
       hijriAdjustmentController = Get.put(HijriAdjustmentController());
     }
+    eventController.getEvents();
 
     // Scroll to target month after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -907,12 +868,16 @@ class _DetailedCalendarState extends State<DetailedCalendar>
 
   // Helper function to get color based on event type
   Color _getEventColor(String eventType) {
-    switch (eventType) {
-      case 'noor':
+    switch (eventType.toLowerCase()) {
+      case 'prayer':
         return TColors.warning;
-      case 'family':
+      case 'personal':
         return TColors.primary;
-      case 'you':
+      case 'spiritual practice':
+        return TColors.allDayEvent;
+      case 'fasting':
+        return TColors.info;
+      case 'charity':
         return TColors.allDayEvent;
       default:
         return TColors.grey;
@@ -920,7 +885,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
   }
 
   // Helper function to calculate the maximum height needed for a week
-  double _calculateWeekHeight(List<List<Event>> weekEvents) {
+  double _calculateWeekHeight(List<List<Datum>> weekEvents) {
     int maxEventsInWeek = 0;
     for (var dayEvents in weekEvents) {
       if (dayEvents.length > maxEventsInWeek) {
@@ -952,8 +917,8 @@ class _DetailedCalendarState extends State<DetailedCalendar>
   ) {
     List<List<Widget>> weeks = [];
     List<Widget> currentWeek = [];
-    List<List<Event>> currentWeekEvents = [];
-    List<Event> currentDayEvents = [];
+    List<List<Datum>> currentWeekEvents = [];
+    List<Datum> currentDayEvents = [];
 
     // Add empty cells for days before the first day of the month
     for (int i = 0; i < firstWeekday; i++) {
@@ -982,8 +947,8 @@ class _DetailedCalendarState extends State<DetailedCalendar>
         currentWeekEvents.add([]);
       } else {
         // ✅ App events
-        final dayEvents = events
-            .where((event) => DateUtils.isSameDay(event.date, currentDate))
+        final dayEvents = eventController.events
+            .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
             .toList();
 
         // ✅ Islamic (Hijri) events
@@ -1066,30 +1031,33 @@ class _DetailedCalendarState extends State<DetailedCalendar>
                           // App events - detailed display (existing functionality)
                           if (dayEvents.isNotEmpty)
                             ...dayEvents.map((event) => Container(
-                                  width: 40,
-                                  decoration: BoxDecoration(
-                                    color: _getEventColor(event.eventType),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  height: 10,
-                                  margin:
-                                      const EdgeInsets.symmetric(vertical: 0.5),
-                                  child: Center(
-                                    child: Text(
-                                      event.title.length > 6
-                                          ? '${event.title.substring(0, 9)}...'
-                                          : event.title,
-                                      style: const TextStyle(
-                                        fontSize: 6,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  color:
+                                      _getEventColor(event.eventType ?? "N/A"),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                height: 10,
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 0.5),
+                                child: Center(
+                                  child: Text(
+                                    (event.title != null &&
+                                            event.title!.isNotEmpty)
+                                        ? (event.title!.length > 9
+                                            ? '${event.title!.substring(0, 9)}...'
+                                            : event.title!)
+                                        : "N/A",
+                                    style: const TextStyle(
+                                      fontSize: 6,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
                                     ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                )),
+                                ))),
 
                           // 🔥 Islamic event indicator (green dot)
                           if (islamicEvent != null)
@@ -1390,7 +1358,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
                                   Column(
                                     children: calendarWeeks.map((week) {
                                       // Calculate events for this week to determine height
-                                      List<List<Event>> weekEvents = [];
+                                      List<List<Datum>> weekEvents = [];
                                       for (int i = 0; i < 7; i++) {
                                         int dayIndex =
                                             calendarWeeks.indexOf(week) * 7 +
@@ -1403,10 +1371,12 @@ class _DetailedCalendarState extends State<DetailedCalendar>
                                             firstGregorianDate.month,
                                             firstGregorianDate.day + dayIndex,
                                           );
-                                          final dayEvents = events
-                                              .where((event) =>
+                                          final dayEvents = eventController
+                                              .events
+                                              .where((datum) =>
                                                   DateUtils.isSameDay(
-                                                      event.date, currentDate))
+                                                      datum.eventDate,
+                                                      currentDate))
                                               .toList();
                                           weekEvents.add(dayEvents);
                                         } else {
@@ -1449,7 +1419,10 @@ class _DetailedCalendarState extends State<DetailedCalendar>
 
   void _navigateToCompactCalendar(DateTime selectedDate) {
     Get.to(
-      () => CompactCalendar(),
+      () => CompactCalendar(
+        selectedDate: selectedDate,
+        events: eventController.events, // Pass the real events list
+      ),
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),
     );

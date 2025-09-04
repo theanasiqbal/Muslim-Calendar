@@ -5,11 +5,15 @@ import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
 import 'package:muslim_calendar/controllers/commonControllers/navController.dart';
 import 'package:muslim_calendar/models/EventFormRequestModel.dart';
 import 'package:muslim_calendar/models/events/createReminderRequestModel.dart';
+import 'package:muslim_calendar/models/events/getEventRequesModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
+import 'package:muslim_calendar/views/features/Calender/CalenderViewsMainScreen.dart';
+import 'package:muslim_calendar/views/features/nav_views.dart';
 
 import '../../../models/custom_DropDownItemModel.dart';
 import '../../../models/events/createEventRequestModel.dart';
 import '../../../models/events/createEventResponseModel.dart';
+import '../../../models/events/getEventResponseModel.dart';
 import '../../../utils/constants/api_constants.dart';
 import '../../../utils/helpers/user_preference.dart';
 import '../../../utils/http/http_client.dart';
@@ -35,6 +39,9 @@ class EventController {
   var isRepeat = false.obs;
   var isAllDay = false.obs;
   var isReminderRepeat = true.obs;
+
+  final RxList<Datum> events = <Datum>[].obs;
+  final isLoadingEvents = false.obs;
 
   final List<DropdownItemModel> eventTypeOptions = [
     DropdownItemModel(label: 'Prayer', imagePath: ''),
@@ -216,6 +223,32 @@ class EventController {
     }
   }
 
+  Future<void> getEvents() async {
+    try {
+      isLoadingEvents.value = true;
+      final deviceID = UserPreferencesUtils.getDeviceId;
+
+      final requestModel = GetEventRequestModel(
+        deviceId: deviceID,
+      );
+
+      // API call using generic helper
+      final responseModel = await THttpHelper.post<GetEventResponseModel>(
+        endpoint: ApiConstants
+            .getEvents, // You'll need to add this to your ApiConstants
+        requestData: requestModel.toJson(),
+        fromJson: (json) => GetEventResponseModel.fromJson(json),
+      );
+
+      events.value = responseModel.data;
+    } catch (e) {
+      CustomSnackBar.showError(message: e.toString());
+      events.clear();
+    } finally {
+      isLoadingEvents.value = false;
+    }
+  }
+
   Future<void> createReminder({
     required TextEditingController eventReminder,
     required TextEditingController eventNotes,
@@ -274,5 +307,117 @@ class EventController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> updateEvent({
+    required String eventId,
+    required TextEditingController eventTitle,
+    required TextEditingController eventLocation,
+    required TextEditingController eventTag,
+    required TextEditingController eventNotes,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      final city = UserPreferencesUtils.city;
+      final country = UserPreferencesUtils.country;
+      final longitude = UserPreferencesUtils.longitude;
+      final latitude = UserPreferencesUtils.latitude;
+      final deviceID = UserPreferencesUtils.getDeviceId;
+
+      final requestModel = {
+        "device_id": deviceID,
+        "title": eventTitle.text,
+        "description": eventNotes.text,
+        "tags": eventTag.text,
+        "alert": selectedAlertType.value,
+        "location": {
+          "id": 0,
+          "type": "Point",
+          "coordinates": [latitude!, longitude!],
+          "name": city,
+          "city": city,
+          "country": country
+        },
+        "days_of_week": selectedRepeatType.value,
+        "event_type": selectedEventType.value,
+        "start_date": selectedEventStartDate.value,
+        "end_date": selectedEventEndDate.value,
+        "event_time": selectedEventTime.value,
+        "event_date": selectedEventDate.value,
+        "end_recurring": selectedRepeatRecurring.value,
+        "is_all_day": isAllDay.value,
+        "notes": eventNotes.text,
+      };
+
+      // API call using generic helper
+      final responseModel = await THttpHelper.put<CreateEventResponseModel>(
+        endpoint: '${ApiConstants.updateEvent}/$eventId',
+        requestData: requestModel,
+        fromJson: (json) => CreateEventResponseModel.fromJson(json),
+      );
+
+      CustomSnackBar.showSuccess(message: responseModel.message);
+
+      // Navigate back to main calendar screen with delay for better UX
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Close any open dialogs first
+      if (Get.isDialogOpen ?? false) {
+        Get.back(); // Close confirmation dialog
+      }
+
+      Get.offAll(() => NavViews());
+    } catch (e) {
+      print("Edit Error Mesg: $e");
+      isLoading.value = false;
+      CustomSnackBar.showError(message: e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> deleteEvent({required String eventId}) async {
+    try {
+      isLoading.value = true;
+      final deviceId = UserPreferencesUtils.getDeviceId;
+
+      final requestData = {
+        "device_id": deviceId,
+      };
+
+      // Pass the fromJson function
+      await THttpHelper.delete(
+        endpoint: '${ApiConstants.deleteEvent}/$eventId',
+        requestData: requestData,
+        fromJson: (json) => DeleteResponse.fromJson(json), // <-- Add this line
+      );
+
+      CustomSnackBar.showSuccess(message: 'Event deleted successfully');
+
+      // Navigate back to main calendar screen with delay for better UX
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Close any open dialogs first
+      if (Get.isDialogOpen ?? false) {
+        Get.back(); // Close confirmation dialog
+      }
+
+      // Option 2: Direct navigation to main calendar (uncomment if preferred)
+      Get.offAll(() => NavViews());
+    } catch (e) {
+      isLoading.value = false;
+      CustomSnackBar.showError(message: e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+}
+
+class DeleteResponse {
+  final String? message;
+  DeleteResponse({this.message});
+  factory DeleteResponse.fromJson(Map<String, dynamic> json) {
+    return DeleteResponse(message: json['message']);
   }
 }

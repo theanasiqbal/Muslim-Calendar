@@ -70,42 +70,65 @@ class THttpHelper {
     required T Function(Map<String, dynamic>) fromJson,
     Map<String, String>? headers,
   }) async {
-    final response = await http.put(
-      Uri.parse(endpoint),
-      headers: {
-        'Content-Type': 'application/json',
-        ...?headers,
-      },
-      body: json.encode(requestData),
-    );
+    try {
+      final accessToken = UserPreferencesUtils.getAccessToken;
+      final response = await http.put(
+        Uri.parse(endpoint),
+        body: jsonEncode(requestData),
+        headers: {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $accessToken',
+          ...?headers,
+        },
+      );
 
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body) as Map<String, dynamic>;
-      return fromJson(data);
-    } else {
-      throw Exception('PUT failed with status: ${response.statusCode}');
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        return fromJson(responseData);
+      } else {
+        final String errorMessage = responseData['message'] ??
+            'PUT failed with status: ${response.statusCode}';
+        throw (errorMessage);
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 
   // Generic DELETE request
+// Generic DELETE request
   static Future<T> delete<T>({
     required String endpoint,
     required T Function(Map<String, dynamic>) fromJson,
+    Map<String, dynamic>? requestData, // Add this parameter for the body
     Map<String, String>? headers,
   }) async {
-    final response = await http.delete(
-      Uri.parse(endpoint),
-      headers: {
-        'Content-Type': 'application/json',
-        ...?headers,
-      },
-    );
+    try {
+      final accessToken = UserPreferencesUtils.getAccessToken;
+      final response = await http.delete(
+        Uri.parse(endpoint),
+        body: requestData != null ? jsonEncode(requestData) : null,
+        headers: {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $accessToken',
+          ...?headers,
+        },
+      );
 
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body) as Map<String, dynamic>;
-      return fromJson(data);
-    } else {
-      throw Exception('DELETE failed with status: ${response.statusCode}');
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        return fromJson(responseData);
+      } else {
+        final String errorMessage = responseData['message'] ??
+            'DELETE failed with status: ${response.statusCode}';
+        throw (errorMessage);
+      }
+    } catch (e) {
+      rethrow;
     }
   }
 }

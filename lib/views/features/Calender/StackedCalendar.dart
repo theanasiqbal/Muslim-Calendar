@@ -620,7 +620,9 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
+import 'package:muslim_calendar/controllers/features/event_controller/eventController.dart';
 import 'package:muslim_calendar/models/event_model_response.dart';
+import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
@@ -652,6 +654,8 @@ class _StackedCalendarState extends State<StackedCalendar>
   late final HijriAdjustmentController hijriAdjustmentController;
   late final IslamicEventsController islamicEventsController;
   final ScrollController _scrollController = ScrollController();
+  late final EventController eventController;
+
   final GlobalKey _monthKey = GlobalKey();
   double _monthHeight = 300.0;
 
@@ -664,15 +668,9 @@ class _StackedCalendarState extends State<StackedCalendar>
   // Track if initial positioning is done
   bool _isInitialPositionSet = false;
 
-  // Get events from the service
-  late List<Event> events;
-
   @override
   void initState() {
     super.initState();
-
-    // Initialize events from service
-    events = EventsDataService.getSampleEvents();
 
     // Initialize animation controllers - More smooth, quick and easy
     _fadeController = AnimationController(
@@ -691,6 +689,9 @@ class _StackedCalendarState extends State<StackedCalendar>
       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
     );
 
+    //Initialize controllers
+    eventController = Get.put(EventController());
+
     // ✅ Only FIND already initialized controllers
     islamicEventsController = Get.find<IslamicEventsController>();
 
@@ -701,6 +702,7 @@ class _StackedCalendarState extends State<StackedCalendar>
       hijriAdjustmentController = Get.put(HijriAdjustmentController());
     }
 
+    eventController.getEvents();
     // Set initial position and start flower opening animation
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _calculateMonthHeight();
@@ -779,7 +781,7 @@ class _StackedCalendarState extends State<StackedCalendar>
     Get.to(
       () => CompactCalendar(
         selectedDate: selectedDate,
-        events: events, // Pass the real events list
+        events: eventController.events, // Pass the real events list
       ),
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),
@@ -829,12 +831,16 @@ class _StackedCalendarState extends State<StackedCalendar>
 
   // Helper function to get color based on event type
   Color _getEventColor(String eventType) {
-    switch (eventType) {
-      case 'noor':
+    switch (eventType.toLowerCase()) {
+      case 'prayer':
         return TColors.warning;
-      case 'family':
+      case 'personal':
         return TColors.primary;
-      case 'you':
+      case 'spiritual practice':
+        return TColors.allDayEvent;
+      case 'fasting':
+        return TColors.info;
+      case 'charity':
         return TColors.allDayEvent;
       default:
         return TColors.grey;
@@ -842,7 +848,7 @@ class _StackedCalendarState extends State<StackedCalendar>
   }
 
   // Helper function to calculate the maximum height needed for a week
-  double _calculateWeekHeight(List<List<Event>> weekEvents) {
+  double _calculateWeekHeight(List<List<Datum>> weekEvents) {
     int maxEventsInWeek = 0;
     for (var dayEvents in weekEvents) {
       if (dayEvents.length > maxEventsInWeek) {
@@ -898,11 +904,9 @@ class _StackedCalendarState extends State<StackedCalendar>
           originalCurrentHijri.hYear != originalHijri.hYear) {
         currentWeek.add(const SizedBox());
       } else {
-        // ✅ App events
-        final dayEvents = events
-            .where((event) => DateUtils.isSameDay(event.date, currentDate))
+        final dayEvents = eventController.events
+            .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
             .toList();
-
         // ✅ Islamic (Hijri) events
         final islamicEvent = islamicEventsController.getEvent(
           adjustedCurrentHijri.hDay,
@@ -987,7 +991,8 @@ class _StackedCalendarState extends State<StackedCalendar>
                                     (event) => Container(
                                       width: 20,
                                       decoration: BoxDecoration(
-                                        color: _getEventColor(event.eventType),
+                                        color: _getEventColor(
+                                            event.eventType ?? "N/A"),
                                         borderRadius: BorderRadius.circular(50),
                                       ),
                                       height: 2,
@@ -1304,7 +1309,7 @@ class _StackedCalendarState extends State<StackedCalendar>
                                   Column(
                                     children: calendarWeeks.map((week) {
                                       // Calculate events for this week to determine height
-                                      List<List<Event>> weekEvents = [];
+                                      List<List<Datum>> weekEvents = [];
                                       for (int i = 0; i < 7; i++) {
                                         int dayIndex =
                                             calendarWeeks.indexOf(week) * 7 +
@@ -1317,10 +1322,12 @@ class _StackedCalendarState extends State<StackedCalendar>
                                             firstGregorianDate.month,
                                             firstGregorianDate.day + dayIndex,
                                           );
-                                          final dayEvents = events
-                                              .where((event) =>
+                                          final dayEvents = eventController
+                                              .events
+                                              .where((datum) =>
                                                   DateUtils.isSameDay(
-                                                      event.date, currentDate))
+                                                      datum.eventDate,
+                                                      currentDate))
                                               .toList();
                                           weekEvents.add(dayEvents);
                                         } else {

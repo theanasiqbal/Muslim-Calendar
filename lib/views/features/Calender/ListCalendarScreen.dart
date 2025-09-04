@@ -617,7 +617,9 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
+import 'package:muslim_calendar/controllers/features/event_controller/eventController.dart';
 import 'package:muslim_calendar/models/event_model_response.dart';
+import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
@@ -648,6 +650,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
       Get.put(CalendarDisplayService());
   late final HijriAdjustmentController hijriAdjustmentController;
   late final IslamicEventsController islamicEventsController;
+  late final EventController eventController;
 
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _monthKey = GlobalKey();
@@ -662,15 +665,10 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
   // Track if initial positioning is done
   bool _isInitialPositionSet = false;
 
-  // Get events from the service
-  late List<Event> events;
-
   @override
   void initState() {
     super.initState();
 
-// Initialize events from service
-    events = EventsDataService.getSampleEvents();
     // Initialize animation controllers - More smooth, quick and easy
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 400),
@@ -688,6 +686,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
     );
 
+    //Initialize controllers
+    eventController = Get.put(EventController());
     // ✅ Only FIND already initialized controllers
     islamicEventsController = Get.find<IslamicEventsController>();
 
@@ -697,6 +697,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
     } catch (e) {
       hijriAdjustmentController = Get.put(HijriAdjustmentController());
     }
+
+    eventController.getEvents();
 
     // Set initial position and start flower opening animation
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -815,12 +817,16 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
 
   // Helper function to get color based on event type
   Color _getEventColor(String eventType) {
-    switch (eventType) {
-      case 'noor':
+    switch (eventType.toLowerCase()) {
+      case 'prayer':
         return TColors.warning;
-      case 'family':
+      case 'personal':
         return TColors.primary;
-      case 'you':
+      case 'spiritual practice':
+        return TColors.allDayEvent;
+      case 'fasting':
+        return TColors.info;
+      case 'charity':
         return TColors.allDayEvent;
       default:
         return TColors.grey;
@@ -831,7 +837,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
     Get.to(
       () => CompactCalendar(
         selectedDate: selectedDate,
-        events: events, // Pass the real events list
+        events: eventController.events, // Pass the real events list
       ),
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),
@@ -839,7 +845,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
   }
 
   // Helper function to calculate the maximum height needed for a week
-  double _calculateWeekHeight(List<List<Event>> weekEvents) {
+  double _calculateWeekHeight(List<List<Datum>> weekEvents) {
     int maxEventsInWeek = 0;
     for (var dayEvents in weekEvents) {
       if (dayEvents.length > maxEventsInWeek) {
@@ -897,8 +903,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
         currentWeek.add(const SizedBox());
       } else {
         // ✅ App events
-        final dayEvents = events
-            .where((event) => DateUtils.isSameDay(event.date, currentDate))
+        final dayEvents = eventController.events
+            .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
             .toList();
 
         // ✅ Islamic (Hijri) events
@@ -913,7 +919,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
               // Different navigation based on event type
               if (dayEvents.isNotEmpty) {
                 // App events -> show bottom sheet (original behavior)
-                showEventBottomSheet(context, currentDate, events);
+                showEventBottomSheet(
+                    context, currentDate, eventController.events);
               } else if (islamicEvent != null) {
                 // Islamic events only -> navigate to compact calendar
                 // ✅ Navigate to HijriEvent
@@ -985,7 +992,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                                   (event) => Expanded(
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        color: _getEventColor(event.eventType),
+                                        color: _getEventColor(
+                                            event.eventType ?? "N/A"),
                                         borderRadius: BorderRadius.circular(50),
                                       ),
                                       height: 5,
@@ -1286,7 +1294,7 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                                   Column(
                                     children: calendarWeeks.map((week) {
                                       // Calculate events for this week to determine height
-                                      List<List<Event>> weekEvents = [];
+                                      List<List<Datum>> weekEvents = [];
                                       for (int i = 0; i < 7; i++) {
                                         int dayIndex =
                                             calendarWeeks.indexOf(week) * 7 +
@@ -1299,10 +1307,12 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                                             firstGregorianDate.month,
                                             firstGregorianDate.day + dayIndex,
                                           );
-                                          final dayEvents = events
-                                              .where((event) =>
+                                          final dayEvents = eventController
+                                              .events
+                                              .where((datum) =>
                                                   DateUtils.isSameDay(
-                                                      event.date, currentDate))
+                                                      datum.eventDate,
+                                                      currentDate))
                                               .toList();
                                           weekEvents.add(dayEvents);
                                         } else {

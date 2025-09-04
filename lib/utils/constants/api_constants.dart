@@ -18,11 +18,13 @@ class ApiConstants {
   // Event API
   static const String subEventUrl = '/user/event';
   static const String createEvent = '$baseUrl$subEventUrl/create';
+  static const String getEvents = '$baseUrl/user/event/get-events';
+  static const String updateEvent = '$baseUrl/user/event';
+  static const String deleteEvent = '$baseUrl/user/eventevent';
 
   // Reminder API
   static const String subReminderUrl = '/user/reminder';
   static const String createReminder = '$baseUrl$subReminderUrl/create';
-
 
   static const String hijriAdjustment = "$baseUrl/public/register-device";
   static const String calendarCorrection = "$baseUrl/public/add-offset";

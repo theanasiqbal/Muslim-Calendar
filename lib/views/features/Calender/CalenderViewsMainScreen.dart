@@ -21,7 +21,6 @@ class CalenderViewsMainScreen extends StatelessWidget {
         child: Obx(() {
           switch (controller.selectedViewType.value) {
             case "Compact":
-              // return CompactCalendar();
               return const CompactMainCalendar();
 
             case "Stacked":

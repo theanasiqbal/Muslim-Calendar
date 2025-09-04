@@ -3,15 +3,18 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
-import 'package:muslim_calendar/models/event_model_response.dart';
+import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 /// Reusable function to show events in a bottom sheet
 void showEventBottomSheet(
-    BuildContext context, DateTime date, List<Event> events) {
+  BuildContext context,
+  DateTime date,
+  List<Datum> events,
+) {
   final dayEvents =
-      events.where((e) => DateUtils.isSameDay(e.date, date)).toList();
+      events.where((e) => DateUtils.isSameDay(e.eventDate, date)).toList();
   final hijriDate = HijriCalendar.fromDate(date);
 
   // Helper function for suffix
@@ -29,14 +32,18 @@ void showEventBottomSheet(
     }
   }
 
-  // Helper function to get color based on type
+  // Helper function to get color based on event type
   Color _getEventColor(String eventType) {
-    switch (eventType) {
-      case 'noor':
+    switch (eventType.toLowerCase()) {
+      case 'prayer':
         return TColors.warning;
-      case 'family':
+      case 'personal':
         return TColors.primary;
-      case 'you':
+      case 'spiritual practice':
+        return TColors.allDayEvent;
+      case 'fasting':
+        return TColors.info;
+      case 'charity':
         return TColors.allDayEvent;
       default:
         return TColors.grey;
@@ -113,6 +120,18 @@ void showEventBottomSheet(
                 itemCount: dayEvents.length,
                 itemBuilder: (context, index) {
                   final event = dayEvents[index];
+
+                  final safeEventType =
+                      (event.eventType ?? "N/A").capitalizeFirst ?? "N/A";
+                  final safeTitle =
+                      (event.title != null && event.title!.isNotEmpty)
+                          ? (event.title!.length > 30
+                              ? '${event.title!.substring(0, 30)}...'
+                              : event.title!)
+                          : "N/A";
+                  final safeStartTime = event.eventTime ?? "N/A";
+                  final safeLocation = event.location?.name ?? "N/A";
+
                   return TimelineTile(
                     isFirst: index == 0,
                     indicatorStyle: const IndicatorStyle(
@@ -135,13 +154,13 @@ void showEventBottomSheet(
                         children: [
                           Container(
                             decoration: BoxDecoration(
-                              color: _getEventColor(event.eventType),
+                              color: _getEventColor(event.eventType ?? "N/A"),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14.0, vertical: 4),
                             child: Text(
-                              event.eventType.capitalizeFirst.toString(),
+                              safeEventType,
                               style: const TextStyle(
                                 fontFamily: 'PublicSans',
                                 fontWeight: FontWeight.w600,
@@ -151,7 +170,7 @@ void showEventBottomSheet(
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            event.title,
+                            safeTitle,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -161,10 +180,14 @@ void showEventBottomSheet(
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(event.time ?? "",
-                                  style: TextStyle(color: Colors.grey[600])),
-                              Text(event.location ?? "",
-                                  style: TextStyle(color: Colors.grey[600])),
+                              Text(
+                                safeStartTime,
+                                style: TextStyle(color: Colors.grey[600]),
+                              ),
+                              Text(
+                                safeLocation,
+                                style: TextStyle(color: Colors.grey[600]),
+                              ),
                             ],
                           ),
                         ],

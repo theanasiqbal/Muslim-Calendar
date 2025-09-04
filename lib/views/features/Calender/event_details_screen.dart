@@ -237,13 +237,14 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/controllers/commonControllers/islamic_events_package_controller.dart';
-import 'package:muslim_calendar/models/event_model_response.dart';
+import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
+import 'package:muslim_calendar/views/features/Event/edit_event_screen.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 import '../../../utils/constants/colors.dart';
 
 class EventDetailsScreen extends StatelessWidget {
-  final Event? event; // ✅ Optional
+  final Datum? event; // ✅ Optional
   final HijriEvent? hijriEvent; // ✅ Optional
   final Color eventColor;
 
@@ -274,7 +275,7 @@ class EventDetailsScreen extends StatelessWidget {
         isHijri ? (hijriEvent!.description ?? "") : (event!.description ?? "");
     final location = isHijri ? hijriEvent!.location : (event!.location ?? "");
     final isAllDay = isHijri ? hijriEvent!.isAllDay : event!.isAllDay;
-    final date = isHijri ? hijriEvent!.date : event!.date;
+    final date = isHijri ? hijriEvent!.date : event!.eventDate;
 
     // Hijri date
     HijriCalendar? hijriDate;
@@ -324,7 +325,7 @@ class EventDetailsScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    title,
+                    title ?? "N/A",
                     style: const TextStyle(
                       fontFamily: 'PublicSans',
                       fontSize: 20,
@@ -342,9 +343,7 @@ class EventDetailsScreen extends StatelessWidget {
                     icon: const Icon(Icons.edit,
                         color: TColors.primary, size: 22),
                     onPressed: () {
-                      // TODO: Navigate to your edit screen
-                      // Example:
-                      // Get.to(() => EditEventScreen(event: event!));
+                      Get.to(() => EditEventScreen(event: event!));
                     },
                   ),
               ],
@@ -382,7 +381,7 @@ class EventDetailsScreen extends StatelessWidget {
                   ? 'All day'
                   : (isHijri
                       ? 'Hijri based event'
-                      : (event!.time ?? 'No time')),
+                      : (event!.eventTime ?? 'No time')),
               style: const TextStyle(
                 fontFamily: 'PublicSans',
                 fontSize: 15,
@@ -496,29 +495,29 @@ class EventDetailsScreen extends StatelessWidget {
             // ],
 
             // Description
-            if (description.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              const Text(
-                'Description',
-                style: TextStyle(
-                  fontFamily: 'PublicSans',
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: TColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                description,
-                style: const TextStyle(
-                  fontFamily: 'PublicSans',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: TColors.grey,
-                  height: 1.6,
-                ),
-              ),
-            ],
+            // if (description.isNotEmpty) ...[
+            //   const SizedBox(height: 24),
+            //   const Text(
+            //     'Description',
+            //     style: TextStyle(
+            //       fontFamily: 'PublicSans',
+            //       fontSize: 18,
+            //       fontWeight: FontWeight.w600,
+            //       color: TColors.textSecondary,
+            //     ),
+            //   ),
+            //   const SizedBox(height: 16),
+            //   Text(
+            //     description,
+            //     style: const TextStyle(
+            //       fontFamily: 'PublicSans',
+            //       fontSize: 16,
+            //       fontWeight: FontWeight.w500,
+            //       color: TColors.grey,
+            //       height: 1.6,
+            //     ),
+            //   ),
+            // ],
           ],
         ),
       ),
