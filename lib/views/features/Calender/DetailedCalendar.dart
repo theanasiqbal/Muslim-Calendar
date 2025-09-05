@@ -750,6 +750,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
       hijriAdjustmentController = Get.put(HijriAdjustmentController());
     }
     eventController.getEvents();
+    eventController.getReminders();
 
     // Scroll to target month after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -884,6 +885,19 @@ class _DetailedCalendarState extends State<DetailedCalendar>
     }
   }
 
+// Helper function to create gradient color for reminders
+  LinearGradient _getReminderGradient() {
+    return const LinearGradient(
+      colors: [
+        Colors.purple,
+        Colors.pink,
+        Colors.orange,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+  }
+
   // Helper function to calculate the maximum height needed for a week
   double _calculateWeekHeight(List<List<Datum>> weekEvents) {
     int maxEventsInWeek = 0;
@@ -951,6 +965,12 @@ class _DetailedCalendarState extends State<DetailedCalendar>
             .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
             .toList();
 
+        // ✅ Reminder events
+        final dayReminders = eventController.reminders
+            .where(
+                (reminder) => DateUtils.isSameDay(reminder.date, currentDate))
+            .toList();
+
         // ✅ Islamic (Hijri) events
         final islamicEvent = islamicEventsController.getEvent(
           adjustedCurrentHijri.hDay,
@@ -962,14 +982,17 @@ class _DetailedCalendarState extends State<DetailedCalendar>
         currentWeek.add(
           GestureDetector(
             onTap: () {
-              if (dayEvents.isNotEmpty) {
-                // ✅ Navigate to the first normal Event (or show a list if multiple)
+              final dayReminders = eventController.reminders
+                  .where((reminder) =>
+                      DateUtils.isSameDay(reminder.date, currentDate))
+                  .toList();
+
+              if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
                 _navigateToCompactCalendar(currentDate);
               } else if (islamicEvent != null) {
-                // ✅ Navigate to HijriEvent
                 Get.to(() => EventDetailsScreen(
                       hijriEvent: islamicEvent,
-                      eventColor: Colors.green, // green dot for Islamic events
+                      eventColor: Colors.green,
                     ));
               }
             },
@@ -1022,52 +1045,54 @@ class _DetailedCalendarState extends State<DetailedCalendar>
                   ),
                   const SizedBox(height: 2),
 
-                  // 🔥 Events display - App events (detailed blocks) + Islamic event indicator
-                  if (dayEvents.isNotEmpty || islamicEvent != null)
+                  // 🔥 Events + Reminders Display (limited to avoid overflow)
+                  if (dayEvents.isNotEmpty ||
+                      islamicEvent != null ||
+                      dayReminders.isNotEmpty)
                     Flexible(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          // App events - detailed display (existing functionality)
-                          if (dayEvents.isNotEmpty)
-                            ...dayEvents.map((event) => Container(
-                                width: 40,
-                                decoration: BoxDecoration(
+                          // Combine events + reminders into one list (so we can cap total)
+                          ...[
+                            ...dayEvents.map((event) => _buildEventBox(
+                                  title: event.title,
                                   color:
                                       _getEventColor(event.eventType ?? "N/A"),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                height: 10,
-                                margin:
-                                    const EdgeInsets.symmetric(vertical: 0.5),
-                                child: Center(
-                                  child: Text(
-                                    (event.title != null &&
-                                            event.title!.isNotEmpty)
-                                        ? (event.title!.length > 9
-                                            ? '${event.title!.substring(0, 9)}...'
-                                            : event.title!)
-                                        : "N/A",
-                                    style: const TextStyle(
-                                      fontSize: 6,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ))),
+                                )),
+                            ...dayReminders.map((reminder) => _buildReminderBox(
+                                  title: reminder.title,
+                                )),
+                          ]
+                              .take(2) // ✅ show only max 2 items
+                              .toList(),
 
-                          // 🔥 Islamic event indicator (green dot)
+                          // If more exist, show "+N"
+                          if ((dayEvents.length + dayReminders.length) > 2)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                "+${(dayEvents.length + dayReminders.length) - 2} more",
+                                style: const TextStyle(
+                                  fontSize: 6,
+                                  fontFamily: 'PublicSans',
+                                  color: Colors.grey,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+
+                          // 🔥 Islamic event indicator (still fits)
                           if (islamicEvent != null)
                             Container(
                               width: 10,
                               height: 10,
                               margin: EdgeInsets.only(
-                                top: dayEvents.isNotEmpty
+                                top: (dayEvents.isNotEmpty ||
+                                        dayReminders.isNotEmpty)
                                     ? 2
-                                    : 0, // Add spacing if app events exist
+                                    : 0,
                               ),
                               decoration: const BoxDecoration(
                                 color: Colors.green,
@@ -1075,24 +1100,6 @@ class _DetailedCalendarState extends State<DetailedCalendar>
                               ),
                             ),
                         ],
-                      ),
-                    ),
-
-                  // 🔥 Optional: Show Islamic event name (small text below)
-                  if (islamicEvent != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Text(
-                        islamicEvent.title,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 6,
-                          fontFamily: 'PublicSans',
-                          color: Colors.green,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                 ],
@@ -1417,11 +1424,73 @@ class _DetailedCalendarState extends State<DetailedCalendar>
     );
   }
 
+  Widget _buildEventBox({required String? title, required Color color}) {
+    return Container(
+      width: 40,
+      height: 10,
+      margin: const EdgeInsets.symmetric(vertical: 0.5),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Center(
+        child: Text(
+          (title != null && title.isNotEmpty)
+              ? (title.length > 9 ? '${title.substring(0, 9)}...' : title)
+              : "N/A",
+          style: const TextStyle(
+            fontSize: 6,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReminderBox({required String? title}) {
+    return Container(
+      width: 40,
+      height: 10,
+      margin: const EdgeInsets.symmetric(vertical: 0.5),
+      decoration: BoxDecoration(
+        gradient: _getReminderGradient(),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Center(
+        child: Text(
+          (title != null && title.isNotEmpty)
+              ? (title.length > 9 ? '${title.substring(0, 9)}...' : title)
+              : "Reminder",
+          style: const TextStyle(
+            fontSize: 6,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
   void _navigateToCompactCalendar(DateTime selectedDate) {
+    // Check if the selected date has reminders
+    final dayReminders = eventController.reminders
+        .where((reminder) => DateUtils.isSameDay(reminder.date, selectedDate))
+        .toList();
+
     Get.to(
       () => CompactCalendar(
         selectedDate: selectedDate,
         events: eventController.events, // Pass the real events list
+        reminders: eventController.reminders, // Pass all reminders
+        hasReminders: dayReminders
+            .isNotEmpty, // Add this flag to indicate if this date has reminders
       ),
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),

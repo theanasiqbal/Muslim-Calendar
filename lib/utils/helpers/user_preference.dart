@@ -238,6 +238,19 @@ class UserPreferencesUtils {
     log("✅ All user preferences cleared");
   }
 
+  // 🔹 Prayer Time Convention (NEW)
+  static String? get conventionId {
+    final id = _storage.readData<String>('prayer_convention_id');
+    log("🔍 UserPreferencesUtils.conventionId: $id");
+    return id;
+  }
+
+  static Future<void> storeConventionId(String id) async {
+    log("💾 Storing prayer time convention: $id");
+    await _storage.saveData('prayer_convention_id', id);
+    log("✅ Convention stored successfully");
+  }
+
   static Future<void> clearLocationData() async {
     log("🗑️ Clearing location data only");
     await _storage.removeData('user_latitude');

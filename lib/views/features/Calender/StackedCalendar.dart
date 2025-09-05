@@ -621,7 +621,6 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
 import 'package:muslim_calendar/controllers/features/event_controller/eventController.dart';
-import 'package:muslim_calendar/models/event_model_response.dart';
 import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
@@ -703,6 +702,7 @@ class _StackedCalendarState extends State<StackedCalendar>
     }
 
     eventController.getEvents();
+    eventController.getReminders();
     // Set initial position and start flower opening animation
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _calculateMonthHeight();
@@ -778,10 +778,18 @@ class _StackedCalendarState extends State<StackedCalendar>
   }
 
   void _navigateToCompactCalendar(DateTime selectedDate) {
+    // Check if the selected date has reminders
+    final dayReminders = eventController.reminders
+        .where((reminder) => DateUtils.isSameDay(reminder.date, selectedDate))
+        .toList();
+
     Get.to(
       () => CompactCalendar(
         selectedDate: selectedDate,
         events: eventController.events, // Pass the real events list
+        reminders: eventController.reminders, // Pass all reminders
+        hasReminders: dayReminders
+            .isNotEmpty, // Add this flag to indicate if this date has reminders
       ),
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),
@@ -847,6 +855,19 @@ class _StackedCalendarState extends State<StackedCalendar>
     }
   }
 
+// Helper function to create gradient color for reminders
+  LinearGradient _getReminderGradient() {
+    return const LinearGradient(
+      colors: [
+        Colors.purple,
+        Colors.pink,
+        Colors.orange,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+  }
+
   // Helper function to calculate the maximum height needed for a week
   double _calculateWeekHeight(List<List<Datum>> weekEvents) {
     int maxEventsInWeek = 0;
@@ -907,6 +928,11 @@ class _StackedCalendarState extends State<StackedCalendar>
         final dayEvents = eventController.events
             .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
             .toList();
+        // ✅ Reminder events
+        final dayReminders = eventController.reminders
+            .where(
+                (reminder) => DateUtils.isSameDay(reminder.date, currentDate))
+            .toList();
         // ✅ Islamic (Hijri) events
         final islamicEvent = islamicEventsController.getEvent(
           adjustedCurrentHijri.hDay,
@@ -916,14 +942,17 @@ class _StackedCalendarState extends State<StackedCalendar>
         currentWeek.add(
           GestureDetector(
             onTap: () {
-              if (dayEvents.isNotEmpty) {
-                // ✅ Navigate to the first normal Event (or show a list if multiple)
+              final dayReminders = eventController.reminders
+                  .where((reminder) =>
+                      DateUtils.isSameDay(reminder.date, currentDate))
+                  .toList();
+
+              if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
                 _navigateToCompactCalendar(currentDate);
               } else if (islamicEvent != null) {
-                // ✅ Navigate to HijriEvent
                 Get.to(() => EventDetailsScreen(
                       hijriEvent: islamicEvent,
-                      eventColor: Colors.green, // green dot for Islamic events
+                      eventColor: Colors.green,
                     ));
               }
             },
@@ -977,7 +1006,9 @@ class _StackedCalendarState extends State<StackedCalendar>
                   const SizedBox(height: 2),
 
                   // 🔥 Events display - App events (stacked) + Islamic event indicator
-                  if (dayEvents.isNotEmpty || islamicEvent != null)
+                  if (dayEvents.isNotEmpty ||
+                      islamicEvent != null ||
+                      dayReminders.isNotEmpty)
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1053,6 +1084,16 @@ class _StackedCalendarState extends State<StackedCalendar>
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                  // Reminder events (gradient dot)
+                  if (dayReminders.isNotEmpty)
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        gradient: _getReminderGradient(),
+                        shape: BoxShape.circle,
+                      ),
                     ),
                 ],
               ),

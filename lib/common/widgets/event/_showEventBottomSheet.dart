@@ -1,23 +1,38 @@
+// In lib/common/widgets/event/_showEventBottomSheet.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
+import 'package:muslim_calendar/models/events/getReminderResponseModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
+import 'package:muslim_calendar/utils/helpers/time_util.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
-/// Reusable function to show events in a bottom sheet
+/// Reusable function to show events and reminders in a bottom sheet
 void showEventBottomSheet(
   BuildContext context,
   DateTime date,
   List<Datum> events,
+  List<DatumForRemainders> reminders,
 ) {
+  // Filter events and reminders for the selected date
   final dayEvents =
       events.where((e) => DateUtils.isSameDay(e.eventDate, date)).toList();
+  final dayReminders =
+      reminders.where((r) => DateUtils.isSameDay(r.date, date)).toList();
+
+  // Combine and sort events and reminders by time
+  final List<dynamic> allDayItems = [...dayEvents, ...dayReminders];
+  allDayItems.sort((a, b) {
+    final timeA = a is Datum ? a.eventTime : (a as DatumForRemainders).time;
+    final timeB = b is Datum ? b.eventTime : (b as DatumForRemainders).time;
+    return TimeUtils.compareTimes(timeA, timeB);
+  });
+
   final hijriDate = HijriCalendar.fromDate(date);
 
-  // Helper function for suffix
   String _getOrdinalSuffix(int day) {
     if (day >= 11 && day <= 13) return 'th';
     switch (day % 10) {
@@ -32,7 +47,6 @@ void showEventBottomSheet(
     }
   }
 
-  // Helper function to get color based on event type
   Color _getEventColor(String eventType) {
     switch (eventType.toLowerCase()) {
       case 'prayer':
@@ -50,6 +64,10 @@ void showEventBottomSheet(
     }
   }
 
+  Color _getReminderColor() {
+    return TColors.accent; // A distinct color for reminders
+  }
+
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -63,7 +81,7 @@ void showEventBottomSheet(
     builder: (_) {
       return Container(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
+          maxHeight: MediaQuery.of(context).size.height * 0.40,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -109,92 +127,115 @@ void showEventBottomSheet(
             ),
 
             /// Timeline Container
-            Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-              ),
-              padding: const EdgeInsets.only(top: 20, left: 16, right: 16),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: dayEvents.length,
-                itemBuilder: (context, index) {
-                  final event = dayEvents[index];
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                ),
+                padding: const EdgeInsets.only(top: 20, left: 16, right: 16),
+                child: allDayItems.isEmpty
+                    ? const Center(
+                        child: Text(
+                          "No events or reminders for this day.",
+                          style: TextStyle(
+                            color: TColors.grey,
+                            fontFamily: 'PublicSans',
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: allDayItems.length,
+                        itemBuilder: (context, index) {
+                          final item = allDayItems[index];
 
-                  final safeEventType =
-                      (event.eventType ?? "N/A").capitalizeFirst ?? "N/A";
-                  final safeTitle =
-                      (event.title != null && event.title!.isNotEmpty)
-                          ? (event.title!.length > 30
-                              ? '${event.title!.substring(0, 30)}...'
-                              : event.title!)
-                          : "N/A";
-                  final safeStartTime = event.eventTime ?? "N/A";
-                  final safeLocation = event.location?.name ?? "N/A";
+                          final isEvent = item is Datum;
+                          final isReminder = item is DatumForRemainders;
 
-                  return TimelineTile(
-                    isFirst: index == 0,
-                    indicatorStyle: const IndicatorStyle(
-                      width: 20,
-                      color: TColors.primary,
-                      padding: EdgeInsets.all(6),
-                    ),
-                    beforeLineStyle: const LineStyle(
-                      color: TColors.grey,
-                      thickness: 3,
-                    ),
-                    afterLineStyle: const LineStyle(
-                      color: TColors.grey,
-                      thickness: 3,
-                    ),
-                    endChild: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: _getEventColor(event.eventType ?? "N/A"),
-                              borderRadius: BorderRadius.circular(6),
+                          final safeEventType = isEvent
+                              ? (item.eventType ?? "N/A").capitalizeFirst ??
+                                  "N/A"
+                              : "Reminder";
+                          final safeTitle =
+                              (isEvent ? item.title : item.title) ?? "N/A";
+                          final safeTime = isEvent ? item.eventTime : item.time;
+                          final safeLocation =
+                              isEvent ? item.location?.name : null;
+
+                          return TimelineTile(
+                            isFirst: index == 0,
+                            isLast: index == allDayItems.length - 1,
+                            indicatorStyle: IndicatorStyle(
+                              width: 20,
+                              color: isEvent
+                                  ? _getEventColor(safeEventType)
+                                  : _getReminderColor(),
+                              padding: const EdgeInsets.all(6),
                             ),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14.0, vertical: 4),
-                            child: Text(
-                              safeEventType,
-                              style: const TextStyle(
-                                fontFamily: 'PublicSans',
-                                fontWeight: FontWeight.w600,
-                                color: TColors.white,
+                            beforeLineStyle: const LineStyle(
+                              color: TColors.grey,
+                              thickness: 3,
+                            ),
+                            afterLineStyle: const LineStyle(
+                              color: TColors.grey,
+                              thickness: 3,
+                            ),
+                            endChild: Padding(
+                              padding: const EdgeInsets.all(12.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: isEvent
+                                          ? _getEventColor(safeEventType)
+                                          : _getReminderColor(),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14.0, vertical: 4),
+                                    child: Text(
+                                      safeEventType,
+                                      style: const TextStyle(
+                                        fontFamily: 'PublicSans',
+                                        fontWeight: FontWeight.w600,
+                                        color: TColors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    safeTitle,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        safeTime ?? "N/A",
+                                        style:
+                                            TextStyle(color: Colors.grey[600]),
+                                      ),
+                                      if (safeLocation != null)
+                                        Text(
+                                          safeLocation,
+                                          style: TextStyle(
+                                              color: Colors.grey[600]),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            safeTitle,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                safeStartTime,
-                                style: TextStyle(color: Colors.grey[600]),
-                              ),
-                              Text(
-                                safeLocation,
-                                style: TextStyle(color: Colors.grey[600]),
-                              ),
-                            ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
               ),
             ),
           ],

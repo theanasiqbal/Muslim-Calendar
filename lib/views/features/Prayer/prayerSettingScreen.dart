@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:muslim_calendar/common/widgets/CustomToggleButton.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
+import 'package:muslim_calendar/controllers/features/prayerController.dart';
 import 'package:muslim_calendar/views/features/Prayer/AsrCalculationScreen.dart';
 import 'package:muslim_calendar/views/features/Prayer/PrayerCorrectionScreen.dart';
 
@@ -14,16 +16,17 @@ import '../../../utils/helpers/user_preference.dart';
 class SettingsController extends GetxController {
   var autoDetectLocation = true.obs;
   var selectedConventionId = 1.obs;
-  var selectedConventionName = "University of Islamic Science, Karachi".obs;
-  var location = "Istanbul".obs;
+  var selectedConventionName = "University of Islamic Sciences, Karachi".obs;
+  var location = "Unknown".obs;
 
-  // NEW: Asr juristic method
-  var asrMethod = 0.obs; // 0 = Shafi, Maliki, Hanbali | 1 = Hanafi
+  var asrMethod = 0.obs;
 
   @override
   void onInit() {
     super.onInit();
     _loadAsrMethod();
+    _loadLocation();
+    _loadConvention(); // ✅ load convention from prefs
   }
 
   Future<void> _loadAsrMethod() async {
@@ -38,7 +41,29 @@ class SettingsController extends GetxController {
     UserPreferencesUtils.storePractice(value.toString());
   }
 
-  // List of Conventions
+  Future<void> _loadLocation() async {
+    if (UserPreferencesUtils.hasStoredLocation) {
+      final city = UserPreferencesUtils.city;
+      location.value = city ?? "Unknown";
+    } else {
+      location.value = "Location not set";
+    }
+  }
+
+  // ✅ NEW: Load saved convention
+  Future<void> _loadConvention() async {
+    final storedId = UserPreferencesUtils.conventionId;
+    if (storedId != null && storedId.isNotEmpty) {
+      final id = int.parse(storedId);
+      final selected = conventions.firstWhere(
+        (c) => c["id"] == id,
+        orElse: () => conventions[1], // default Karachi
+      );
+      selectedConventionId.value = selected["id"];
+      selectedConventionName.value = selected["name"];
+    }
+  }
+
   final List<Map<String, dynamic>> conventions = [
     {"id": 0, "name": "Jafari / Shia Ithna-Ashari"},
     {"id": 1, "name": "University of Islamic Sciences, Karachi"},
@@ -69,6 +94,15 @@ class SettingsController extends GetxController {
     final selected = conventions.firstWhere((c) => c["id"] == id);
     selectedConventionId.value = selected["id"];
     selectedConventionName.value = selected["name"];
+
+    UserPreferencesUtils.storeConventionId(id.toString());
+
+    final prayerController = Get.find<PrayerController>();
+    final lat = UserPreferencesUtils.latitude;
+    final lng = UserPreferencesUtils.longitude;
+    if (lat != null && lng != null) {
+      prayerController.fetchPrayerTimes(lat, lng);
+    }
   }
 }
 
@@ -89,7 +123,7 @@ class PrayerSettingScreen extends StatelessWidget {
             children: [
               ListTile(
                 leading: TIconSvg.buildSvgPicture(
-                    src: 'assets/icons/map_marker.svg'),
+                    src: 'assets/icons/map_marker.svg', height: 24, width: 24),
                 title: const Text("Location"),
                 subtitle: Text(controller.location.value),
                 onTap: () {
@@ -103,16 +137,18 @@ class PrayerSettingScreen extends StatelessWidget {
                 subtitle: Text(controller.selectedConventionName.value),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 onTap: () async {
-                  // final selectedId =
-                  //     await Get.to(() => ConventionSelectionScreen());
-                  // if (selectedId != null) {
-                  //   controller.selectConvention(selectedId);
-                  // }
+                  final selectedId =
+                      await Get.to(() => ConventionSelectionScreen());
+                  if (selectedId != null) {
+                    controller.selectConvention(selectedId);
+                  }
                 },
               ),
               ListTile(
                 leading: TIconSvg.buildSvgPicture(
-                    src: 'assets/icons/asr_calculation.svg'),
+                    src: 'assets/icons/asr_calculation.svg',
+                    height: 24,
+                    width: 24),
                 title: const Text("Asr Calculation - Juristic Method"),
                 subtitle: Obx(() => Text(
                       controller.asrMethod.value == 0
@@ -126,8 +162,11 @@ class PrayerSettingScreen extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading:
-                    const Icon(Icons.access_time, color: TColors.lightDarkGrey),
+                leading: const Icon(
+                  Icons.access_time,
+                  color: TColors.lightDarkGrey,
+                  size: 24,
+                ),
                 title: const Text("Prayer Manual Correction's"),
                 subtitle: Obx(() => Text(
                       "[ ${prayerTimeController.getFormattedAdjustments()} ]",
@@ -147,28 +186,39 @@ class PrayerSettingScreen extends StatelessWidget {
                   prayerTimeController.loadAdjustments();
                 },
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 56.0, right: 24),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Auto Detect Location",
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelLarge!
-                            .copyWith(fontSize: 14)),
-                    Transform.scale(
-                      scale: .7,
-                      alignment: Alignment.centerRight,
-                      child: CupertinoSwitch(
-                        value: false,
-                        onChanged: (newValue) {},
-                        activeTrackColor: TColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.only(left: 20.0, right: 24),
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //     children: [
+              //       Row(
+              //         children: [
+              //           TIconSvg.buildSvgPicture(
+              //             src: 'assets/icons/map_marker.svg',
+              //             height: 24,
+              //             width: 24,
+              //           ),
+              //           const SizedBox(width: 8),
+              //           Text(
+              //             "Auto Detect Location",
+              //             style: Theme.of(context)
+              //                 .textTheme
+              //                 .labelLarge!
+              //                 .copyWith(fontSize: 14),
+              //           ),
+              //         ],
+              //       ),
+              //       Obx(() => CustomToggleButton(
+              //             value: controller.autoDetectLocation.value,
+              //             onChanged: (newValue) {
+              //               controller.autoDetectLocation.value = newValue;
+              //               // If needed, persist this in preferences:
+              //               // UserPreferencesUtils.storeAutoDetectLocation(newValue);
+              //             },
+              //           )),
+              //     ],
+              //   ),
+              // ),
             ],
           )),
     );
@@ -193,11 +243,12 @@ class ConventionSelectionScreen extends StatelessWidget {
           return Obx(() => RadioListTile<int>(
                 value: convention["id"],
                 groupValue: controller.selectedConventionId.value,
+                activeColor: TColors.primary,
                 title: Text(convention["name"]),
                 onChanged: (val) {
                   if (val != null) {
                     controller.selectConvention(val);
-                    Get.back(result: val); // return ID to settings screen
+                    Get.back(result: val);
                   }
                 },
               ));

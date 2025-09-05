@@ -305,19 +305,11 @@ class LocationPermissionController extends GetxController {
         return;
       }
 
-      // Ensure country is not null or empty
-      final validCountry =
-          (country != null && country.isNotEmpty && country != "Unknown")
-              ? country
-              : "India"; // Fallback based on user location
-
-      log("🔍 Using country for API: $validCountry");
-
       // Create location data
       final locationData = LocationData(
         city: city,
         name: city,
-        country: validCountry,
+        country: country,
         coordinates: [longitude, latitude], // [lng, lat] format for GeoJSON
       );
 
@@ -382,6 +374,7 @@ class LocationPermissionController extends GetxController {
 
       // Show error message
       CustomSnackBar.showError(message: 'Failed to adjust Hijri calendar: $e');
+      print("Faliingoffset:$e");
 
       // On API error, show the dialog as fallback
       log("📱 API failed - showing Hijri adjustment dialog as fallback");

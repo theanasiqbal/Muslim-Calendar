@@ -78,9 +78,9 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
     } catch (e) {
       hijriAdjustmentController = Get.put(HijriAdjustmentController());
     }
-// Load real events from API
+    // Load real events from API
     eventController.getEvents();
-
+    eventController.getReminders();
     // Set initial position and start flower opening animation
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _calculateMonthHeight();
@@ -156,10 +156,18 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
   }
 
   void _navigateToCompactCalendar(DateTime selectedDate) {
+    // Check if the selected date has reminders
+    final dayReminders = eventController.reminders
+        .where((reminder) => DateUtils.isSameDay(reminder.date, selectedDate))
+        .toList();
+
     Get.to(
       () => CompactCalendar(
         selectedDate: selectedDate,
         events: eventController.events, // Pass the real events list
+        reminders: eventController.reminders, // Pass all reminders
+        hasReminders: dayReminders
+            .isNotEmpty, // Add this flag to indicate if this date has reminders
       ),
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),
@@ -223,6 +231,19 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
       default:
         return TColors.grey;
     }
+  }
+
+// Helper function to create gradient color for reminders
+  LinearGradient _getReminderGradient() {
+    return const LinearGradient(
+      colors: [
+        Colors.purple,
+        Colors.pink,
+        Colors.orange,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
   }
 
   // Helper function to calculate the maximum height needed for a week
@@ -292,6 +313,12 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                     DateUtils.isSameDay(datum.eventDate, currentDate))
                 .toList();
 
+            // ✅ Reminder events
+            final dayReminders = eventController.reminders
+                .where((reminder) =>
+                    DateUtils.isSameDay(reminder.date, currentDate))
+                .toList();
+
             // ✅ Islamic (Hijri) events
             final islamicEvent = islamicEventsController.getEvent(
               adjustedCurrentHijri.hDay,
@@ -300,7 +327,12 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
 
             return GestureDetector(
               onTap: () {
-                if (dayEvents.isNotEmpty) {
+                final dayReminders = eventController.reminders
+                    .where((reminder) =>
+                        DateUtils.isSameDay(reminder.date, currentDate))
+                    .toList();
+
+                if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
                   _navigateToCompactCalendar(currentDate);
                 } else if (islamicEvent != null) {
                   Get.to(() => EventDetailsScreen(
@@ -359,7 +391,9 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                     const SizedBox(height: 2),
 
                     // 🔥 Event indicators (App + Islamic) - Now reactive!
-                    if (dayEvents.isNotEmpty || islamicEvent != null)
+                    if (dayEvents.isNotEmpty ||
+                        islamicEvent != null ||
+                        dayReminders.isNotEmpty)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -405,6 +439,16 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                      ),
+                    // Reminder events (gradient dot)
+                    if (dayReminders.isNotEmpty)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: _getReminderGradient(),
+                          shape: BoxShape.circle,
+                        ),
                       ),
                   ],
                 ),

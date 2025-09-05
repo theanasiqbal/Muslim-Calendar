@@ -25,6 +25,10 @@ class ApiConstants {
   // Reminder API
   static const String subReminderUrl = '/user/reminder';
   static const String createReminder = '$baseUrl$subReminderUrl/create';
+  static const String getReminders = '$baseUrl/user/reminder/get-reminders';
+
+  static const String updateReminder = '$baseUrl/user/reminder';
+  static const String deleteReminder = '$baseUrl/user/reminder';
 
   static const String hijriAdjustment = "$baseUrl/public/register-device";
   static const String calendarCorrection = "$baseUrl/public/add-offset";

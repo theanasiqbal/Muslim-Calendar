@@ -11,7 +11,7 @@ import '../../utils/helpers/location_Helper.dart';
 import '../../utils/helpers/user_preference.dart';
 
 class PrayerController extends GetxController {
-  final RxList<Map<String, String>> prayerTimes = <Map<String, String>>[].obs;
+  final RxList<Map<String, dynamic>> prayerTimes = <Map<String, dynamic>>[].obs;
   final RxString nextPrayerInfo = ''.obs;
   final RxString locationName = ''.obs;
   final RxBool isLoading = true.obs;
@@ -24,6 +24,10 @@ class PrayerController extends GetxController {
   final RxString nextPrayerName = ''.obs;
   final Rxn<DateTime> nextPrayerDateTime = Rxn<DateTime>();
   final RxString remainingTime = ''.obs;
+
+  final RxString hijriDate = ''.obs;
+  final RxString gregorianDate = ''.obs;
+  final Rx<DateTime> selectedDate = DateTime.now().obs;
 
   Timer? _timer;
 
@@ -178,34 +182,55 @@ class PrayerController extends GetxController {
     }
   }
 
-  Future<void> fetchPrayerTimes(double lat, double lng) async {
+  Future<void> changeDate(int offset) async {
+    selectedDate.value = selectedDate.value.add(Duration(days: offset));
+
+    final lat = UserPreferencesUtils.latitude;
+    final lng = UserPreferencesUtils.longitude;
+
+    if (lat != null && lng != null) {
+      await fetchPrayerTimes(lat, lng, date: selectedDate.value);
+    }
+  }
+
+  Future<void> fetchPrayerTimes(double lat, double lng,
+      {DateTime? date}) async {
     try {
       final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
 
       if (localSchoolOfPractise != null && localSchoolOfPractise.isNotEmpty) {
         schoolOfPractise.value = int.parse(localSchoolOfPractise);
-        print("School of practise: ${schoolOfPractise.value}");
       }
 
-      final now = DateTime.now();
+      final now = date ?? DateTime.now();
+      final timestamp = now.millisecondsSinceEpoch ~/ 1000;
       final adjustments = _prayerTimeAdjustments;
 
-      // Manually build the URL with individual prayer time adjustments
-      final url =
-          'http://api.aladhan.com/v1/timings/${now.millisecondsSinceEpoch ~/ 1000}?'
+      final storedConventionId = UserPreferencesUtils.conventionId;
+      final conventionId =
+          storedConventionId != null && storedConventionId.isNotEmpty
+              ? int.parse(storedConventionId)
+              : 1; // default Karachi
+
+      final url = 'http://api.aladhan.com/v1/timings/$timestamp?'
           'latitude=$lat&'
           'longitude=$lng&'
-          'method=1&'
+          'method=$conventionId&' // ✅ Dynamic convention
           'asr=$schoolOfPractise&'
-          'school=$schoolOfPractise&' // Fajr
-          'tune=0,${adjustments[0]},${adjustments[1]},${adjustments[2]},${adjustments[3]},${adjustments[4]},0,${adjustments[5]},0'; // Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight
-      // Tune in this way i.e - Imsak,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Sunset,Isha,Midnight
-      print("API URL with manual adjustments: $url");
+          'school=$schoolOfPractise&'
+          'tune=0,${adjustments[0]},${adjustments[1]},${adjustments[2]},${adjustments[3]},${adjustments[4]},0,${adjustments[5]},0';
+
       final response = await _dio.get(url);
-      print(response.statusCode);
 
       if (response.statusCode == 200) {
         final data = PrayerTimingsResponse.fromJson(response.data);
+
+        // ✅ Update dates
+        hijriDate.value =
+            "${data.data.date.hijri.day} ${data.data.date.hijri.month.en}, ${data.data.date.hijri.year} AH";
+        gregorianDate.value =
+            "${data.data.date.gregorian.day} ${data.data.date.gregorian.month.en}, ${data.data.date.gregorian.year}";
+
         final timings = data.data.timings;
         print("Fajr: ${timings.fajr}, Asr: ${timings.asr}");
 
@@ -214,36 +239,45 @@ class PrayerController extends GetxController {
           return DateFormat('hh:mm a').format(parsed);
         }
 
+        final adjustments = _prayerTimeAdjustments;
+
         final times = [
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Fajr',
-            'time': _format(timings.fajr)
+            'time': _format(timings.fajr),
+            'adjusted': adjustments[0] != 0,
           },
           {
-            'icon': 'assets/icons/alarm_silent.svg',
+            // 'icon': 'assets/icons/alarm_silent.svg',
+            'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Sunrise',
-            'time': _format(timings.sunrise)
+            'time': _format(timings.sunrise),
+            'adjusted': adjustments[1] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Dhuhr',
-            'time': _format(timings.dhuhr)
+            'time': _format(timings.dhuhr),
+            'adjusted': adjustments[2] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Asr',
-            'time': _format(timings.asr)
+            'time': _format(timings.asr),
+            'adjusted': adjustments[3] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Maghrib',
-            'time': _format(timings.maghrib)
+            'time': _format(timings.maghrib),
+            'adjusted': adjustments[4] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Isha',
-            'time': _format(timings.isha)
+            'time': _format(timings.isha),
+            'adjusted': adjustments[5] != 0,
           },
         ];
 
@@ -252,16 +286,17 @@ class PrayerController extends GetxController {
         // ✅ Find next prayer
         final nowTime = DateTime.now();
         for (var prayer in times) {
-          final parsed = _parseTime(prayer['time']!);
+          final parsed = _parseTime(prayer['time'] as String);
           if (parsed.isAfter(nowTime)) {
-            nextPrayerName.value = prayer['name']!;
+            nextPrayerName.value = prayer['name'] as String;
             nextPrayerDateTime.value = parsed;
 
             nextPrayerInfo.value =
                 "Next: ${prayer['name']} at ${prayer['time']}";
-            remainingTime.value = getRemainingTime(parsed, prayer['name']!);
+            remainingTime.value =
+                getRemainingTime(parsed, prayer['name'] as String);
 
-            _startCountdown(); // ✅ Start auto-update timer
+            _startCountdown();
             return;
           }
         }

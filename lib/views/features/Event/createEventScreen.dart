@@ -729,16 +729,137 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                   width: TSizes
                                                       .spaceBtwInputFields),
                                               Expanded(
-                                                child: CustomFormField(
-                                                  color: TColors.primary
-                                                      .withValues(alpha: .2),
-                                                  controller:
-                                                      _eventTitle, // Add controller
-                                                  labelText: 'End Repeat',
-                                                  keyboardType:
-                                                      TextInputType.text,
-                                                  validator: _validationUtils
-                                                      .validateRepeat,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    FormField<String>(
+                                                      validator: (value) {
+                                                        if (_controller
+                                                            .selectedReminderEndDate
+                                                            .value
+                                                            .isEmpty) {
+                                                          return 'Please select end date';
+                                                        }
+                                                        return null;
+                                                      },
+                                                      builder: (FormFieldState<
+                                                              String>
+                                                          field) {
+                                                        return Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            GestureDetector(
+                                                              onTap: () {
+                                                                showDialog(
+                                                                  context:
+                                                                      context,
+                                                                  builder:
+                                                                      (context) =>
+                                                                          MonthCalendarPopup(
+                                                                    controller:
+                                                                        controller,
+                                                                    initialMonth:
+                                                                        DateTime
+                                                                            .now(),
+                                                                    onDateSelected:
+                                                                        (date) {
+                                                                      _controller
+                                                                          .selectedReminderEndDate
+                                                                          .value = DateFormat(
+                                                                              'yyyy-MM-dd')
+                                                                          .format(
+                                                                              date);
+                                                                      field.didChange(_controller
+                                                                          .selectedReminderEndDate
+                                                                          .value);
+                                                                    },
+                                                                  ),
+                                                                );
+                                                              },
+                                                              child: Container(
+                                                                height: 60,
+                                                                width: double
+                                                                    .infinity,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: TColors
+                                                                      .primary
+                                                                      .withValues(
+                                                                          alpha:
+                                                                              .2),
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10),
+                                                                  border: Border
+                                                                      .all(
+                                                                    color: field.hasError
+                                                                        ? TColors
+                                                                            .error
+                                                                        : TColors
+                                                                            .primary,
+                                                                    width: 1.5,
+                                                                  ),
+                                                                ),
+                                                                child: Padding(
+                                                                  padding: const EdgeInsets
+                                                                      .symmetric(
+                                                                      horizontal:
+                                                                          12,
+                                                                      vertical:
+                                                                          20),
+                                                                  child: Row(
+                                                                    spacing: 8,
+                                                                    children: [
+                                                                      TIconSvg.buildSvgPicture(
+                                                                          src:
+                                                                              'assets/icons/solar-calendar.svg'),
+                                                                      Text(
+                                                                        _controller.selectedReminderEndDate.value.isEmpty
+                                                                            ? "End Recurring"
+                                                                            : _controller.selectedReminderEndDate.value,
+                                                                        style:
+                                                                            TextStyle(
+                                                                          color: _controller.selectedReminderEndDate.value.isEmpty
+                                                                              ? TColors.textHintColor
+                                                                              : null,
+                                                                          fontWeight:
+                                                                              FontWeight.w400,
+                                                                          fontFamily:
+                                                                              'PublicSans',
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            if (field.hasError)
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        left:
+                                                                            12,
+                                                                        top: 5),
+                                                                child: Text(
+                                                                  field
+                                                                      .errorText!,
+                                                                  style: const TextStyle(
+                                                                      color: TColors
+                                                                          .error,
+                                                                      fontSize:
+                                                                          12),
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        );
+                                                      },
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ],
