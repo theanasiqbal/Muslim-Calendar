@@ -13,7 +13,6 @@ class OtpController extends GetxController {
   var isLoading = false.obs;
   VerifyOtpResponseModel? verifyOtpResponseModel;
   final email = UserPreferencesUtils.getEmail;
-
   final TextEditingController otpController = TextEditingController();
   final validationUtils = Get.put(ValidationUtils());
 
@@ -23,13 +22,16 @@ class OtpController extends GetxController {
   Future<void> validateOtp() async {
     final otp = otpController.text.trim();
     final error = validationUtils.validateOtp(otp.toString());
-
     if (error != null) {
       CustomSnackBar.showError(message: error);
       return;
     }
+
+    // ✅ Fix: Use the correct email based on the flow
+    final emailToUse = isResetPass ? forgotEmail : email;
+
     verifyOtp(
-      email: email,
+      email: emailToUse, // ✅ Now uses correct email
       code: otp,
     );
   }
@@ -61,7 +63,9 @@ class OtpController extends GetxController {
       );
 
       CustomSnackBar.showSuccess(message: verifyOtpResponseModel!.message);
-      print(isResetPass);
+      print('isResetPass: $isResetPass');
+      print('Email used: $email'); // Add this for debugging
+
       if (isResetPass == true) {
         Get.offAllNamed(
           AppRoutes.resetPassword,
@@ -72,6 +76,9 @@ class OtpController extends GetxController {
         );
       } else {
         UserPreferencesUtils.saveID(verifyOtpResponseModel!.data.user.id);
+        UserPreferencesUtils.saveAvatar(
+            verifyOtpResponseModel!.data.user.avatar ?? '');
+        UserPreferencesUtils.saveName(verifyOtpResponseModel!.data.user.name);
         UserPreferencesUtils.saveRefreshToken(
             verifyOtpResponseModel!.data.refreshToken);
         UserPreferencesUtils.saveAccessToken(

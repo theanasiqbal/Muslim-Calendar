@@ -234,6 +234,12 @@ class EventController {
     try {
       isLoadingEvents.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
+      final accessToken = UserPreferencesUtils.getAccessToken;
+      // 🚨 Skip API if user is not logged in
+      if (accessToken == null || accessToken.isEmpty) {
+        events.clear();
+        return;
+      }
 
       final requestModel = GetEventRequestModel(
         deviceId: deviceID,
@@ -423,16 +429,21 @@ class EventController {
   Future<void> getReminders() async {
     try {
       isLoadingReminders.value = true;
-      final deviceID = UserPreferencesUtils.getDeviceId;
 
-      final requestModel = GetEventRequestModel(
-        deviceId: deviceID,
-      );
+      final deviceID = UserPreferencesUtils.getDeviceId;
+      final accessToken = UserPreferencesUtils.getAccessToken;
+
+      // 🚨 Skip API if user is not logged in
+      if (accessToken == null || accessToken.isEmpty) {
+        reminders.clear();
+        return;
+      }
+
+      final requestModel = GetEventRequestModel(deviceId: deviceID);
 
       // API call using generic helper
       final responseModel = await THttpHelper.post<GetReminderResponseModel>(
-        endpoint:
-            ApiConstants.getReminders, // Add this constant to your ApiConstants
+        endpoint: ApiConstants.getReminders,
         requestData: requestModel.toJson(),
         fromJson: (json) => GetReminderResponseModel.fromJson(json),
       );

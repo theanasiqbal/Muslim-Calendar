@@ -1,10 +1,12 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 import 'package:get_storage/get_storage.dart';
+import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_controller.dart';
 
 import '../../models/prayers/prayerTimingsResponse.dart';
 import '../../utils/helpers/location_Helper.dart';
@@ -29,11 +31,23 @@ class PrayerController extends GetxController {
   final RxString gregorianDate = ''.obs;
   final Rx<DateTime> selectedDate = DateTime.now().obs;
 
+  late final HijriAdjustmentController _hijriController;
+
   Timer? _timer;
 
   @override
   void onInit() {
     super.onInit();
+    // Initialize the controller here
+    _hijriController = Get.find<HijriAdjustmentController>();
+
+    // Listen for changes and refresh prayer times
+    ever(_hijriController.offsetObs, (_) {
+      log("🔄 Hijri offset changed, refreshing prayer times...");
+      refreshPrayerTimes();
+    });
+
+    // Continue with your existing initialization logic
     initPrayerData();
   }
 
@@ -108,62 +122,140 @@ class PrayerController extends GetxController {
     return adjustments;
   }
 
-  // In your prayer screen controller
+  // // In your prayer screen controller
+  // Future<void> initPrayerData() async {
+  //   try {
+  //     isLoading.value = true;
+  //     log("🔄 initPrayerData() started");
+
+  //     // Check if we have stored location data
+  //     if (UserPreferencesUtils.hasStoredLocation) {
+  //       log("✅ Stored location data found");
+
+  //       // Use stored data
+  //       final lat = UserPreferencesUtils.latitude;
+  //       final lng = UserPreferencesUtils.longitude;
+  //       final city = UserPreferencesUtils.city;
+
+  //       log("📦 Stored data - Lat: $lat, Lng: $lng, City: $city");
+
+  //       if (lat != null && lng != null) {
+  //         log("🎯 Using stored location data for prayer times");
+  //         locationName.value = city ?? "Unknown";
+  //         await fetchPrayerTimes(lat, lng);
+  //         log("✅ Prayer times fetched successfully from stored location");
+  //         return;
+  //       } else {
+  //         log("⚠️ Stored location data is incomplete, falling back to fresh fetch");
+  //       }
+  //     } else {
+  //       log("📭 No stored location data found, fetching fresh location");
+  //     }
+
+  //     // Fallback: Get fresh location data if stored data is unavailable
+  //     log("📍 Fetching fresh location data...");
+  //     final position = await LocationService.getCurrentPosition();
+
+  //     if (position == null) {
+  //       log("❌ Failed to get current position");
+  //       isLoading.value = false;
+  //       return;
+  //     }
+
+  //     log("📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
+
+  //     log("🏙️ Fetching city name from coordinates...");
+  //     final city = await LocationService.getCityFromCoordinates(
+  //       position.latitude,
+  //       position.longitude,
+  //     );
+
+  //     log("✅ City obtained: $city");
+  //     locationName.value = city;
+
+  //     log("🕌 Fetching prayer times with fresh location...");
+  //     await fetchPrayerTimes(position.latitude, position.longitude);
+  //     log("✅ Prayer times fetched successfully from fresh location");
+  //   } catch (e) {
+  //     log("❌ Init Error: $e");
+  //   } finally {
+  //     isLoading.value = false;
+  //     log("🏁 initPrayerData() completed");
+  //   }
+  // }
+
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
       log("🔄 initPrayerData() started");
 
-      // Check if we have stored location data
-      if (UserPreferencesUtils.hasStoredLocation) {
-        log("✅ Stored location data found");
-
-        // Use stored data
-        final lat = UserPreferencesUtils.latitude;
-        final lng = UserPreferencesUtils.longitude;
-        final city = UserPreferencesUtils.city;
-
-        log("📦 Stored data - Lat: $lat, Lng: $lng, City: $city");
-
-        if (lat != null && lng != null) {
-          log("🎯 Using stored location data for prayer times");
-          locationName.value = city ?? "Unknown";
-          await fetchPrayerTimes(lat, lng);
-          log("✅ Prayer times fetched successfully from stored location");
-          return;
-        } else {
-          log("⚠️ Stored location data is incomplete, falling back to fresh fetch");
-        }
-      } else {
-        log("📭 No stored location data found, fetching fresh location");
-      }
-
-      // Fallback: Get fresh location data if stored data is unavailable
-      log("📍 Fetching fresh location data...");
+      // ✅ Step 1: ALWAYS fetch fresh location data first.
+      log("📍 Attempting to fetch fresh location data...");
       final position = await LocationService.getCurrentPosition();
 
       if (position == null) {
-        log("❌ Failed to get current position");
+        log("❌ Failed to get current position.");
+        // ✅ Step 2: Fallback to stored location if fresh fetch fails.
+        if (UserPreferencesUtils.hasStoredLocation) {
+          final lat = UserPreferencesUtils.latitude;
+          final lng = UserPreferencesUtils.longitude;
+          final city = UserPreferencesUtils.city;
+          if (lat != null && lng != null) {
+            log("⚠️ Fresh location failed, using stored data as a fallback.");
+            locationName.value = city ?? "Unknown";
+            await fetchPrayerTimes(lat, lng);
+          }
+        } else {
+          log("❌ No stored location found either. Cannot proceed with prayer times.");
+        }
         isLoading.value = false;
         return;
       }
 
+      // ✅ Step 3: If a fresh location is found, use it and update storage.
       log("📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
 
-      log("🏙️ Fetching city name from coordinates...");
-      final city = await LocationService.getCityFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
+      log("🏙️ Fetching city and country from fresh coordinates...");
+      final List<Placemark> placemarks =
+          await placemarkFromCoordinates(position.latitude, position.longitude);
 
-      log("✅ City obtained: $city");
-      locationName.value = city;
+      if (placemarks.isNotEmpty) {
+        final Placemark place = placemarks.first;
+        final cityName =
+            place.locality ?? place.subAdministrativeArea ?? "Unknown City";
+        final countryName = place.country ?? "Unknown Country";
 
-      log("🕌 Fetching prayer times with fresh location...");
-      await fetchPrayerTimes(position.latitude, position.longitude);
-      log("✅ Prayer times fetched successfully from fresh location");
+        // ✅ Call the new, consolidated storage method here
+        await UserPreferencesUtils.storeLocationData(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          cityName: cityName,
+          countryName: countryName,
+        );
+
+        locationName.value = cityName;
+        log("✅ City and Country obtained: $cityName, $countryName");
+        log("🕌 Fetching prayer times with fresh location...");
+        await fetchPrayerTimes(position.latitude, position.longitude);
+        log("✅ Prayer times fetched successfully from fresh location");
+      } else {
+        log("❌ No placemark data found for coordinates.");
+        // Fallback to fetching prayer times with just coordinates
+        locationName.value = "Unknown";
+        await fetchPrayerTimes(position.latitude, position.longitude);
+      }
     } catch (e) {
       log("❌ Init Error: $e");
+      // Handle error by potentially using stored data if available
+      if (UserPreferencesUtils.hasStoredLocation) {
+        final lat = UserPreferencesUtils.latitude;
+        final lng = UserPreferencesUtils.longitude;
+        if (lat != null && lng != null) {
+          log("⚠️ An error occurred, using stored data as fallback.");
+          locationName.value = UserPreferencesUtils.city ?? "Unknown";
+          await fetchPrayerTimes(lat, lng);
+        }
+      }
     } finally {
       isLoading.value = false;
       log("🏁 initPrayerData() completed");
@@ -202,8 +294,13 @@ class PrayerController extends GetxController {
         schoolOfPractise.value = int.parse(localSchoolOfPractise);
       }
 
-      final now = date ?? DateTime.now();
+      // Get the Hijri offset from the initialized controller
+      final hijriOffset = _hijriController.offset;
+
+      // ... rest of your code
+      final now = (date ?? DateTime.now()).add(Duration(days: hijriOffset));
       final timestamp = now.millisecondsSinceEpoch ~/ 1000;
+
       final adjustments = _prayerTimeAdjustments;
 
       final storedConventionId = UserPreferencesUtils.conventionId;

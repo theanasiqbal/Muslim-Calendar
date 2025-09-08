@@ -16,6 +16,7 @@ import '../../utils/loaders/circular_loader.dart';
 
 class ResetPassword extends StatelessWidget {
   ResetPassword({super.key});
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController passwordController = TextEditingController();
@@ -25,11 +26,12 @@ class ResetPassword extends StatelessWidget {
 
   final buttonController1 =
       Get.put(ActionButtonController(), tag: 'registerBtn');
-
   final resetPasswordController = Get.put(ResetPasswordController());
 
   @override
   Widget build(BuildContext context) {
+    print('ResetPassword screen created');
+    print('Arguments received: ${Get.arguments}');
     return Scaffold(
       body: SafeArea(
         child: Form(
@@ -70,27 +72,52 @@ class ResetPassword extends StatelessWidget {
                 /// 👇 Push button to bottom
                 const Spacer(),
 
-                resetPasswordController.isLoading.value
-                    ? const Center(
-                  child: TCircularLoader(
-                    foregroundColor: TColors.primary,
-                    size: 34,
-                  ),
-                )
-                    : ActionButtonWidget(
-                  backgroundColor: TColors.primary,
-                  textColor: TColors.white,
-                  title: 'Reset password',
-                  onPressed: () async {
-                    if (_formKey.currentState!.validate()) {
-                      await resetPasswordController.resetPassword(
-                        password: passwordController.text,
-                        otp: Get.arguments['otp'],
-                        email: Get.arguments['email'],
-                      );
-                    }
-                  },
-                  controller: buttonController1,
+                Obx(
+                  () => resetPasswordController.isLoading.value
+                      ? const Center(
+                          child: TCircularLoader(
+                            foregroundColor: TColors.primary,
+                            size: 34,
+                          ),
+                        )
+                      : ActionButtonWidget(
+                          backgroundColor: TColors.primary,
+                          textColor: TColors.white,
+                          title: 'Reset password',
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              // ✅ Fix: Add null safety for arguments
+                              final arguments =
+                                  Get.arguments as Map<String, dynamic>?;
+
+                              if (arguments == null) {
+                                CustomSnackBar.showError(
+                                    message:
+                                        "Invalid session. Please try again.");
+                                Get.back();
+                                return;
+                              }
+
+                              final otp = arguments['otp'] as String?;
+                              final email = arguments['email'] as String?;
+
+                              if (otp == null || email == null) {
+                                CustomSnackBar.showError(
+                                    message:
+                                        "Missing required information. Please try again.");
+                                Get.back();
+                                return;
+                              }
+
+                              await resetPasswordController.resetPassword(
+                                password: passwordController.text,
+                                otp: otp,
+                                email: email,
+                              );
+                            }
+                          },
+                          controller: buttonController1,
+                        ),
                 ),
               ],
             ),
@@ -98,7 +125,6 @@ class ResetPassword extends StatelessWidget {
         ),
       ),
     );
-
   }
 
   Future<void> _handleGoogleRegister() async {

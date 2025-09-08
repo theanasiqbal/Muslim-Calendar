@@ -35,27 +35,27 @@ class _CustomToggleButtonState extends State<CustomToggleButton> {
       onTap: _toggle,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        width: 44,
-        height: 26,
+        width: 32,
+        height: 18,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           color: isOn ? TColors.primary : TColors.darkGrey.withOpacity(0.3),
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 250),
           alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            width: 18,
-            height: 18,
+            margin: const EdgeInsets.symmetric(horizontal: 2.5),
+            width: 12,
+            height: 12,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white,
             ),
             child: Center(
               child: Container(
-                width: 8,
-                height: 8,
+                width: 5,
+                height: 5,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isOn

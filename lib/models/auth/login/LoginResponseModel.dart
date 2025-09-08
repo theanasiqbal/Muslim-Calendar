@@ -4,9 +4,11 @@
 
 import 'dart:convert';
 
-LoginResponseModel loginResponseModelFromJson(String str) => LoginResponseModel.fromJson(json.decode(str));
+LoginResponseModel loginResponseModelFromJson(String str) =>
+    LoginResponseModel.fromJson(json.decode(str));
 
-String loginResponseModelToJson(LoginResponseModel data) => json.encode(data.toJson());
+String loginResponseModelToJson(LoginResponseModel data) =>
+    json.encode(data.toJson());
 
 class LoginResponseModel {
   Data data;
@@ -21,19 +23,20 @@ class LoginResponseModel {
     required this.statusCode,
   });
 
-  factory LoginResponseModel.fromJson(Map<String, dynamic> json) => LoginResponseModel(
-    data: Data.fromJson(json["data"]),
-    error: json["error"],
-    message: json["message"],
-    statusCode: json["statusCode"],
-  );
+  factory LoginResponseModel.fromJson(Map<String, dynamic> json) =>
+      LoginResponseModel(
+        data: Data.fromJson(json["data"]),
+        error: json["error"],
+        message: json["message"],
+        statusCode: json["statusCode"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "data": data.toJson(),
-    "error": error,
-    "message": message,
-    "statusCode": statusCode,
-  };
+        "data": data.toJson(),
+        "error": error,
+        "message": message,
+        "statusCode": statusCode,
+      };
 }
 
 class Data {
@@ -48,16 +51,16 @@ class Data {
   });
 
   factory Data.fromJson(Map<String, dynamic> json) => Data(
-    user: User.fromJson(json["user"]),
-    accessToken: json["access_token"],
-    refreshToken: json["refresh_token"],
-  );
+        user: User.fromJson(json["user"]),
+        accessToken: json["access_token"],
+        refreshToken: json["refresh_token"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "user": user.toJson(),
-    "access_token": accessToken,
-    "refresh_token": refreshToken,
-  };
+        "user": user.toJson(),
+        "access_token": accessToken,
+        "refresh_token": refreshToken,
+      };
 }
 
 class User {
@@ -76,18 +79,18 @@ class User {
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-    id: json["id"],
-    email: json["email"],
-    name: json["name"],
-    avatar: json["avatar"],
-    isEmailVerified: json["is_email_verified"],
-  );
+        id: json["id"],
+        email: json["email"],
+        name: json["name"],
+        avatar: json["avatar"],
+        isEmailVerified: json["is_email_verified"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "id": id,
-    "email": email,
-    "name": name,
-    "avatar": avatar,
-    "is_email_verified": isEmailVerified,
-  };
+        "id": id,
+        "email": email,
+        "name": name,
+        "avatar": avatar,
+        "is_email_verified": isEmailVerified,
+      };
 }

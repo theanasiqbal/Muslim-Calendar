@@ -23,9 +23,13 @@ class OtpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final args = Get.arguments;
-    verifyOtpController.isResetPass = args['isResetPass'];
-    verifyOtpController.forgotEmail = args['email'];
+    // Add null safety for arguments
+    final args = Get.arguments as Map<String, dynamic>?;
+
+    // Set default values if arguments are null
+    verifyOtpController.isResetPass = args?['isResetPass'] ?? false;
+    verifyOtpController.forgotEmail = args?['email'] ?? '';
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -50,7 +54,7 @@ class OtpScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text.rich(
                     TextSpan(
-                      text: "We’ve sent a verification code to your email ",
+                      text: "We've sent a verification code to your email ",
                       style:
                           const TextStyle(fontSize: 14, color: Colors.black87),
                       children: [
@@ -154,6 +158,4 @@ class OtpScreen extends StatelessWidget {
       ),
     );
   }
-
-  /// OTP Validation Function
 }

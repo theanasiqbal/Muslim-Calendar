@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:muslim_calendar/common/widgets/delete_account_dialog.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/constants/image_strings.dart';
+import 'package:muslim_calendar/views/features/More/change_password_screen.dart';
+import 'package:muslim_calendar/views/features/More/edit_profile_screem.dart';
 
 import '../../../common/widgets/more/moreMenuTile.dart';
 import '../../../controllers/features/more/moreController.dart';
@@ -33,7 +37,6 @@ class _MoreScreenState extends State<MoreScreen> {
       appBar: CustomAppBar(
         title: '',
         showOtherIcons: false,
-        // spacing: 3,
         bgColor: TColors.primary,
         showDarkLogo: true,
       ),
@@ -43,11 +46,19 @@ class _MoreScreenState extends State<MoreScreen> {
             children: [
               /// Profile Header
               ProfileHeader(
-                name: "Abid Rashid Lone",
-                imageUrl:
-                    "https://www.thecherrytree.in/wp-content/uploads/2016/05/Abid-Rashid-Lone-Profile-www.thecherrytree.in_-1-2.jpg",
+                name: moreController.isLogIn.value
+                    ? moreController.userName.value
+                    : "Guest User",
+                imageUrl: moreController.isLogIn.value &&
+                        moreController.userAvatar.value.isNotEmpty
+                    ? moreController.userAvatar.value
+                    : "", // Empty string to use placeholder
                 onEdit: () {
-                  // Navigate to edit profile
+                  if (moreController.isLogIn.value) {
+                    Get.to(() => const EditProfileScreen());
+                  } else {
+                    Get.toNamed(AppRoutes.loginScreen);
+                  }
                 },
               ),
 
@@ -58,7 +69,13 @@ class _MoreScreenState extends State<MoreScreen> {
                     MoreMenuTile(
                       icon: TIconSvg.buildSvgPicture(src: TImages.password),
                       title: "Change password",
-                      onTap: () {},
+                      onTap: () {
+                        if (moreController.isLogIn.value) {
+                          Get.to(() => const ChangePasswordScreen());
+                        } else {
+                          Get.toNamed(AppRoutes.loginScreen);
+                        }
+                      },
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -123,7 +140,12 @@ class _MoreScreenState extends State<MoreScreen> {
                             icon: TIconSvg.buildSvgPicture(
                                 src: TImages.deleteAccount),
                             title: "Delete Account",
-                            onTap: () {},
+                            onTap: () {
+                              Get.dialog(
+                                const DeleteAccountDialog(),
+                                barrierDismissible: false,
+                              );
+                            },
                           )
                         : const SizedBox.shrink(),
                     moreController.isLogIn.value
@@ -136,7 +158,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             },
                           )
                         : MoreMenuTile(
-                            icon:  const Icon(Icons.login),
+                            icon: const Icon(Icons.login),
                             title: "Sign In",
                             onTap: () {
                               Get.toNamed(AppRoutes.loginScreen);
@@ -165,6 +187,26 @@ class ProfileHeader extends StatelessWidget {
     required this.onEdit,
   });
 
+  ImageProvider _getImageProvider() {
+    if (imageUrl.isNotEmpty) {
+      // Check if it's a local file path (saved locally)
+      if (imageUrl.startsWith('/') || imageUrl.contains('data/user')) {
+        final localFile = File(imageUrl);
+        if (localFile.existsSync()) {
+          return FileImage(localFile);
+        }
+      }
+
+      // Check if it's a network URL (from server/login)
+      if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+        return NetworkImage(imageUrl);
+      }
+    }
+
+    // Fallback to placeholder
+    return const AssetImage('assets/icon/placeholder_avatar.png');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -176,7 +218,11 @@ class ProfileHeader extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 52,
-            backgroundImage: NetworkImage(imageUrl),
+            backgroundImage: _getImageProvider(),
+            onBackgroundImageError: (exception, stackTrace) {
+              // Handle image loading error silently
+              print("Error loading avatar: $exception");
+            },
           ),
           const SizedBox(height: 12),
           Text(
@@ -195,14 +241,16 @@ class ProfileHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(100),
                 color: TColors.white.withValues(alpha: .3),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Edit Profile',
-                    style: TextStyle(color: TColors.white),
+                    name.isNotEmpty && name != "Guest User"
+                        ? 'Edit Profile'
+                        : 'Login / Register',
+                    style: const TextStyle(color: TColors.white),
                   ),
-                  Icon(Icons.keyboard_arrow_right, color: TColors.white),
+                  const Icon(Icons.keyboard_arrow_right, color: TColors.white),
                 ],
               ),
             ),

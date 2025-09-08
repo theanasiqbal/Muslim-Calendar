@@ -32,4 +32,9 @@ class ApiConstants {
 
   static const String hijriAdjustment = "$baseUrl/public/register-device";
   static const String calendarCorrection = "$baseUrl/public/add-offset";
+
+  static const String updateProfile = "$baseUrl/user/profile";
+
+  static const String changePassword = "$baseUrl/user/update-password";
+  static const String deleteAccount = "$baseUrl/user";
 }
