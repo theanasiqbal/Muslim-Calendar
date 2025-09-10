@@ -204,36 +204,69 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
 
           /// Calendar Preferences Section
           _buildSectionHeader("Calendar Preferences"),
+          // _buildSettingRow(
+          //   iconPath: "assets/icons/muslimHolidays.svg",
+          //   label: "Muslim Holidays",
+          //   trailing: CustomToggleButton(
+          //     value: isMuslimHolidaysEnabled,
+          //     onChanged: (val) => setState(() => isMuslimHolidaysEnabled = val),
+          //   ),
+          // ),
+          // _buildSettingRow(
+          //   iconPath: "assets/icons/awareness.svg",
+          //   label: "Awareness & Spiritual",
+          //   trailing: CustomToggleButton(
+          //     value: isAwarenessEnabled,
+          //     onChanged: (val) => setState(() => isAwarenessEnabled = val),
+          //   ),
+          // ),
+          // _buildSettingRow(
+          //   iconPath: "assets/icons/community-meeting.svg",
+          //   label: "Community & Cultural Observance",
+          //   trailing: CustomToggleButton(
+          //     value: isCommunityEnabled,
+          //     onChanged: (val) => setState(() => isCommunityEnabled = val),
+          //   ),
+          // ),
+          // _buildSettingRow(
+          //   iconPath: "assets/icons/saint-basil-cathedral.svg",
+          //   label: "Urs / Local Saints’ Commemorations",
+          //   trailing: CustomToggleButton(
+          //     value: isUrsEnabled,
+          //     onChanged: (val) => setState(() => isUrsEnabled = val),
+          //   ),
+          // ),
+
           _buildSettingRow(
             iconPath: "assets/icons/muslimHolidays.svg",
             label: "Muslim Holidays",
             trailing: CustomToggleButton(
-              value: isMuslimHolidaysEnabled,
-              onChanged: (val) => setState(() => isMuslimHolidaysEnabled = val),
+              value: true, // always ON
+              onChanged: (_) {}, // disabled
             ),
           ),
           _buildSettingRow(
             iconPath: "assets/icons/awareness.svg",
             label: "Awareness & Spiritual",
             trailing: CustomToggleButton(
-              value: isAwarenessEnabled,
-              onChanged: (val) => setState(() => isAwarenessEnabled = val),
+              value: false, // always OFF
+              onChanged: (_) {}, // disabled
             ),
           ),
           _buildSettingRow(
             iconPath: "assets/icons/community-meeting.svg",
             label: "Community & Cultural Observance",
             trailing: CustomToggleButton(
-              value: isCommunityEnabled,
-              onChanged: (val) => setState(() => isCommunityEnabled = val),
+              value: false, // always OFF
+              onChanged: (_) {}, // disabled
             ),
           ),
           _buildSettingRow(
             iconPath: "assets/icons/saint-basil-cathedral.svg",
             label: "Urs / Local Saints’ Commemorations",
             trailing: CustomToggleButton(
-              value: isUrsEnabled,
-              onChanged: (val) => setState(() => isUrsEnabled = val),
+              value: false, // always OFF
+              onChanged: (_) {}, // disabled
             ),
           ),
 

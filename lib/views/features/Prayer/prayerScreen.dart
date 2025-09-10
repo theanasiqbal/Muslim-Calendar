@@ -85,7 +85,9 @@ class PrayerScreen extends StatelessWidget {
                               Icons.location_on,
                               color: TColors.white,
                             ),
-                            onPressed: () {},
+                            onPressed: () {
+                              controller.initPrayerData();
+                            },
                             label: Text(
                               controller.locationName.value,
                               style: Theme.of(context)

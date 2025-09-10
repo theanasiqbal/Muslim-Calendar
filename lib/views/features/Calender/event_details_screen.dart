@@ -469,67 +469,114 @@ class EventDetailsScreen extends StatelessWidget {
     }
   }
 
-  // This method will now handle deleting reminders as well
   void _showDeleteConfirmation(BuildContext context,
       {bool isReminder = false}) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: TColors.white,
-        title: Text(
-          isReminder ? 'Delete Reminder' : 'Delete Event', // Dynamic title
-          style: const TextStyle(
-            fontFamily: 'PublicSans',
-            fontWeight: FontWeight.w600,
-            color: TColors.textSecondary,
-          ),
-        ),
-        content: Text(
-          isReminder
-              ? 'Are you sure you want to delete this reminder? This action cannot be undone.'
-              : 'Are you sure you want to delete this event? This action cannot be undone.', // Dynamic content
-          style: const TextStyle(
-            fontFamily: 'PublicSans',
-            color: TColors.darkerGrey,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: TColors.darkerGrey),
+      builder: (context) {
+        return Dialog(
+          backgroundColor: TColors.white,
+          insetPadding: const EdgeInsets.all(20),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 12),
+
+                // Title
+                Text(
+                  isReminder ? 'Delete Reminder' : 'Delete Event',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: TColors.primary,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+
+                // Warning Message
+                Text(
+                  isReminder
+                      ? 'Are you sure you want to delete this reminder? This action cannot be undone.'
+                      : 'Are you sure you want to delete this event? This action cannot be undone.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    fontFamily: 'PublicSans',
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Action Buttons (side-by-side)
+                Row(
+                  children: [
+                    // Cancel
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color.fromRGBO(157, 157, 157, 1),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          side: BorderSide.none,
+                          shadowColor: Colors.transparent,
+                        ).copyWith(
+                          overlayColor:
+                              MaterialStateProperty.all(Colors.transparent),
+                          foregroundColor:
+                              MaterialStateProperty.all(Colors.white),
+                        ),
+                        onPressed: () => Get.back(),
+                        child: const Text("Cancel"),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Delete
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: TColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                        ),
+                        onPressed: () async {
+                          Get.back(); // close dialog first
+                          try {
+                            final eventController = Get.find<EventController>();
+                            if (isReminder) {
+                              await eventController.deleteReminder(
+                                  reminderId: reminder!.id.toString());
+                            } else {
+                              await eventController.deleteEvent(
+                                  eventId: event!.id.toString());
+                            }
+                          } catch (e) {
+                            Get.snackbar(
+                              'Error',
+                              'Unable to delete ${isReminder ? "reminder" : "event"} at this time',
+                              backgroundColor: TColors.error,
+                              colorText: TColors.white,
+                            );
+                          }
+                        },
+                        child: Text(
+                          isReminder ? "Yes, Delete " : "Yes, Delete ",
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          TextButton(
-            onPressed: () async {
-              Get.back();
-              try {
-                final eventController = Get.find<EventController>();
-                if (isReminder) {
-                  await eventController.deleteReminder(
-                      reminderId: reminder!.id.toString());
-                } else {
-                  await eventController.deleteEvent(
-                      eventId: event!.id.toString());
-                }
-                Get.back();
-              } catch (e) {
-                Get.snackbar(
-                  'Error',
-                  'Unable to delete ${isReminder ? "reminder" : "event"} at this time',
-                  backgroundColor: TColors.error,
-                  colorText: TColors.white,
-                );
-              }
-            },
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

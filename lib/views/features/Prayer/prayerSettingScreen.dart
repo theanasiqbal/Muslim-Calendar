@@ -42,6 +42,8 @@ class SettingsController extends GetxController {
   }
 
   Future<void> _loadLocation() async {
+    final prayerController = Get.find<PrayerController>();
+    prayerController.initPrayerData();
     if (UserPreferencesUtils.hasStoredLocation) {
       final city = UserPreferencesUtils.city;
       location.value = city ?? "Unknown";
@@ -128,6 +130,7 @@ class PrayerSettingScreen extends StatelessWidget {
                 subtitle: Text(controller.location.value),
                 onTap: () {
                   // Navigate to location picker screen
+                  controller._loadLocation();
                 },
               ),
               ListTile(

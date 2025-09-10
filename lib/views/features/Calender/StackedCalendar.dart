@@ -1,619 +1,785 @@
-/*import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:hijri/hijri_calendar.dart';
-import 'package:intl/intl.dart';
-import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
-import 'package:muslim_calendar/models/event_model_response.dart';
-import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
-import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
-import '../../../common/widgets/custom_app_bar.dart';
-import '../../../common/widgets/event/_showEventBottomSheet.dart';
-import '../../../common/widgets/viewTypeSelector.dart';
-import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
-import '../../../controllers/commonControllers/ViewTypeController.dart';
-import '../../../controllers/features/calenderController.dart';
-import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
-import '../../../utils/constants/colors.dart';
-import 'calender_settings_screen.dart';
+// import 'package:flutter/material.dart';
+// import 'package:get/get.dart';
+// import 'package:hijri/hijri_calendar.dart';
+// import 'package:intl/intl.dart';
+// import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
+// import 'package:muslim_calendar/controllers/features/event_controller/eventController.dart';
+// import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
+// import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
+// import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
+// import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
+// import '../../../common/widgets/custom_app_bar.dart';
+// import '../../../common/widgets/event/_showEventBottomSheet.dart';
+// import '../../../common/widgets/viewTypeSelector.dart';
+// import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
+// import '../../../controllers/commonControllers/ViewTypeController.dart';
+// import '../../../controllers/commonControllers/islamic_events_package_controller.dart';
+// import '../../../controllers/features/calenderController.dart';
+// import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 
-class StackedCalendar extends StatefulWidget {
-  const StackedCalendar({super.key});
+// import '../../../utils/constants/colors.dart';
+// import 'calender_settings_screen.dart';
 
-  @override
-  State<StackedCalendar> createState() => _StackedCalendarState();
-}
+// class StackedCalendar extends StatefulWidget {
+//   const StackedCalendar({super.key});
 
-class _StackedCalendarState extends State<StackedCalendar> {
-  final HijriCalendarController controller = Get.put(HijriCalendarController());
-  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
-  final CalendarDisplayService displayService =
-      Get.put(CalendarDisplayService());
-  late final HijriAdjustmentController hijriAdjustmentController;
-  final ScrollController _scrollController = ScrollController();
-  final GlobalKey _monthKey = GlobalKey();
-  double _monthHeight = 300.0;
+//   @override
+//   State<StackedCalendar> createState() => _StackedCalendarState();
+// }
 
-  // Get events from the service
-  late List<Event> events;
+// class _StackedCalendarState extends State<StackedCalendar>
+//     with TickerProviderStateMixin {
+//   final HijriCalendarController controller = Get.put(HijriCalendarController());
+//   final ViewTypeController viewTypeController = Get.put(ViewTypeController());
+//   final CalendarDisplayService displayService =
+//       Get.put(CalendarDisplayService());
+//   late final HijriAdjustmentController hijriAdjustmentController;
+//   late final IslamicEventsController islamicEventsController;
+//   final ScrollController _scrollController = ScrollController();
+//   late final EventController eventController;
 
-  @override
-  void initState() {
-    super.initState();
+//   final GlobalKey _monthKey = GlobalKey();
+//   double _monthHeight = 300.0;
 
-    // Initialize events from service
-    events = EventsDataService.getSampleEvents();
-    // Initialize or find HijriAdjustmentController
-    try {
-      hijriAdjustmentController = Get.find<HijriAdjustmentController>();
-    } catch (e) {
-      hijriAdjustmentController = Get.put(HijriAdjustmentController());
-    }
+//   // Animation controllers for flower opening effect
+//   late AnimationController _fadeController;
+//   late AnimationController _scaleController;
+//   late Animation<double> _fadeAnimation;
+//   late Animation<double> _scaleAnimation;
 
-    // Scroll to target month after the widget is built
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _calculateMonthHeight();
-      //_scrollToTargetMonth();
-      _setInitialScrollPosition();
-    });
-  }
+//   // Track if initial positioning is done
+//   bool _isInitialPositionSet = false;
 
-  // This method calculates and sets the initial scroll position.
-  void _setInitialScrollPosition() {
-    // Get the current Islamic date using the adjusted date.
-    final adjustedCurrentHijri = _getAdjustedHijriDate(DateTime.now());
+//   @override
+//   void initState() {
+//     super.initState();
 
-    // Find the index of the month that matches the current Hijri month and year.
-    final targetMonthIndex = controller.monthList.indexWhere((date) {
-      final hijri = _getAdjustedHijriDate(date);
-      return hijri.hMonth == adjustedCurrentHijri.hMonth &&
-          hijri.hYear == adjustedCurrentHijri.hYear;
-    });
+//     // Initialize animation controllers - More smooth, quick and easy
+//     _fadeController = AnimationController(
+//       duration: const Duration(milliseconds: 400),
+//       vsync: this,
+//     );
+//     _scaleController = AnimationController(
+//       duration: const Duration(milliseconds: 350),
+//       vsync: this,
+//     );
 
-    if (targetMonthIndex != -1) {
-      // Calculate the position to scroll to.
-      final position = targetMonthIndex * _monthHeight;
+//     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+//       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+//     );
+//     _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
+//       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
+//     );
 
-      // Set the scroll position instantly without an animation.
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(position);
-      }
-    }
-  }
+//     eventController = Get.find<EventController>();
+//     islamicEventsController = Get.find<IslamicEventsController>();
+//     hijriAdjustmentController = Get.find<HijriAdjustmentController>();
+//     // Set initial position and start flower opening animation
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       _calculateMonthHeight();
+//       _setInitialScrollPositionSilently();
+//       _startFlowerOpeningAnimation();
+//     });
+//   }
 
-  @override
-  void dispose() {
-    // Clear the target values when leaving the screen
-    controller.clearTargetHijriDate();
-    _scrollController.dispose();
-    super.dispose();
-  }
+//   // This method sets the initial scroll position silently (without any visual jump)
+//   void _setInitialScrollPositionSilently() {
+//     if (_isInitialPositionSet) return;
 
-  // Helper method to get adjusted Hijri date with offset - MADE REACTIVE
-  HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
-    // This now reactively gets the current offset from the controller
-    final offset = hijriAdjustmentController.offset; // This is reactive!
-    final adjustedDate = gregorianDate.add(Duration(days: offset));
-    return HijriCalendar.fromDate(adjustedDate);
-  }
+//     // Get the current Islamic date using the adjusted date.
+//     final adjustedCurrentHijri = _getAdjustedHijriDate(DateTime.now());
 
-  // Helper method to get the original Hijri date for month boundary checks
-  HijriCalendar _getOriginalHijriDate(DateTime gregorianDate) {
-    return HijriCalendar.fromDate(gregorianDate);
-  }
+//     // Find the index of the month that matches the current Hijri month and year.
+//     final targetMonthIndex = controller.monthList.indexWhere((date) {
+//       final hijri = _getAdjustedHijriDate(date);
+//       return hijri.hMonth == adjustedCurrentHijri.hMonth &&
+//           hijri.hYear == adjustedCurrentHijri.hYear;
+//     });
 
-  void _calculateMonthHeight() {
-    final RenderBox? renderBox =
-        _monthKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox != null) {
-      setState(() {
-        _monthHeight = renderBox.size.height;
-      });
-    }
-  }
+//     if (targetMonthIndex != -1 && _scrollController.hasClients) {
+//       // Calculate the position to scroll to.
+//       final position = targetMonthIndex * _monthHeight;
 
-  void _navigateToCompactCalendar(DateTime selectedDate) {
-    Get.to(
-      () => CompactCalendar(
-        selectedDate: selectedDate,
-        events: events, // Pass the real events list
-      ),
-      transition: Transition.rightToLeft,
-      duration: const Duration(milliseconds: 300),
-    );
-  }
+//       // Set the scroll position instantly without any animation or visual effect
+//       _scrollController.jumpTo(position);
+//       _isInitialPositionSet = true;
+//     }
+//   }
 
-  void _scrollToTargetMonth() {
-    int targetMonthIndex;
+//   // Start the flower opening animation - More smooth and quick
+//   void _startFlowerOpeningAnimation() {
+//     // Start both animations almost simultaneously for smoother effect
+//     _scaleController.forward();
+//     Future.delayed(const Duration(milliseconds: 50), () {
+//       _fadeController.forward();
+//     });
+//   }
 
-    // Get target values from controller
-    final targetHijriYear = controller.targetHijriYear.value;
-    final targetHijriMonth = controller.targetHijriMonth.value;
+//   @override
+//   void dispose() {
+//     // Clear the target values when leaving the screen
+//     // controller.clearTargetHijriDate();
+//     _scrollController.dispose();
+//     _fadeController.dispose();
+//     _scaleController.dispose();
+//     super.dispose();
+//   }
 
-    // If we have a target month/year from the controller, scroll to that
-    if (targetHijriMonth != null && targetHijriYear != null) {
-      targetMonthIndex = controller.monthList.indexWhere((date) {
-        final hijri = _getAdjustedHijriDate(date); // Use adjusted date
-        return hijri.hMonth == targetHijriMonth &&
-            hijri.hYear == targetHijriYear;
-      });
-    } else {
-      // OTHERWISE SCROLL TO CURRENT ISLAMIC MONTH (FIXED)
-      final currentHijriDate = HijriCalendar.now();
-      final adjustedCurrentHijri = _getAdjustedHijriDate(DateTime.now());
+//   // Helper method to get adjusted Hijri date with offset - MADE REACTIVE
+//   HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
+//     // This now reactively gets the current offset from the controller
+//     final offset = hijriAdjustmentController.offset; // This is reactive!
+//     final adjustedDate = gregorianDate.add(Duration(days: offset));
+//     return HijriCalendar.fromDate(adjustedDate);
+//   }
 
-      targetMonthIndex = controller.monthList.indexWhere((date) {
-        final hijri = _getAdjustedHijriDate(date);
-        return hijri.hMonth == adjustedCurrentHijri.hMonth &&
-            hijri.hYear == adjustedCurrentHijri.hYear;
-      });
-    }
+//   // Helper method to get the original Hijri date for month boundary checks
+//   HijriCalendar _getOriginalHijriDate(DateTime gregorianDate) {
+//     return HijriCalendar.fromDate(gregorianDate);
+//   }
 
-    if (targetMonthIndex != -1) {
-      // Add a small delay to ensure the layout is fully built
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (_scrollController.hasClients) {
-          final position = targetMonthIndex * _monthHeight;
-          _scrollController.animateTo(
-            position,
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeInOut,
-          );
-        }
-      });
-    }
-  }
+//   void _calculateMonthHeight() {
+//     final RenderBox? renderBox =
+//         _monthKey.currentContext?.findRenderObject() as RenderBox?;
+//     if (renderBox != null) {
+//       setState(() {
+//         _monthHeight = renderBox.size.height;
+//       });
+//     }
+//   }
 
-  // Helper function to get color based on event type
-  Color _getEventColor(String eventType) {
-    switch (eventType) {
-      case 'noor':
-        return TColors.warning;
-      case 'family':
-        return TColors.primary;
-      case 'you':
-        return TColors.allDayEvent;
-      default:
-        return TColors.grey;
-    }
-  }
+//   void _navigateToCompactCalendar(DateTime selectedDate) {
+//     // Check if the selected date has reminders
+//     final dayReminders = eventController.reminders
+//         .where((reminder) => DateUtils.isSameDay(reminder.date, selectedDate))
+//         .toList();
 
-  // Helper function to calculate the maximum height needed for a week
-  double _calculateWeekHeight(List<List<Event>> weekEvents) {
-    int maxEventsInWeek = 0;
-    for (var dayEvents in weekEvents) {
-      if (dayEvents.length > maxEventsInWeek) {
-        maxEventsInWeek = dayEvents.length;
-      }
-    }
+//     Get.to(
+//       () => CompactCalendar(
+//         selectedDate: selectedDate,
+//         events: eventController.events, // Pass the real events list
+//         reminders: eventController.reminders, // Pass all reminders
+//         hasReminders: dayReminders
+//             .isNotEmpty, // Add this flag to indicate if this date has reminders
+//       ),
+//       transition: Transition.rightToLeft,
+//       duration: const Duration(milliseconds: 300),
+//     );
+//   }
 
-    // Base height for date numbers + spacing
-    double baseHeight = 35.0;
+//   void _scrollToTargetMonth() {
+//     int targetMonthIndex;
 
-    // Additional height per event (each event indicator is ~5px + spacing)
-    double eventHeight = maxEventsInWeek * 8.0;
+//     // Get target values from controller
+//     final targetHijriYear = controller.targetHijriYear.value;
+//     final targetHijriMonth = controller.targetHijriMonth.value;
 
-    // Minimum height to ensure proper spacing
-    double minHeight = 55.0;
+//     // If we have a target month/year from the controller, scroll to that
+//     if (targetHijriMonth != null && targetHijriYear != null) {
+//       targetMonthIndex = controller.monthList.indexWhere((date) {
+//         final hijri = _getAdjustedHijriDate(date); // Use adjusted date
+//         return hijri.hMonth == targetHijriMonth &&
+//             hijri.hYear == targetHijriYear;
+//       });
+//     } else {
+//       // OTHERWISE SCROLL TO CURRENT ISLAMIC MONTH (FIXED)
+//       final currentHijriDate = HijriCalendar.now();
+//       final adjustedCurrentHijri = _getAdjustedHijriDate(DateTime.now());
 
-    return (baseHeight + eventHeight) > minHeight
-        ? (baseHeight + eventHeight)
-        : minHeight;
-  }
+//       targetMonthIndex = controller.monthList.indexWhere((date) {
+//         final hijri = _getAdjustedHijriDate(date);
+//         return hijri.hMonth == adjustedCurrentHijri.hMonth &&
+//             hijri.hYear == adjustedCurrentHijri.hYear;
+//       });
+//     }
 
-  // Helper function to group dates into weeks - MADE REACTIVE
-  List<List<Widget>> _buildCalendarWeeks(
-    DateTime firstGregorianDate,
-    int daysInHijriMonth,
-    int firstWeekday,
-    HijriCalendar originalHijri, // For boundary checks
-    HijriCalendar displayHijri, // For display purposes
-  ) {
-    List<List<Widget>> weeks = [];
-    List<Widget> currentWeek = [];
+//     if (targetMonthIndex != -1) {
+//       // Add a small delay to ensure the layout is fully built
+//       Future.delayed(const Duration(milliseconds: 100), () {
+//         if (_scrollController.hasClients) {
+//           final position = targetMonthIndex * _monthHeight;
+//           _scrollController.animateTo(
+//             position,
+//             duration: const Duration(milliseconds: 600),
+//             curve: Curves.easeInOut,
+//           );
+//         }
+//       });
+//     }
+//   }
 
-    // Add empty cells for days before the first day of the month
-    for (int i = 0; i < firstWeekday; i++) {
-      currentWeek.add(const SizedBox());
-    }
+//   // Helper function to get color based on event type
+//   Color _getEventColor(String eventType) {
+//     switch (eventType.toLowerCase()) {
+//       case 'prayer':
+//         return TColors.warning;
+//       case 'personal':
+//         return TColors.primary;
+//       case 'spiritual practice':
+//         return TColors.allDayEvent;
+//       case 'fasting':
+//         return TColors.info;
+//       case 'charity':
+//         return TColors.allDayEvent;
+//       default:
+//         return TColors.grey;
+//     }
+//   }
 
-    // Add all days of the month
-    for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
-      final currentDate = DateTime(
-        firstGregorianDate.year,
-        firstGregorianDate.month,
-        firstGregorianDate.day + dayIndex,
-      );
+// // Helper function to create gradient color for reminders
+//   LinearGradient _getReminderGradient() {
+//     return const LinearGradient(
+//       colors: [
+//         Colors.purple,
+//         Colors.pink,
+//         Colors.orange,
+//       ],
+//       begin: Alignment.topLeft,
+//       end: Alignment.bottomRight,
+//     );
+//   }
 
-      // Use original hijri date for boundary checking (to ensure all dates are included)
-      final originalCurrentHijri = _getOriginalHijriDate(currentDate);
-      // Use adjusted hijri date for display
-      final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
-      final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+//   // Helper function to calculate the maximum height needed for a week
+//   double _calculateWeekHeight(List<List<Datum>> weekEvents) {
+//     int maxEventsInWeek = 0;
+//     for (var dayEvents in weekEvents) {
+//       if (dayEvents.length > maxEventsInWeek) {
+//         maxEventsInWeek = dayEvents.length;
+//       }
+//     }
 
-      // Show all dates that belong to the original Hijri month
-      if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
-          originalCurrentHijri.hYear != originalHijri.hYear) {
-        currentWeek.add(const SizedBox());
-      } else {
-        // Get all events for this date
-        final dayEvents = events
-            .where((event) => DateUtils.isSameDay(event.date, currentDate))
-            .toList();
+//     // Base height for date numbers + spacing
+//     double baseHeight = 35.0;
 
-        currentWeek.add(
-          GestureDetector(
-            onTap: () {
-              if (dayEvents.isNotEmpty) {
-                _navigateToCompactCalendar(currentDate);
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: isToday ? TColors.primary : null,
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3.0),
-                          child: Obx(() => Text(
-                                displayService.isIslamicPrimary
-                                    ? '${_getAdjustedHijriDate(currentDate).hDay}' // This will now update reactively
-                                    : '${currentDate.day}',
-                                style: TextStyle(
-                                  color: isToday ? TColors.white : null,
-                                  fontSize: 14,
-                                  fontFamily: 'PublicSans',
-                                ),
-                              )),
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Obx(() => Text(
-                            displayService.isIslamicPrimary
-                                ? '${currentDate.day}'
-                                : '${_getAdjustedHijriDate(currentDate).hDay}', // This will now update reactively
-                            style: const TextStyle(
-                              fontFamily: 'PublicSans',
-                              fontSize: 10,
-                              color: Colors.grey,
-                            ),
-                          )),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
+//     // Additional height per event (each event indicator is ~5px + spacing)
+//     double eventHeight = maxEventsInWeek * 8.0;
 
-                  // Events display - using Flexible to prevent overflow
-                  if (dayEvents.isNotEmpty)
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ...dayEvents
-                            .take(2) // Show first 2 events
-                            .map(
-                              (event) => Container(
-                                width: 20,
-                                decoration: BoxDecoration(
-                                  color: _getEventColor(event.eventType),
-                                  borderRadius: BorderRadius.circular(50),
-                                ),
-                                height: 2,
-                                margin: const EdgeInsets.symmetric(vertical: 2),
-                              ),
-                            ),
-                        if (dayEvents.length > 2)
-                          Container(
-                            width: 20,
-                            decoration: BoxDecoration(
-                              color: Colors.grey,
-                              borderRadius: BorderRadius.circular(50),
-                            ),
-                            height: 2,
-                            margin: const EdgeInsets.symmetric(vertical: 1),
-                            child: Center(
-                              child: Text(
-                                '+${dayEvents.length - 2}',
-                                style: const TextStyle(
-                                  fontSize: 8,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
+//     // Minimum height to ensure proper spacing
+//     double minHeight = 55.0;
 
-      // If we've filled a week (7 days), add it to weeks and start a new week
-      if (currentWeek.length == 7) {
-        weeks.add([...currentWeek]);
-        currentWeek.clear();
-      }
-    }
+//     return (baseHeight + eventHeight) > minHeight
+//         ? (baseHeight + eventHeight)
+//         : minHeight;
+//   }
 
-    // Add the last week if it's not complete
-    if (currentWeek.isNotEmpty) {
-      // Fill the remaining days of the week with empty cells
-      while (currentWeek.length < 7) {
-        currentWeek.add(const SizedBox());
-      }
-      weeks.add(currentWeek);
-    }
+//   List<List<Widget>> _buildCalendarWeeks(
+//     DateTime firstGregorianDate,
+//     int daysInHijriMonth,
+//     int firstWeekday,
+//     HijriCalendar originalHijri, // For boundary checks
+//     HijriCalendar displayHijri, // For display purposes
+//   ) {
+//     List<List<Widget>> weeks = [];
+//     List<Widget> currentWeek = [];
 
-    return weeks;
-  }
+//     // Add empty cells for days before the first day of the month
+//     for (int i = 0; i < firstWeekday; i++) {
+//       currentWeek.add(const SizedBox());
+//     }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: controller.targetHijriYear.value != null
-            ? "${controller.targetHijriYear.value}"
-            : "1447", // Show target year if available
-        showLeading: true,
-        showSearch: true,
-        onLeadingTap: () {
-          viewTypeController.setViewType('');
-          Get.back();
-        },
-        onViewTypeTap: () {
-          showViewTypeMenu(Get.context!);
-        },
-        onInfoTap: () {
-          Get.to(() => const CalendarSettingsScreen()); // Navigate to settings
-        },
-      ),
-      // WRAP THE ENTIRE BODY IN OBX TO LISTEN TO HIJRI OFFSET CHANGES
-      body: Obx(() {
-        // This line forces the widget to rebuild when hijriAdjustmentController.offset changes
-        final currentOffset = hijriAdjustmentController.offset;
+//     // Add all days of the month
+//     for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
+//       final currentDate = DateTime(
+//         firstGregorianDate.year,
+//         firstGregorianDate.month,
+//         firstGregorianDate.day + dayIndex,
+//       );
 
-        // Get target values from controller
-        final targetHijriYear = controller.targetHijriYear.value;
-        final targetHijriMonth = controller.targetHijriMonth.value;
+//       // Use original hijri date for boundary checking (to ensure all dates are included)
+//       final originalCurrentHijri = _getOriginalHijriDate(currentDate);
+//       // Use adjusted hijri date for display
+//       final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
+//       final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 16),
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.only(bottom: 40),
-                  itemCount: controller.monthList.length,
-                  itemBuilder: (context, monthIndex) {
-                    final gregorianMonth = controller.monthList[monthIndex];
+//       // Show all dates that belong to the original Hijri month
+//       if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
+//           originalCurrentHijri.hYear != originalHijri.hYear) {
+//         currentWeek.add(const SizedBox());
+//       } else {
+//         final dayEvents = eventController.events
+//             .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
+//             .toList();
+//         // ✅ Reminder events
+//         final dayReminders = eventController.reminders
+//             .where(
+//                 (reminder) => DateUtils.isSameDay(reminder.date, currentDate))
+//             .toList();
+//         // ✅ Islamic (Hijri) events
+//         final islamicEvent = islamicEventsController.getEvent(
+//           adjustedCurrentHijri.hDay,
+//           adjustedCurrentHijri.hMonth,
+//         );
 
-                    // For display purposes, show the adjusted Hijri month name
-                    final hijriForDisplay =
-                        _getAdjustedHijriDate(gregorianMonth);
+//         currentWeek.add(
+//           GestureDetector(
+//             onTap: () {
+//               final dayReminders = eventController.reminders
+//                   .where((reminder) =>
+//                       DateUtils.isSameDay(reminder.date, currentDate))
+//                   .toList();
 
-                    // For month boundaries, use the original calculation to ensure all dates are included
-                    final originalHijri =
-                        HijriCalendar.fromDate(gregorianMonth);
+//               if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
+//                 _navigateToCompactCalendar(currentDate);
+//               } else if (islamicEvent != null) {
+//                 Get.to(() => EventDetailsScreen(
+//                       hijriEvent: islamicEvent,
+//                       eventColor: Colors.green,
+//                     ));
+//               }
+//             },
+//             child: Container(
+//               padding: const EdgeInsets.all(2),
+//               child: Column(
+//                 mainAxisAlignment: MainAxisAlignment.start,
+//                 crossAxisAlignment: CrossAxisAlignment.center,
+//                 children: [
+//                   // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
+//                   Row(
+//                     mainAxisAlignment: MainAxisAlignment.center,
+//                     crossAxisAlignment: CrossAxisAlignment.end,
+//                     children: [
+//                       Container(
+//                         decoration: BoxDecoration(
+//                           color: isToday ? TColors.primary : null,
+//                           borderRadius: BorderRadius.circular(50),
+//                         ),
+//                         child: Padding(
+//                           padding: const EdgeInsets.symmetric(horizontal: 3.0),
+//                           child: Obx(() => Text(
+//                                 displayService.isIslamicPrimary
+//                                     ? '${_getAdjustedHijriDate(currentDate).hDay}'
+//                                     : '${currentDate.day}',
+//                                 style: TextStyle(
+//                                   color: isToday ? TColors.white : null,
+//                                   fontSize: 14,
+//                                   fontFamily: 'PublicSans',
+//                                   // 🔥 Bold text if Islamic event exists
+//                                   fontWeight: islamicEvent != null
+//                                       ? FontWeight.bold
+//                                       : FontWeight.normal,
+//                                 ),
+//                               )),
+//                         ),
+//                       ),
+//                       const SizedBox(width: 2),
+//                       Obx(() => Text(
+//                             displayService.isIslamicPrimary
+//                                 ? '${currentDate.day}'
+//                                 : '${_getAdjustedHijriDate(currentDate).hDay}',
+//                             style: const TextStyle(
+//                               fontFamily: 'PublicSans',
+//                               fontSize: 10,
+//                               color: Colors.grey,
+//                             ),
+//                           )),
+//                     ],
+//                   ),
+//                   const SizedBox(height: 2),
 
-                    // Check if this is the target month (for highlighting)
-                    final isTargetMonth =
-                        false; // You can implement this logic if needed
+//                   // 🔥 Events display - App events (stacked) + Islamic event indicator
+//                   if (dayEvents.isNotEmpty ||
+//                       islamicEvent != null ||
+//                       dayReminders.isNotEmpty)
+//                     Column(
+//                       mainAxisAlignment: MainAxisAlignment.center,
+//                       children: [
+//                         // App events - stacked display (existing functionality)
+//                         if (dayEvents.isNotEmpty)
+//                           Column(
+//                             children: [
+//                               ...dayEvents
+//                                   .take(2) // Show first 2 events
+//                                   .map(
+//                                     (event) => Container(
+//                                       width: 20,
+//                                       decoration: BoxDecoration(
+//                                         color: _getEventColor(
+//                                             event.eventType ?? "N/A"),
+//                                         borderRadius: BorderRadius.circular(50),
+//                                       ),
+//                                       height: 2,
+//                                       margin: const EdgeInsets.symmetric(
+//                                           vertical: 2),
+//                                     ),
+//                                   ),
+//                               if (dayEvents.length > 2)
+//                                 Container(
+//                                   width: 20,
+//                                   decoration: BoxDecoration(
+//                                     color: Colors.grey,
+//                                     borderRadius: BorderRadius.circular(50),
+//                                   ),
+//                                   height: 2,
+//                                   margin:
+//                                       const EdgeInsets.symmetric(vertical: 1),
+//                                   child: Center(
+//                                     child: Text(
+//                                       '+${dayEvents.length - 2}',
+//                                       style: const TextStyle(
+//                                         fontSize: 8,
+//                                         color: Colors.white,
+//                                       ),
+//                                     ),
+//                                   ),
+//                                 ),
+//                             ],
+//                           ),
 
-                    // Get the first day of the original Hijri month (without offset)
-                    final firstDayOfHijriMonth = HijriCalendar()
-                      ..hYear = originalHijri.hYear
-                      ..hMonth = originalHijri.hMonth
-                      ..hDay = 1;
-                    final firstGregorianDate =
-                        firstDayOfHijriMonth.hijriToGregorian(
-                            firstDayOfHijriMonth.hYear,
-                            firstDayOfHijriMonth.hMonth,
-                            firstDayOfHijriMonth.hDay);
+//                         // 🔥 Islamic event indicator (green dot)
+//                         if (islamicEvent != null)
+//                           Container(
+//                             width: 10,
+//                             height: 10,
+//                             margin: EdgeInsets.only(
+//                               top: dayEvents.isNotEmpty
+//                                   ? 4
+//                                   : 0, // Add spacing if app events exist
+//                             ),
+//                             decoration: const BoxDecoration(
+//                               color: Colors.green,
+//                               shape: BoxShape.circle,
+//                             ),
+//                           ),
+//                       ],
+//                     ),
 
-                    // Get the last day of the original Hijri month (without offset)
-                    final lastDayOfHijriMonth = HijriCalendar()
-                      ..hYear = originalHijri.hYear
-                      ..hMonth = originalHijri.hMonth
-                      ..hDay = originalHijri.lengthOfMonth;
-                    final lastGregorianDate =
-                        lastDayOfHijriMonth.hijriToGregorian(
-                            lastDayOfHijriMonth.hYear,
-                            lastDayOfHijriMonth.hMonth,
-                            lastDayOfHijriMonth.hDay);
+//                   // 🔥 Optional: Show Islamic event name (like in compact version)
+//                   if (islamicEvent != null)
+//                     Text(
+//                       islamicEvent.title,
+//                       textAlign: TextAlign.center,
+//                       style: const TextStyle(
+//                         fontSize: 8,
+//                         fontFamily: 'PublicSans',
+//                         color: Colors.green,
+//                       ),
+//                       maxLines: 1,
+//                       overflow: TextOverflow.ellipsis,
+//                     ),
+//                   // Reminder events (gradient dot)
+//                   if (dayReminders.isNotEmpty)
+//                     Container(
+//                       width: 8,
+//                       height: 8,
+//                       decoration: BoxDecoration(
+//                         gradient: _getReminderGradient(),
+//                         shape: BoxShape.circle,
+//                       ),
+//                     ),
+//                 ],
+//               ),
+//             ),
+//           ),
+//         );
+//       }
 
-                    // Calculate the days to show (from first to last day of Hijri month)
-                    final daysInHijriMonth = lastGregorianDate
-                            .difference(firstGregorianDate)
-                            .inDays +
-                        1;
-                    final firstWeekday =
-                        firstGregorianDate.weekday % 7; // Sunday=0
+//       // If we've filled a week (7 days), add it to weeks and start a new week
+//       if (currentWeek.length == 7) {
+//         weeks.add([...currentWeek]);
+//         currentWeek.clear();
+//       }
+//     }
 
-                    // Build calendar weeks using original boundaries but adjusted display
-                    final calendarWeeks = _buildCalendarWeeks(
-                      firstGregorianDate,
-                      daysInHijriMonth,
-                      firstWeekday,
-                      originalHijri, // Use original for boundary checks
-                      hijriForDisplay, // Use adjusted for display
-                    );
+//     // Add the last week if it's not complete
+//     if (currentWeek.isNotEmpty) {
+//       // Fill the remaining days of the week with empty cells
+//       while (currentWeek.length < 7) {
+//         currentWeek.add(const SizedBox());
+//       }
+//       weeks.add(currentWeek);
+//     }
 
-                    return Padding(
-                      key: monthIndex == 0 ? _monthKey : null,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Column(
-                        children: [
-                          // Header - Updated with new switching logic
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: Row(
-                              children: [
-                                Obx(() => InkWell(
-                                      onTap: () {
-                                        displayService.setIslamicPrimary();
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: displayService.isIslamicPrimary
-                                              ? TColors.grey.withOpacity(0.6)
-                                              : Colors.transparent,
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal:
-                                              displayService.isIslamicPrimary
-                                                  ? 16
-                                                  : 0,
-                                          vertical:
-                                              displayService.isIslamicPrimary
-                                                  ? 8
-                                                  : 0,
-                                        ),
-                                        child: Text(
-                                          hijriForDisplay
-                                              .getLongMonthName(), // Use adjusted hijri for month name
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w600,
-                                            color: TColors.primary,
-                                          ),
-                                        ),
-                                      ),
-                                    )),
-                                const SizedBox(width: 5),
-                                Text(
-                                  '${hijriForDisplay.hYear} AH', // Use adjusted hijri for year
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontFamily: 'PublicSans',
-                                    color: TColors.darkGrey,
-                                  ),
-                                ),
-                                const Spacer(),
-                                Obx(() => InkWell(
-                                      onTap: () {
-                                        displayService.setGregorianPrimary();
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: displayService
-                                                  .isGregorianPrimary
-                                              ? TColors.grey.withOpacity(0.6)
-                                              : Colors.transparent,
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal:
-                                              displayService.isGregorianPrimary
-                                                  ? 16
-                                                  : 0,
-                                          vertical:
-                                              displayService.isGregorianPrimary
-                                                  ? 8
-                                                  : 0,
-                                        ),
-                                        child: Text(
-                                          DateFormat('MMM yyyy')
-                                              .format(gregorianMonth),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                            color: TColors.primary,
-                                          ),
-                                        ),
-                                      ),
-                                    )),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: const ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-                                .map((e) => Expanded(
-                                      child: Center(
-                                        child: Text(
-                                          e,
-                                          style: const TextStyle(
-                                              color: Colors.grey),
-                                        ),
-                                      ),
-                                    ))
-                                .toList(),
-                          ),
-                          const SizedBox(height: 6),
-                          const CustomGradientLine(),
-                          const SizedBox(height: 10),
+//     return weeks;
+//   }
 
-                          // Calendar weeks with dynamic height
-                          Column(
-                            children: calendarWeeks.map((week) {
-                              // Calculate events for this week to determine height
-                              List<List<Event>> weekEvents = [];
-                              for (int i = 0; i < 7; i++) {
-                                int dayIndex = calendarWeeks.indexOf(week) * 7 +
-                                    i -
-                                    firstWeekday;
-                                if (dayIndex >= 0 &&
-                                    dayIndex < daysInHijriMonth) {
-                                  final currentDate = DateTime(
-                                    firstGregorianDate.year,
-                                    firstGregorianDate.month,
-                                    firstGregorianDate.day + dayIndex,
-                                  );
-                                  final dayEvents = events
-                                      .where((event) => DateUtils.isSameDay(
-                                          event.date, currentDate))
-                                      .toList();
-                                  weekEvents.add(dayEvents);
-                                } else {
-                                  weekEvents.add([]);
-                                }
-                              }
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: CustomAppBar(
+//         title: controller.targetHijriYear.value != null
+//             ? "${controller.targetHijriYear.value}"
+//             : "1447", // Show target year if available
+//         showLeading: true,
+//         showSearch: true,
+//         onLeadingTap: () {
+//           viewTypeController.setViewType('');
+//           Get.back();
+//         },
+//         onViewTypeTap: () {
+//           showViewTypeMenu(Get.context!);
+//         },
+//         onInfoTap: () {
+//           Get.to(() => const CalendarSettingsScreen()); // Navigate to settings
+//         },
+//       ),
+//       // WRAP THE ENTIRE BODY IN ANIMATED BUILDER FOR FLOWER OPENING EFFECT
+//       body: AnimatedBuilder(
+//         animation: Listenable.merge([_fadeAnimation, _scaleAnimation]),
+//         builder: (context, child) {
+//           return FadeTransition(
+//             opacity: _fadeAnimation,
+//             child: ScaleTransition(
+//               scale: _scaleAnimation,
+//               child: Obx(() {
+//                 // This line forces the widget to rebuild when hijriAdjustmentController.offset changes
+//                 final currentOffset = hijriAdjustmentController.offset;
 
-                              double weekHeight =
-                                  _calculateWeekHeight(weekEvents);
+//                 // Get target values from controller
+//                 final targetHijriYear = controller.targetHijriYear.value;
+//                 final targetHijriMonth = controller.targetHijriMonth.value;
 
-                              return Container(
-                                height: weekHeight,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 4),
-                                child: Row(
-                                  children: week
-                                      .map((dayWidget) =>
-                                          Expanded(child: dayWidget))
-                                      .toList(),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
-    );
-  }
-} */
+//                 return Padding(
+//                   padding: const EdgeInsets.symmetric(
+//                       horizontal: 10.0, vertical: 16),
+//                   child: Column(
+//                     children: [
+//                       Expanded(
+//                         child: ListView.builder(
+//                           controller: _scrollController,
+//                           padding: const EdgeInsets.only(bottom: 40),
+//                           itemCount: controller.monthList.length,
+//                           itemBuilder: (context, monthIndex) {
+//                             final gregorianMonth =
+//                                 controller.monthList[monthIndex];
+
+//                             // For display purposes, show the adjusted Hijri month name
+//                             final hijriForDisplay =
+//                                 _getAdjustedHijriDate(gregorianMonth);
+
+//                             // For month boundaries, use the original calculation to ensure all dates are included
+//                             final originalHijri =
+//                                 HijriCalendar.fromDate(gregorianMonth);
+
+//                             // Check if this is the target month (for highlighting)
+//                             final isTargetMonth =
+//                                 false; // You can implement this logic if needed
+
+//                             // Get the first day of the original Hijri month (without offset)
+//                             final firstDayOfHijriMonth = HijriCalendar()
+//                               ..hYear = originalHijri.hYear
+//                               ..hMonth = originalHijri.hMonth
+//                               ..hDay = 1;
+//                             final firstGregorianDate =
+//                                 firstDayOfHijriMonth.hijriToGregorian(
+//                                     firstDayOfHijriMonth.hYear,
+//                                     firstDayOfHijriMonth.hMonth,
+//                                     firstDayOfHijriMonth.hDay);
+
+//                             // Get the last day of the original Hijri month (without offset)
+//                             final lastDayOfHijriMonth = HijriCalendar()
+//                               ..hYear = originalHijri.hYear
+//                               ..hMonth = originalHijri.hMonth
+//                               ..hDay = originalHijri.lengthOfMonth;
+//                             final lastGregorianDate =
+//                                 lastDayOfHijriMonth.hijriToGregorian(
+//                                     lastDayOfHijriMonth.hYear,
+//                                     lastDayOfHijriMonth.hMonth,
+//                                     lastDayOfHijriMonth.hDay);
+
+//                             // Calculate the days to show (from first to last day of Hijri month)
+//                             final daysInHijriMonth = lastGregorianDate
+//                                     .difference(firstGregorianDate)
+//                                     .inDays +
+//                                 1;
+//                             final firstWeekday =
+//                                 firstGregorianDate.weekday % 7; // Sunday=0
+
+//                             // Build calendar weeks using original boundaries but adjusted display
+//                             final calendarWeeks = _buildCalendarWeeks(
+//                               firstGregorianDate,
+//                               daysInHijriMonth,
+//                               firstWeekday,
+//                               originalHijri, // Use original for boundary checks
+//                               hijriForDisplay, // Use adjusted for display
+//                             );
+
+//                             return Padding(
+//                               key: monthIndex == 0 ? _monthKey : null,
+//                               padding: const EdgeInsets.symmetric(vertical: 10),
+//                               child: Column(
+//                                 children: [
+//                                   // Header - Updated with new switching logic
+//                                   Padding(
+//                                     padding: const EdgeInsets.symmetric(
+//                                         horizontal: 10.0),
+//                                     child: Row(
+//                                       children: [
+//                                         Obx(() => InkWell(
+//                                               onTap: () {
+//                                                 displayService
+//                                                     .setIslamicPrimary();
+//                                               },
+//                                               child: Container(
+//                                                 decoration: BoxDecoration(
+//                                                   color: displayService
+//                                                           .isIslamicPrimary
+//                                                       ? TColors.grey
+//                                                           .withOpacity(0.6)
+//                                                       : Colors.transparent,
+//                                                   borderRadius:
+//                                                       BorderRadius.circular(20),
+//                                                 ),
+//                                                 padding: EdgeInsets.symmetric(
+//                                                   horizontal: displayService
+//                                                           .isIslamicPrimary
+//                                                       ? 16
+//                                                       : 0,
+//                                                   vertical: displayService
+//                                                           .isIslamicPrimary
+//                                                       ? 8
+//                                                       : 0,
+//                                                 ),
+//                                                 child: Text(
+//                                                   hijriForDisplay
+//                                                       .getLongMonthName(), // Use adjusted hijri for month name
+//                                                   style: const TextStyle(
+//                                                     fontSize: 18,
+//                                                     fontWeight: FontWeight.w600,
+//                                                     color: TColors.primary,
+//                                                   ),
+//                                                 ),
+//                                               ),
+//                                             )),
+//                                         const SizedBox(width: 5),
+//                                         Text(
+//                                           '${hijriForDisplay.hYear} AH', // Use adjusted hijri for year
+//                                           style: const TextStyle(
+//                                             fontSize: 10,
+//                                             fontFamily: 'PublicSans',
+//                                             color: TColors.darkGrey,
+//                                           ),
+//                                         ),
+//                                         const Spacer(),
+//                                         Obx(() => InkWell(
+//                                               onTap: () {
+//                                                 displayService
+//                                                     .setGregorianPrimary();
+//                                               },
+//                                               child: Container(
+//                                                 decoration: BoxDecoration(
+//                                                   color: displayService
+//                                                           .isGregorianPrimary
+//                                                       ? TColors.grey
+//                                                           .withOpacity(0.6)
+//                                                       : Colors.transparent,
+//                                                   borderRadius:
+//                                                       BorderRadius.circular(20),
+//                                                 ),
+//                                                 padding: EdgeInsets.symmetric(
+//                                                   horizontal: displayService
+//                                                           .isGregorianPrimary
+//                                                       ? 16
+//                                                       : 0,
+//                                                   vertical: displayService
+//                                                           .isGregorianPrimary
+//                                                       ? 8
+//                                                       : 0,
+//                                                 ),
+//                                                 child: Text(
+//                                                   DateFormat('MMM yyyy')
+//                                                       .format(gregorianMonth),
+//                                                   style: const TextStyle(
+//                                                     fontSize: 16,
+//                                                     fontWeight: FontWeight.w600,
+//                                                     color: TColors.primary,
+//                                                   ),
+//                                                 ),
+//                                               ),
+//                                             )),
+//                                       ],
+//                                     ),
+//                                   ),
+//                                   const SizedBox(height: 10),
+//                                   Row(
+//                                     mainAxisAlignment:
+//                                         MainAxisAlignment.spaceAround,
+//                                     children: const [
+//                                       'S',
+//                                       'M',
+//                                       'T',
+//                                       'W',
+//                                       'T',
+//                                       'F',
+//                                       'S'
+//                                     ]
+//                                         .map((e) => Expanded(
+//                                               child: Center(
+//                                                 child: Text(
+//                                                   e,
+//                                                   style: const TextStyle(
+//                                                       color: Colors.grey),
+//                                                 ),
+//                                               ),
+//                                             ))
+//                                         .toList(),
+//                                   ),
+//                                   const SizedBox(height: 6),
+//                                   const CustomGradientLine(),
+//                                   const SizedBox(height: 10),
+
+//                                   // Calendar weeks with dynamic height
+//                                   Column(
+//                                     children: calendarWeeks.map((week) {
+//                                       // Calculate events for this week to determine height
+//                                       List<List<Datum>> weekEvents = [];
+//                                       for (int i = 0; i < 7; i++) {
+//                                         int dayIndex =
+//                                             calendarWeeks.indexOf(week) * 7 +
+//                                                 i -
+//                                                 firstWeekday;
+//                                         if (dayIndex >= 0 &&
+//                                             dayIndex < daysInHijriMonth) {
+//                                           final currentDate = DateTime(
+//                                             firstGregorianDate.year,
+//                                             firstGregorianDate.month,
+//                                             firstGregorianDate.day + dayIndex,
+//                                           );
+//                                           final dayEvents = eventController
+//                                               .events
+//                                               .where((datum) =>
+//                                                   DateUtils.isSameDay(
+//                                                       datum.eventDate,
+//                                                       currentDate))
+//                                               .toList();
+//                                           weekEvents.add(dayEvents);
+//                                         } else {
+//                                           weekEvents.add([]);
+//                                         }
+//                                       }
+
+//                                       double weekHeight =
+//                                           _calculateWeekHeight(weekEvents);
+
+//                                       return Container(
+//                                         height: weekHeight,
+//                                         padding: const EdgeInsets.symmetric(
+//                                             horizontal: 12, vertical: 4),
+//                                         child: Row(
+//                                           children: week
+//                                               .map((dayWidget) =>
+//                                                   Expanded(child: dayWidget))
+//                                               .toList(),
+//                                         ),
+//                                       );
+//                                     }).toList(),
+//                                   ),
+//                                 ],
+//                               ),
+//                             );
+//                           },
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 );
+//               }),
+//             ),
+//           );
+//         },
+//       ),
+//     );
+//   }
+// }
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -658,57 +824,103 @@ class _StackedCalendarState extends State<StackedCalendar>
   final GlobalKey _monthKey = GlobalKey();
   double _monthHeight = 300.0;
 
-  // Animation controllers for flower opening effect
-  late AnimationController _fadeController;
-  late AnimationController _scaleController;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
+  // Enhanced animation controllers
+  late AnimationController _loadingController;
+  late AnimationController _contentController;
+  late AnimationController _shimmerController;
 
-  // Track if initial positioning is done
+  // Enhanced animations
+  late Animation<double> _loadingOpacity;
+  late Animation<double> _contentOpacity;
+  late Animation<double> _contentScale;
+  late Animation<double> _shimmerAnimation;
+
+  // Loading state management
+  bool _isLoading = true;
   bool _isInitialPositionSet = false;
 
   @override
   void initState() {
     super.initState();
+    _initializeAnimations();
+    _initializeControllers();
+    _startInitialization();
+  }
 
-    // Initialize animation controllers - More smooth, quick and easy
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 400),
+  void _initializeAnimations() {
+    // Loading overlay animation (fade out when content is ready)
+    _loadingController = AnimationController(
+      duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    _scaleController = AnimationController(
-      duration: const Duration(milliseconds: 350),
+
+    // Content animation (fade in and scale up)
+    _contentController = AnimationController(
+      duration: const Duration(milliseconds: 800),
       vsync: this,
     );
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
-    );
-    _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
-      CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
+    // Shimmer animation for loading skeleton
+    _shimmerController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat();
+
+    // Animation curves for smooth transitions
+    _loadingOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _loadingController, curve: Curves.easeInOut),
     );
 
-    //Initialize controllers
-    eventController = Get.put(EventController());
+    _contentOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _contentController, curve: Curves.easeOut),
+    );
 
-    // ✅ Only FIND already initialized controllers
+    _contentScale = Tween<double>(begin: 0.95, end: 1.0).animate(
+      CurvedAnimation(parent: _contentController, curve: Curves.easeOutBack),
+    );
+
+    _shimmerAnimation = Tween<double>(begin: -1.0, end: 2.0).animate(
+      CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOut),
+    );
+  }
+
+  void _initializeControllers() {
+    eventController = Get.find<EventController>();
     islamicEventsController = Get.find<IslamicEventsController>();
+    hijriAdjustmentController = Get.find<HijriAdjustmentController>();
+  }
 
-    // Initialize or find HijriAdjustmentController
-    try {
-      hijriAdjustmentController = Get.find<HijriAdjustmentController>();
-    } catch (e) {
-      hijriAdjustmentController = Get.put(HijriAdjustmentController());
-    }
+  void _startInitialization() {
+    // Start the loading animation immediately
+    _loadingController.forward();
 
-    eventController.getEvents();
-    eventController.getReminders();
-    // Set initial position and start flower opening animation
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _calculateMonthHeight();
-      _setInitialScrollPositionSilently();
-      _startFlowerOpeningAnimation();
+    // Defer heavy operations to next frame to avoid blocking UI
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _performHeavyInitialization();
     });
+  }
+
+  Future<void> _performHeavyInitialization() async {
+    // Add small delays between operations to keep UI responsive
+    await Future.delayed(const Duration(milliseconds: 50));
+    _calculateMonthHeight();
+
+    await Future.delayed(const Duration(milliseconds: 50));
+    _setInitialScrollPositionSilently();
+
+    await Future.delayed(const Duration(milliseconds: 100));
+    _showContent();
+  }
+
+  void _showContent() {
+    setState(() {
+      _isLoading = false;
+    });
+
+    // Start content animations
+    _contentController.forward();
+    _loadingController.reverse();
+    _shimmerController.stop();
   }
 
   // This method sets the initial scroll position silently (without any visual jump)
@@ -735,31 +947,23 @@ class _StackedCalendarState extends State<StackedCalendar>
     }
   }
 
-  // Start the flower opening animation - More smooth and quick
-  void _startFlowerOpeningAnimation() {
-    // Start both animations almost simultaneously for smoother effect
-    _scaleController.forward();
-    Future.delayed(const Duration(milliseconds: 50), () {
-      _fadeController.forward();
-    });
-  }
-
   @override
   void dispose() {
-    // Clear the target values when leaving the screen
-    controller.clearTargetHijriDate();
     _scrollController.dispose();
-    _fadeController.dispose();
-    _scaleController.dispose();
+    _loadingController.dispose();
+    _contentController.dispose();
+    _shimmerController.dispose();
     super.dispose();
   }
 
-  // Helper method to get adjusted Hijri date with offset - MADE REACTIVE
+  // Updated helper method to get adjusted Hijri date with proper offset handling
   HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
-    // This now reactively gets the current offset from the controller
-    final offset = hijriAdjustmentController.offset; // This is reactive!
-    final adjustedDate = gregorianDate.add(Duration(days: offset));
-    return HijriCalendar.fromDate(adjustedDate);
+    final offset = hijriAdjustmentController.offset;
+
+    // Simply adjust the Gregorian date and convert to Hijri
+    // This approach maintains the calendar structure while showing adjusted dates
+    final adjustedGregorianDate = gregorianDate.add(Duration(days: offset));
+    return HijriCalendar.fromDate(adjustedGregorianDate);
   }
 
   // Helper method to get the original Hijri date for month boundary checks
@@ -794,47 +998,6 @@ class _StackedCalendarState extends State<StackedCalendar>
       transition: Transition.rightToLeft,
       duration: const Duration(milliseconds: 300),
     );
-  }
-
-  void _scrollToTargetMonth() {
-    int targetMonthIndex;
-
-    // Get target values from controller
-    final targetHijriYear = controller.targetHijriYear.value;
-    final targetHijriMonth = controller.targetHijriMonth.value;
-
-    // If we have a target month/year from the controller, scroll to that
-    if (targetHijriMonth != null && targetHijriYear != null) {
-      targetMonthIndex = controller.monthList.indexWhere((date) {
-        final hijri = _getAdjustedHijriDate(date); // Use adjusted date
-        return hijri.hMonth == targetHijriMonth &&
-            hijri.hYear == targetHijriYear;
-      });
-    } else {
-      // OTHERWISE SCROLL TO CURRENT ISLAMIC MONTH (FIXED)
-      final currentHijriDate = HijriCalendar.now();
-      final adjustedCurrentHijri = _getAdjustedHijriDate(DateTime.now());
-
-      targetMonthIndex = controller.monthList.indexWhere((date) {
-        final hijri = _getAdjustedHijriDate(date);
-        return hijri.hMonth == adjustedCurrentHijri.hMonth &&
-            hijri.hYear == adjustedCurrentHijri.hYear;
-      });
-    }
-
-    if (targetMonthIndex != -1) {
-      // Add a small delay to ensure the layout is fully built
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (_scrollController.hasClients) {
-          final position = targetMonthIndex * _monthHeight;
-          _scrollController.animateTo(
-            position,
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeInOut,
-          );
-        }
-      });
-    }
   }
 
   // Helper function to get color based on event type
@@ -891,7 +1054,97 @@ class _StackedCalendarState extends State<StackedCalendar>
         : minHeight;
   }
 
-  List<List<Widget>> _buildCalendarWeeks(
+  // Loading skeleton widget
+  Widget _buildLoadingSkeleton() {
+    return AnimatedBuilder(
+      animation: _shimmerAnimation,
+      builder: (context, child) {
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-1.0, 0.0),
+              end: Alignment(1.0, 0.0),
+              colors: [
+                Colors.grey[300]!,
+                Colors.grey[100]!,
+                Colors.grey[300]!,
+              ],
+              stops: [
+                _shimmerAnimation.value - 0.3,
+                _shimmerAnimation.value,
+                _shimmerAnimation.value + 0.3,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildLoadingOverlay() {
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // Loading header skeleton
+            Container(
+              height: 60,
+              child: _buildLoadingSkeleton(),
+            ),
+            const SizedBox(height: 20),
+
+            // Loading calendar skeleton
+            Expanded(
+              child: ListView.builder(
+                itemCount: 3,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 24.0),
+                    child: Column(
+                      children: [
+                        // Month header skeleton
+                        Container(
+                          height: 30,
+                          margin: const EdgeInsets.only(bottom: 16),
+                          child: _buildLoadingSkeleton(),
+                        ),
+
+                        // Calendar grid skeleton
+                        ...List.generate(
+                          6,
+                          (weekIndex) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: Row(
+                              children: List.generate(
+                                7,
+                                (dayIndex) => Expanded(
+                                  child: Container(
+                                    height: 40,
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 2),
+                                    child: _buildLoadingSkeleton(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+/*  List<List<Widget>> _buildCalendarWeeks(
     DateTime firstGregorianDate,
     int daysInHijriMonth,
     int firstWeekday,
@@ -925,180 +1178,185 @@ class _StackedCalendarState extends State<StackedCalendar>
           originalCurrentHijri.hYear != originalHijri.hYear) {
         currentWeek.add(const SizedBox());
       } else {
-        final dayEvents = eventController.events
-            .where((datum) => DateUtils.isSameDay(datum.eventDate, currentDate))
-            .toList();
-        // ✅ Reminder events
-        final dayReminders = eventController.reminders
-            .where(
-                (reminder) => DateUtils.isSameDay(reminder.date, currentDate))
-            .toList();
-        // ✅ Islamic (Hijri) events
-        final islamicEvent = islamicEventsController.getEvent(
-          adjustedCurrentHijri.hDay,
-          adjustedCurrentHijri.hMonth,
-        );
-
         currentWeek.add(
-          GestureDetector(
-            onTap: () {
-              final dayReminders = eventController.reminders
-                  .where((reminder) =>
-                      DateUtils.isSameDay(reminder.date, currentDate))
-                  .toList();
+          Obx(() {
+            final dayEvents = eventController.events
+                .where((datum) =>
+                    DateUtils.isSameDay(datum.eventDate, currentDate))
+                .toList();
+            // ✅ Reminder events
+            final dayReminders = eventController.reminders
+                .where((reminder) =>
+                    DateUtils.isSameDay(reminder.date, currentDate))
+                .toList();
+            // ✅ Islamic (Hijri) events
+            final islamicEvent = islamicEventsController.getEvent(
+              adjustedCurrentHijri.hDay,
+              adjustedCurrentHijri.hMonth,
+            );
 
-              if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
-                _navigateToCompactCalendar(currentDate);
-              } else if (islamicEvent != null) {
-                Get.to(() => EventDetailsScreen(
-                      hijriEvent: islamicEvent,
-                      eventColor: Colors.green,
-                    ));
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: isToday ? TColors.primary : null,
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3.0),
-                          child: Obx(() => Text(
-                                displayService.isIslamicPrimary
-                                    ? '${_getAdjustedHijriDate(currentDate).hDay}'
-                                    : '${currentDate.day}',
-                                style: TextStyle(
-                                  color: isToday ? TColors.white : null,
-                                  fontSize: 14,
-                                  fontFamily: 'PublicSans',
-                                  // 🔥 Bold text if Islamic event exists
-                                  fontWeight: islamicEvent != null
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                ),
-                              )),
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Obx(() => Text(
-                            displayService.isIslamicPrimary
-                                ? '${currentDate.day}'
-                                : '${_getAdjustedHijriDate(currentDate).hDay}',
-                            style: const TextStyle(
-                              fontFamily: 'PublicSans',
-                              fontSize: 10,
-                              color: Colors.grey,
-                            ),
-                          )),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
+            return GestureDetector(
+              onTap: () {
+                final dayReminders = eventController.reminders
+                    .where((reminder) =>
+                        DateUtils.isSameDay(reminder.date, currentDate))
+                    .toList();
 
-                  // 🔥 Events display - App events (stacked) + Islamic event indicator
-                  if (dayEvents.isNotEmpty ||
-                      islamicEvent != null ||
-                      dayReminders.isNotEmpty)
-                    Column(
+                if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
+                  _navigateToCompactCalendar(currentDate);
+                } else if (islamicEvent != null) {
+                  Get.to(() => EventDetailsScreen(
+                        hijriEvent: islamicEvent,
+                        eventColor: Colors.green,
+                      ));
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // App events - stacked display (existing functionality)
-                        if (dayEvents.isNotEmpty)
-                          Column(
-                            children: [
-                              ...dayEvents
-                                  .take(2) // Show first 2 events
-                                  .map(
-                                    (event) => Container(
-                                      width: 20,
-                                      decoration: BoxDecoration(
-                                        color: _getEventColor(
-                                            event.eventType ?? "N/A"),
-                                        borderRadius: BorderRadius.circular(50),
-                                      ),
-                                      height: 2,
-                                      margin: const EdgeInsets.symmetric(
-                                          vertical: 2),
-                                    ),
-                                  ),
-                              if (dayEvents.length > 2)
-                                Container(
-                                  width: 20,
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey,
-                                    borderRadius: BorderRadius.circular(50),
-                                  ),
-                                  height: 2,
-                                  margin:
-                                      const EdgeInsets.symmetric(vertical: 1),
-                                  child: Center(
-                                    child: Text(
-                                      '+${dayEvents.length - 2}',
-                                      style: const TextStyle(
-                                        fontSize: 8,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
+                        Container(
+                          decoration: BoxDecoration(
+                            color: isToday ? TColors.primary : null,
+                            borderRadius: BorderRadius.circular(50),
                           ),
-
-                        // 🔥 Islamic event indicator (green dot)
-                        if (islamicEvent != null)
-                          Container(
-                            width: 10,
-                            height: 10,
-                            margin: EdgeInsets.only(
-                              top: dayEvents.isNotEmpty
-                                  ? 4
-                                  : 0, // Add spacing if app events exist
-                            ),
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
-                            ),
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 3.0),
+                            child: Obx(() => Text(
+                                  displayService.isIslamicPrimary
+                                      ? '${_getAdjustedHijriDate(currentDate).hDay}'
+                                      : '${currentDate.day}',
+                                  style: TextStyle(
+                                    color: isToday ? TColors.white : null,
+                                    fontSize: 14,
+                                    fontFamily: 'PublicSans',
+                                    // 🔥 Bold text if Islamic event exists
+                                    fontWeight: islamicEvent != null
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                )),
                           ),
+                        ),
+                        const SizedBox(width: 2),
+                        Obx(() => Text(
+                              displayService.isIslamicPrimary
+                                  ? '${currentDate.day}'
+                                  : '${_getAdjustedHijriDate(currentDate).hDay}',
+                              style: const TextStyle(
+                                fontFamily: 'PublicSans',
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            )),
                       ],
                     ),
+                    const SizedBox(height: 2),
 
-                  // 🔥 Optional: Show Islamic event name (like in compact version)
-                  if (islamicEvent != null)
-                    Text(
-                      islamicEvent.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 8,
-                        fontFamily: 'PublicSans',
-                        color: Colors.green,
+                    // 🔥 Events display - App events (stacked) + Islamic event indicator
+                    if (dayEvents.isNotEmpty ||
+                        islamicEvent != null ||
+                        dayReminders.isNotEmpty)
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // App events - stacked display (existing functionality)
+                          if (dayEvents.isNotEmpty)
+                            Column(
+                              children: [
+                                ...dayEvents
+                                    .take(2) // Show first 2 events
+                                    .map(
+                                      (event) => Container(
+                                        width: 20,
+                                        decoration: BoxDecoration(
+                                          color: _getEventColor(
+                                              event.eventType ?? "N/A"),
+                                          borderRadius:
+                                              BorderRadius.circular(50),
+                                        ),
+                                        height: 2,
+                                        margin: const EdgeInsets.symmetric(
+                                            vertical: 2),
+                                      ),
+                                    ),
+                                if (dayEvents.length > 2)
+                                  Container(
+                                    width: 20,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey,
+                                      borderRadius: BorderRadius.circular(50),
+                                    ),
+                                    height: 2,
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 1),
+                                    child: Center(
+                                      child: Text(
+                                        '+${dayEvents.length - 2}',
+                                        style: const TextStyle(
+                                          fontSize: 8,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+
+                          // 🔥 Islamic event indicator (green dot)
+                          if (islamicEvent != null)
+                            Container(
+                              width: 10,
+                              height: 10,
+                              margin: EdgeInsets.only(
+                                top: dayEvents.isNotEmpty
+                                    ? 4
+                                    : 0, // Add spacing if app events exist
+                              ),
+                              decoration: const BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                        ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  // Reminder events (gradient dot)
-                  if (dayReminders.isNotEmpty)
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        gradient: _getReminderGradient(),
-                        shape: BoxShape.circle,
+
+                    // 🔥 Optional: Show Islamic event name (like in compact version)
+                    if (islamicEvent != null)
+                      Text(
+                        islamicEvent.title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 8,
+                          fontFamily: 'PublicSans',
+                          color: Colors.green,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                ],
+                    // Reminder events (gradient dot)
+                    if (dayReminders.isNotEmpty)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: _getReminderGradient(),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          }),
         );
       }
 
@@ -1119,6 +1377,240 @@ class _StackedCalendarState extends State<StackedCalendar>
     }
 
     return weeks;
+  } */
+
+// Updated _buildCalendarWeeks method - replace the existing method
+  List<List<Widget>> _buildCalendarWeeks(
+    DateTime firstGregorianDate,
+    int daysInHijriMonth,
+    int firstWeekday,
+    HijriCalendar originalHijri, // Use original for structure
+    HijriCalendar displayHijri, // Use adjusted for display
+  ) {
+    List<List<Widget>> weeks = [];
+    List<Widget> currentWeek = [];
+
+    // Add empty cells before first day of month
+    for (int i = 0; i < firstWeekday; i++) {
+      currentWeek.add(const SizedBox());
+    }
+
+    // Add all days of the month
+    for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
+      final currentDate = DateTime(
+        firstGregorianDate.year,
+        firstGregorianDate.month,
+        firstGregorianDate.day + dayIndex,
+      );
+
+      // Use original Hijri for month boundary check to maintain calendar structure
+      final originalCurrentHijri = _getOriginalHijriDate(currentDate);
+      // Use adjusted Hijri for display and event lookup
+      final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
+      final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+
+      // Check if the current date belongs to the original month (maintains structure)
+      if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
+          originalCurrentHijri.hYear != originalHijri.hYear) {
+        currentWeek.add(const SizedBox());
+      } else {
+        currentWeek.add(
+          Obx(() {
+            final dayEvents = eventController.events
+                .where((datum) =>
+                    DateUtils.isSameDay(datum.eventDate, currentDate))
+                .toList();
+
+            final dayReminders = eventController.reminders
+                .where((reminder) =>
+                    DateUtils.isSameDay(reminder.date, currentDate))
+                .toList();
+
+            // Use adjusted Hijri date for Islamic events lookup
+            final islamicEvent = islamicEventsController.getEvent(
+              adjustedCurrentHijri.hDay,
+              adjustedCurrentHijri.hMonth,
+            );
+
+            return GestureDetector(
+              onTap: () {
+                final dayReminders = eventController.reminders
+                    .where((reminder) =>
+                        DateUtils.isSameDay(reminder.date, currentDate))
+                    .toList();
+
+                if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
+                  _navigateToCompactCalendar(currentDate);
+                } else if (islamicEvent != null) {
+                  Get.to(() => EventDetailsScreen(
+                        hijriEvent: islamicEvent,
+                        eventColor: Colors.green,
+                      ));
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Date display - WRAPPED IN OBX FOR REACTIVE UPDATES
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: isToday ? TColors.primary : null,
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 3.0),
+                            child: Obx(() => Text(
+                                  displayService.isIslamicPrimary
+                                      ? '${_getAdjustedHijriDate(currentDate).hDay}'
+                                      : '${currentDate.day}',
+                                  style: TextStyle(
+                                    color: isToday ? TColors.white : null,
+                                    fontSize: 14,
+                                    fontFamily: 'PublicSans',
+                                    // 🔥 Bold text if Islamic event exists
+                                    fontWeight: islamicEvent != null
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                )),
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Obx(() => Text(
+                              displayService.isIslamicPrimary
+                                  ? '${currentDate.day}'
+                                  : '${_getAdjustedHijriDate(currentDate).hDay}',
+                              style: const TextStyle(
+                                fontFamily: 'PublicSans',
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            )),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+
+                    // 🔥 Events display - App events (stacked) + Islamic event indicator
+                    if (dayEvents.isNotEmpty ||
+                        islamicEvent != null ||
+                        dayReminders.isNotEmpty)
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // App events - stacked display (existing functionality)
+                          if (dayEvents.isNotEmpty)
+                            Column(
+                              children: [
+                                ...dayEvents
+                                    .take(2) // Show first 2 events
+                                    .map(
+                                      (event) => Container(
+                                        width: 20,
+                                        decoration: BoxDecoration(
+                                          color: _getEventColor(
+                                              event.eventType ?? "N/A"),
+                                          borderRadius:
+                                              BorderRadius.circular(50),
+                                        ),
+                                        height: 2,
+                                        margin: const EdgeInsets.symmetric(
+                                            vertical: 2),
+                                      ),
+                                    ),
+                                if (dayEvents.length > 2)
+                                  Container(
+                                    width: 20,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey,
+                                      borderRadius: BorderRadius.circular(50),
+                                    ),
+                                    height: 2,
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 1),
+                                    child: Center(
+                                      child: Text(
+                                        '+${dayEvents.length - 2}',
+                                        style: const TextStyle(
+                                          fontSize: 8,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+
+                          // 🔥 Islamic event indicator (green dot)
+                          if (islamicEvent != null)
+                            Container(
+                              width: 10,
+                              height: 10,
+                              margin: EdgeInsets.only(
+                                top: dayEvents.isNotEmpty
+                                    ? 4
+                                    : 0, // Add spacing if app events exist
+                              ),
+                              decoration: const BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                        ],
+                      ),
+
+                    // 🔥 Optional: Show Islamic event name (like in compact version)
+                    if (islamicEvent != null)
+                      Text(
+                        islamicEvent.title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 8,
+                          fontFamily: 'PublicSans',
+                          color: Colors.green,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    // Reminder events (gradient dot)
+                    if (dayReminders.isNotEmpty)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: _getReminderGradient(),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        );
+      }
+
+      if (currentWeek.length == 7) {
+        weeks.add([...currentWeek]);
+        currentWeek.clear();
+      }
+    }
+
+    if (currentWeek.isNotEmpty) {
+      while (currentWeek.length < 7) {
+        currentWeek.add(const SizedBox());
+      }
+      weeks.add(currentWeek);
+    }
+
+    return weeks;
   }
 
   @override
@@ -1127,7 +1619,7 @@ class _StackedCalendarState extends State<StackedCalendar>
       appBar: CustomAppBar(
         title: controller.targetHijriYear.value != null
             ? "${controller.targetHijriYear.value}"
-            : "1447", // Show target year if available
+            : "1447",
         showLeading: true,
         showSearch: true,
         onLeadingTap: () {
@@ -1138,273 +1630,292 @@ class _StackedCalendarState extends State<StackedCalendar>
           showViewTypeMenu(Get.context!);
         },
         onInfoTap: () {
-          Get.to(() => const CalendarSettingsScreen()); // Navigate to settings
+          Get.to(() => const CalendarSettingsScreen());
         },
       ),
-      // WRAP THE ENTIRE BODY IN ANIMATED BUILDER FOR FLOWER OPENING EFFECT
-      body: AnimatedBuilder(
-        animation: Listenable.merge([_fadeAnimation, _scaleAnimation]),
-        builder: (context, child) {
-          return FadeTransition(
-            opacity: _fadeAnimation,
-            child: ScaleTransition(
-              scale: _scaleAnimation,
-              child: Obx(() {
-                // This line forces the widget to rebuild when hijriAdjustmentController.offset changes
-                final currentOffset = hijriAdjustmentController.offset;
+      body: Stack(
+        children: [
+          // Main content with animations
+          AnimatedBuilder(
+            animation: Listenable.merge([_contentOpacity, _contentScale]),
+            builder: (context, child) {
+              return FadeTransition(
+                opacity: _contentOpacity,
+                child: ScaleTransition(
+                  scale: _contentScale,
+                  child: Obx(() {
+                    final currentOffset = hijriAdjustmentController.offset;
+                    final targetHijriYear = controller.targetHijriYear.value;
+                    final targetHijriMonth = controller.targetHijriMonth.value;
 
-                // Get target values from controller
-                final targetHijriYear = controller.targetHijriYear.value;
-                final targetHijriMonth = controller.targetHijriMonth.value;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10.0, vertical: 16),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: ListView.builder(
+                                controller: _scrollController,
+                                padding: const EdgeInsets.only(bottom: 40),
+                                itemCount: controller.monthList.length,
+                                itemBuilder: (context, monthIndex) {
+                                  final gregorianMonth =
+                                      controller.monthList[monthIndex];
 
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10.0, vertical: 16),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.only(bottom: 40),
-                          itemCount: controller.monthList.length,
-                          itemBuilder: (context, monthIndex) {
-                            final gregorianMonth =
-                                controller.monthList[monthIndex];
+                                  // Use adjusted Hijri date for both display and calculations
+                                  final hijriForDisplay =
+                                      _getAdjustedHijriDate(gregorianMonth);
 
-                            // For display purposes, show the adjusted Hijri month name
-                            final hijriForDisplay =
-                                _getAdjustedHijriDate(gregorianMonth);
+                                  // Create first day using the adjusted Hijri date
+                                  final firstDayOfHijriMonth = HijriCalendar()
+                                    ..hYear = hijriForDisplay.hYear
+                                    ..hMonth = hijriForDisplay.hMonth
+                                    ..hDay = 1;
 
-                            // For month boundaries, use the original calculation to ensure all dates are included
-                            final originalHijri =
-                                HijriCalendar.fromDate(gregorianMonth);
+                                  final firstGregorianDate =
+                                      firstDayOfHijriMonth.hijriToGregorian(
+                                          firstDayOfHijriMonth.hYear,
+                                          firstDayOfHijriMonth.hMonth,
+                                          firstDayOfHijriMonth.hDay);
 
-                            // Check if this is the target month (for highlighting)
-                            final isTargetMonth =
-                                false; // You can implement this logic if needed
+                                  // Create last day using the adjusted Hijri date
+                                  final lastDayOfHijriMonth = HijriCalendar()
+                                    ..hYear = hijriForDisplay.hYear
+                                    ..hMonth = hijriForDisplay.hMonth
+                                    ..hDay = hijriForDisplay.lengthOfMonth;
 
-                            // Get the first day of the original Hijri month (without offset)
-                            final firstDayOfHijriMonth = HijriCalendar()
-                              ..hYear = originalHijri.hYear
-                              ..hMonth = originalHijri.hMonth
-                              ..hDay = 1;
-                            final firstGregorianDate =
-                                firstDayOfHijriMonth.hijriToGregorian(
-                                    firstDayOfHijriMonth.hYear,
-                                    firstDayOfHijriMonth.hMonth,
-                                    firstDayOfHijriMonth.hDay);
+                                  final lastGregorianDate =
+                                      lastDayOfHijriMonth.hijriToGregorian(
+                                          lastDayOfHijriMonth.hYear,
+                                          lastDayOfHijriMonth.hMonth,
+                                          lastDayOfHijriMonth.hDay);
 
-                            // Get the last day of the original Hijri month (without offset)
-                            final lastDayOfHijriMonth = HijriCalendar()
-                              ..hYear = originalHijri.hYear
-                              ..hMonth = originalHijri.hMonth
-                              ..hDay = originalHijri.lengthOfMonth;
-                            final lastGregorianDate =
-                                lastDayOfHijriMonth.hijriToGregorian(
-                                    lastDayOfHijriMonth.hYear,
-                                    lastDayOfHijriMonth.hMonth,
-                                    lastDayOfHijriMonth.hDay);
+                                  final daysInHijriMonth = lastGregorianDate
+                                          .difference(firstGregorianDate)
+                                          .inDays +
+                                      1;
+                                  final firstWeekday =
+                                      firstGregorianDate.weekday % 7;
 
-                            // Calculate the days to show (from first to last day of Hijri month)
-                            final daysInHijriMonth = lastGregorianDate
-                                    .difference(firstGregorianDate)
-                                    .inDays +
-                                1;
-                            final firstWeekday =
-                                firstGregorianDate.weekday % 7; // Sunday=0
+                                  // Use adjusted dates for consistent month boundary handling
+                                  final calendarWeeks = _buildCalendarWeeks(
+                                    firstGregorianDate,
+                                    daysInHijriMonth,
+                                    firstWeekday,
+                                    hijriForDisplay, // Use adjusted date for month boundary checks
+                                    hijriForDisplay,
+                                  );
 
-                            // Build calendar weeks using original boundaries but adjusted display
-                            final calendarWeeks = _buildCalendarWeeks(
-                              firstGregorianDate,
-                              daysInHijriMonth,
-                              firstWeekday,
-                              originalHijri, // Use original for boundary checks
-                              hijriForDisplay, // Use adjusted for display
-                            );
-
-                            return Padding(
-                              key: monthIndex == 0 ? _monthKey : null,
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Column(
-                                children: [
-                                  // Header - Updated with new switching logic
-                                  Padding(
+                                  return Padding(
+                                    key: monthIndex == 0 ? _monthKey : null,
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 10.0),
-                                    child: Row(
+                                        vertical: 10),
+                                    child: Column(
                                       children: [
-                                        Obx(() => InkWell(
-                                              onTap: () {
-                                                displayService
-                                                    .setIslamicPrimary();
-                                              },
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: displayService
-                                                          .isIslamicPrimary
-                                                      ? TColors.grey
-                                                          .withOpacity(0.6)
-                                                      : Colors.transparent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                ),
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal: displayService
-                                                          .isIslamicPrimary
-                                                      ? 16
-                                                      : 0,
-                                                  vertical: displayService
-                                                          .isIslamicPrimary
-                                                      ? 8
-                                                      : 0,
-                                                ),
-                                                child: Text(
-                                                  hijriForDisplay
-                                                      .getLongMonthName(), // Use adjusted hijri for month name
-                                                  style: const TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: TColors.primary,
-                                                  ),
+                                        // Header
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10.0),
+                                          child: Row(
+                                            children: [
+                                              Obx(() => InkWell(
+                                                    onTap: () {
+                                                      displayService
+                                                          .setIslamicPrimary();
+                                                    },
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        color: displayService
+                                                                .isIslamicPrimary
+                                                            ? TColors.grey
+                                                                .withOpacity(
+                                                                    0.6)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(20),
+                                                      ),
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                        horizontal: displayService
+                                                                .isIslamicPrimary
+                                                            ? 16
+                                                            : 0,
+                                                        vertical: displayService
+                                                                .isIslamicPrimary
+                                                            ? 8
+                                                            : 0,
+                                                      ),
+                                                      child: Text(
+                                                        hijriForDisplay
+                                                            .getLongMonthName(),
+                                                        style: const TextStyle(
+                                                          fontSize: 18,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              TColors.primary,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  )),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                '${hijriForDisplay.hYear} AH',
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  fontFamily: 'PublicSans',
+                                                  color: TColors.darkGrey,
                                                 ),
                                               ),
-                                            )),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          '${hijriForDisplay.hYear} AH', // Use adjusted hijri for year
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontFamily: 'PublicSans',
-                                            color: TColors.darkGrey,
+                                              const Spacer(),
+                                              Obx(() => InkWell(
+                                                    onTap: () {
+                                                      displayService
+                                                          .setGregorianPrimary();
+                                                    },
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        color: displayService
+                                                                .isGregorianPrimary
+                                                            ? TColors.grey
+                                                                .withOpacity(
+                                                                    0.6)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(20),
+                                                      ),
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                        horizontal: displayService
+                                                                .isGregorianPrimary
+                                                            ? 16
+                                                            : 0,
+                                                        vertical: displayService
+                                                                .isGregorianPrimary
+                                                            ? 8
+                                                            : 0,
+                                                      ),
+                                                      child: Text(
+                                                        DateFormat('MMM yyyy')
+                                                            .format(
+                                                                gregorianMonth),
+                                                        style: const TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              TColors.primary,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  )),
+                                            ],
                                           ),
                                         ),
-                                        const Spacer(),
-                                        Obx(() => InkWell(
-                                              onTap: () {
-                                                displayService
-                                                    .setGregorianPrimary();
-                                              },
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: displayService
-                                                          .isGregorianPrimary
-                                                      ? TColors.grey
-                                                          .withOpacity(0.6)
-                                                      : Colors.transparent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                ),
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal: displayService
-                                                          .isGregorianPrimary
-                                                      ? 16
-                                                      : 0,
-                                                  vertical: displayService
-                                                          .isGregorianPrimary
-                                                      ? 8
-                                                      : 0,
-                                                ),
-                                                child: Text(
-                                                  DateFormat('MMM yyyy')
-                                                      .format(gregorianMonth),
-                                                  style: const TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: TColors.primary,
-                                                  ),
-                                                ),
-                                              ),
-                                            )),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceAround,
-                                    children: const [
-                                      'S',
-                                      'M',
-                                      'T',
-                                      'W',
-                                      'T',
-                                      'F',
-                                      'S'
-                                    ]
-                                        .map((e) => Expanded(
-                                              child: Center(
-                                                child: Text(
-                                                  e,
-                                                  style: const TextStyle(
-                                                      color: Colors.grey),
-                                                ),
-                                              ),
-                                            ))
-                                        .toList(),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  const CustomGradientLine(),
-                                  const SizedBox(height: 10),
-
-                                  // Calendar weeks with dynamic height
-                                  Column(
-                                    children: calendarWeeks.map((week) {
-                                      // Calculate events for this week to determine height
-                                      List<List<Datum>> weekEvents = [];
-                                      for (int i = 0; i < 7; i++) {
-                                        int dayIndex =
-                                            calendarWeeks.indexOf(week) * 7 +
-                                                i -
-                                                firstWeekday;
-                                        if (dayIndex >= 0 &&
-                                            dayIndex < daysInHijriMonth) {
-                                          final currentDate = DateTime(
-                                            firstGregorianDate.year,
-                                            firstGregorianDate.month,
-                                            firstGregorianDate.day + dayIndex,
-                                          );
-                                          final dayEvents = eventController
-                                              .events
-                                              .where((datum) =>
-                                                  DateUtils.isSameDay(
-                                                      datum.eventDate,
-                                                      currentDate))
-                                              .toList();
-                                          weekEvents.add(dayEvents);
-                                        } else {
-                                          weekEvents.add([]);
-                                        }
-                                      }
-
-                                      double weekHeight =
-                                          _calculateWeekHeight(weekEvents);
-
-                                      return Container(
-                                        height: weekHeight,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 4),
-                                        child: Row(
-                                          children: week
-                                              .map((dayWidget) =>
-                                                  Expanded(child: dayWidget))
+                                        const SizedBox(height: 10),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceAround,
+                                          children: const [
+                                            'S',
+                                            'M',
+                                            'T',
+                                            'W',
+                                            'T',
+                                            'F',
+                                            'S'
+                                          ]
+                                              .map((e) => Expanded(
+                                                    child: Center(
+                                                      child: Text(
+                                                        e,
+                                                        style: const TextStyle(
+                                                            color: Colors.grey),
+                                                      ),
+                                                    ),
+                                                  ))
                                               .toList(),
                                         ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                                        const SizedBox(height: 6),
+                                        const CustomGradientLine(),
+                                        const SizedBox(height: 10),
+
+                                        // Calendar weeks with dynamic height
+                                        Column(
+                                          children: calendarWeeks.map((week) {
+                                            List<List<Datum>> weekEvents = [];
+                                            for (int i = 0; i < 7; i++) {
+                                              int dayIndex =
+                                                  calendarWeeks.indexOf(week) *
+                                                          7 +
+                                                      i -
+                                                      firstWeekday;
+                                              if (dayIndex >= 0 &&
+                                                  dayIndex < daysInHijriMonth) {
+                                                final currentDate = DateTime(
+                                                  firstGregorianDate.year,
+                                                  firstGregorianDate.month,
+                                                  firstGregorianDate.day +
+                                                      dayIndex,
+                                                );
+                                                final dayEvents =
+                                                    eventController.events
+                                                        .where((datum) =>
+                                                            DateUtils.isSameDay(
+                                                                datum.eventDate,
+                                                                currentDate))
+                                                        .toList();
+                                                weekEvents.add(dayEvents);
+                                              } else {
+                                                weekEvents.add([]);
+                                              }
+                                            }
+
+                                            double weekHeight =
+                                                _calculateWeekHeight(
+                                                    weekEvents);
+
+                                            return Container(
+                                              height: weekHeight,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 4),
+                                              child: Row(
+                                                children: week
+                                                    .map((dayWidget) =>
+                                                        Expanded(
+                                                            child: dayWidget))
+                                                    .toList(),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              }),
+                    );
+                  }),
+                ),
+              );
+            },
+          ),
+
+          // Loading overlay
+          if (_isLoading)
+            FadeTransition(
+              opacity: _loadingOpacity,
+              child: _buildLoadingOverlay(),
             ),
-          );
-        },
+        ],
       ),
     );
   }
