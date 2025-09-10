@@ -21,12 +21,23 @@ class SettingsController extends GetxController {
 
   var asrMethod = 0.obs;
 
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   _loadAsrMethod();
+  //   _loadLocation();
+  //   _loadConvention(); // ✅ load convention from prefs
+  // }
   @override
   void onInit() {
     super.onInit();
-    _loadAsrMethod();
-    _loadLocation();
-    _loadConvention(); // ✅ load convention from prefs
+
+    // Defer reactive updates until after first frame
+    Future.delayed(Duration.zero, () {
+      _loadAsrMethod();
+      _loadLocation();
+      _loadConvention();
+    });
   }
 
   Future<void> _loadAsrMethod() async {
@@ -127,12 +138,27 @@ class PrayerSettingScreen extends StatelessWidget {
                 leading: TIconSvg.buildSvgPicture(
                     src: 'assets/icons/map_marker.svg', height: 24, width: 24),
                 title: const Text("Location"),
-                subtitle: Text(controller.location.value),
-                onTap: () {
-                  // Navigate to location picker screen
-                  controller._loadLocation();
+                subtitle: Obx(() => Text(controller.location.value)),
+                onTap: () async {
+                  // Show Material loader dialog
+                  Get.dialog(
+                    const Center(
+                      child: CircularProgressIndicator(color: TColors.primary),
+                    ),
+                    barrierDismissible: false,
+                  );
+
+                  // Wait 2 seconds
+                  await Future.delayed(const Duration(seconds: 2));
+
+                  // Fetch new location
+                  await controller._loadLocation();
+
+                  // Close loader
+                  Get.back();
                 },
               ),
+
               ListTile(
                 leading: TIconSvg.buildSvgPicture(
                     src: 'assets/icons/prayerTimeConventions.svg'),

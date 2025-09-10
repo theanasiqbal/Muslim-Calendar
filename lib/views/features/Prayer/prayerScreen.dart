@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
@@ -86,7 +87,7 @@ class PrayerScreen extends StatelessWidget {
                               color: TColors.white,
                             ),
                             onPressed: () {
-                              controller.initPrayerData();
+                              //controller.initPrayerData();
                             },
                             label: Text(
                               controller.locationName.value,
@@ -127,14 +128,14 @@ class PrayerScreen extends StatelessWidget {
                                   ),
                                 )),
                             const SizedBox(height: 4),
-                            Obx(() => Text(
-                                  controller.gregorianDate.value,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 14,
-                                  ),
-                                )),
+                            Text(
+                              DateFormat('d MMMM,yyyy').format(DateTime.now()),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 14,
+                              ),
+                            )
                           ],
                         ),
                       ),

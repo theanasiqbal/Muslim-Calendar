@@ -90,6 +90,66 @@ class _CompactCalendarState extends State<CompactCalendar> {
     super.dispose();
   }
 
+  // Helper method to get original Hijri date for month boundary checks
+  HijriCalendar _getOriginalHijriDate(DateTime gregorianDate) {
+    return HijriCalendar.fromDate(gregorianDate);
+  }
+
+// Get events for a specific date using Hijri-based matching
+  List<Datum> _getEventsForDate(DateTime date) {
+    final adjustedDateHijri = _getAdjustedHijriDate(date);
+
+    return events.where((event) {
+      if (event.eventDate == null) return false;
+
+      // Compare using Hijri dates to maintain consistency with offset logic
+      final eventHijri = _getOriginalHijriDate(event.eventDate!);
+      return eventHijri.hDay == adjustedDateHijri.hDay &&
+          eventHijri.hMonth == adjustedDateHijri.hMonth &&
+          eventHijri.hYear == adjustedDateHijri.hYear;
+    }).toList();
+  }
+
+// Get reminders for a specific date using Hijri-based matching
+  List<DatumForRemainders> _getRemindersForDate(DateTime date) {
+    final adjustedDateHijri = _getAdjustedHijriDate(date);
+
+    return reminders.where((reminder) {
+      if (reminder.date == null) return false;
+
+      // Compare using Hijri dates to maintain consistency with offset logic
+      final reminderHijri = _getOriginalHijriDate(reminder.date!);
+      return reminderHijri.hDay == adjustedDateHijri.hDay &&
+          reminderHijri.hMonth == adjustedDateHijri.hMonth &&
+          reminderHijri.hYear == adjustedDateHijri.hYear;
+    }).toList();
+  }
+
+// Also need to update the month dates calculation to use consistent logic
+  List<DateTime> _getMonthDates(DateTime baseDate) {
+    // Use the ORIGINAL Hijri date for month structure (not adjusted)
+    final originalHijri = _getOriginalHijriDate(baseDate);
+    final firstDayOfHijriMonth = HijriCalendar()
+      ..hYear = originalHijri.hYear
+      ..hMonth = originalHijri.hMonth
+      ..hDay = 1;
+
+    final firstGregorianDate = firstDayOfHijriMonth.hijriToGregorian(
+        firstDayOfHijriMonth.hYear,
+        firstDayOfHijriMonth.hMonth,
+        firstDayOfHijriMonth.hDay);
+
+    List<DateTime> dates = [];
+    for (int i = 0; i < originalHijri.lengthOfMonth; i++) {
+      dates.add(DateTime(
+        firstGregorianDate.year,
+        firstGregorianDate.month,
+        firstGregorianDate.day + i,
+      ));
+    }
+    return dates;
+  }
+
   // Helper method to get adjusted Hijri date with offset
   HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
     final offset = hijriAdjustmentController.offset;
@@ -154,44 +214,44 @@ class _CompactCalendarState extends State<CompactCalendar> {
   }
 
   // Get all dates in the current Hijri month
-  List<DateTime> _getMonthDates(DateTime baseDate) {
-    final hijri = _getAdjustedHijriDate(baseDate);
-    final firstDayOfHijriMonth = HijriCalendar()
-      ..hYear = hijri.hYear
-      ..hMonth = hijri.hMonth
-      ..hDay = 1;
+  // List<DateTime> _getMonthDates(DateTime baseDate) {
+  //   final hijri = _getAdjustedHijriDate(baseDate);
+  //   final firstDayOfHijriMonth = HijriCalendar()
+  //     ..hYear = hijri.hYear
+  //     ..hMonth = hijri.hMonth
+  //     ..hDay = 1;
 
-    final firstGregorianDate = firstDayOfHijriMonth.hijriToGregorian(
-        firstDayOfHijriMonth.hYear,
-        firstDayOfHijriMonth.hMonth,
-        firstDayOfHijriMonth.hDay);
+  //   final firstGregorianDate = firstDayOfHijriMonth.hijriToGregorian(
+  //       firstDayOfHijriMonth.hYear,
+  //       firstDayOfHijriMonth.hMonth,
+  //       firstDayOfHijriMonth.hDay);
 
-    List<DateTime> dates = [];
-    for (int i = 0; i < hijri.lengthOfMonth; i++) {
-      dates.add(DateTime(
-        firstGregorianDate.year,
-        firstGregorianDate.month,
-        firstGregorianDate.day + i,
-      ));
-    }
-    return dates;
-  }
+  //   List<DateTime> dates = [];
+  //   for (int i = 0; i < hijri.lengthOfMonth; i++) {
+  //     dates.add(DateTime(
+  //       firstGregorianDate.year,
+  //       firstGregorianDate.month,
+  //       firstGregorianDate.day + i,
+  //     ));
+  //   }
+  //   return dates;
+  // }
 
-  // Get events for a specific date
-  List<Datum> _getEventsForDate(DateTime date) {
-    return events.where((event) {
-      if (event.eventDate == null) return false;
-      return DateUtils.isSameDay(event.eventDate!, date);
-    }).toList();
-  }
+  // // Get events for a specific date
+  // List<Datum> _getEventsForDate(DateTime date) {
+  //   return events.where((event) {
+  //     if (event.eventDate == null) return false;
+  //     return DateUtils.isSameDay(event.eventDate!, date);
+  //   }).toList();
+  // }
 
-  // Get reminders for a specific date - NEW METHOD
-  List<DatumForRemainders> _getRemindersForDate(DateTime date) {
-    return reminders.where((reminder) {
-      if (reminder.date == null) return false;
-      return DateUtils.isSameDay(reminder.date!, date);
-    }).toList();
-  }
+  // // Get reminders for a specific date - NEW METHOD
+  // List<DatumForRemainders> _getRemindersForDate(DateTime date) {
+  //   return reminders.where((reminder) {
+  //     if (reminder.date == null) return false;
+  //     return DateUtils.isSameDay(reminder.date!, date);
+  //   }).toList();
+  // }
 
   // Get all-day events for the current date
   List<Datum> _getAllDayEvents(DateTime date) {

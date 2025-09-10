@@ -1,4 +1,3 @@
-// In lib/common/widgets/event/_showEventBottomSheet.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -8,6 +7,7 @@ import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/models/events/getReminderResponseModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/helpers/time_util.dart';
+import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_controller.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 /// Reusable function to show events and reminders in a bottom sheet
@@ -17,11 +17,40 @@ void showEventBottomSheet(
   List<Datum> events,
   List<DatumForRemainders> reminders,
 ) {
-  // Filter events and reminders for the selected date
-  final dayEvents =
-      events.where((e) => DateUtils.isSameDay(e.eventDate, date)).toList();
-  final dayReminders =
-      reminders.where((r) => DateUtils.isSameDay(r.date, date)).toList();
+  // Get the hijri adjustment controller
+  final hijriAdjustmentController = Get.find<HijriAdjustmentController>();
+
+  // Helper methods for consistent offset handling
+  HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
+    final offset = hijriAdjustmentController.offset;
+    final adjustedDate = gregorianDate.add(Duration(days: offset));
+    return HijriCalendar.fromDate(adjustedDate);
+  }
+
+  HijriCalendar _getOriginalHijriDate(DateTime gregorianDate) {
+    return HijriCalendar.fromDate(gregorianDate);
+  }
+
+  // Get the adjusted Hijri date for the selected date (what's displayed in calendar)
+  final adjustedDateHijri = _getAdjustedHijriDate(date);
+
+  // Filter events using Hijri-based comparison (same logic as CompactCalendar)
+  final dayEvents = events.where((event) {
+    if (event.eventDate == null) return false;
+    final eventHijri = _getOriginalHijriDate(event.eventDate!);
+    return eventHijri.hDay == adjustedDateHijri.hDay &&
+        eventHijri.hMonth == adjustedDateHijri.hMonth &&
+        eventHijri.hYear == adjustedDateHijri.hYear;
+  }).toList();
+
+  // Filter reminders using Hijri-based comparison (same logic as CompactCalendar)
+  final dayReminders = reminders.where((reminder) {
+    if (reminder.date == null) return false;
+    final reminderHijri = _getOriginalHijriDate(reminder.date!);
+    return reminderHijri.hDay == adjustedDateHijri.hDay &&
+        reminderHijri.hMonth == adjustedDateHijri.hMonth &&
+        reminderHijri.hYear == adjustedDateHijri.hYear;
+  }).toList();
 
   // Combine and sort events and reminders by time
   final List<dynamic> allDayItems = [...dayEvents, ...dayReminders];
@@ -31,7 +60,8 @@ void showEventBottomSheet(
     return TimeUtils.compareTimes(timeA, timeB);
   });
 
-  final hijriDate = HijriCalendar.fromDate(date);
+  // Use the adjusted Hijri date for display (shows the same date as calendar)
+  final hijriDate = adjustedDateHijri;
 
   String _getOrdinalSuffix(int day) {
     if (day >= 11 && day <= 13) return 'th';
