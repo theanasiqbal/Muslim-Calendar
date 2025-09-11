@@ -7,9 +7,7 @@ import 'package:muslim_calendar/controllers/features/event_controller/eventContr
 import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
-import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import '../../../common/widgets/custom_app_bar.dart';
-import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';

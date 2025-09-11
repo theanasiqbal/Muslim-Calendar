@@ -53,8 +53,8 @@ class SettingsController extends GetxController {
   }
 
   Future<void> _loadLocation() async {
-    final prayerController = Get.find<PrayerController>();
-    prayerController.initPrayerData();
+    // final prayerController = Get.find<PrayerController>();
+    // prayerController.initPrayerData();
     if (UserPreferencesUtils.hasStoredLocation) {
       final city = UserPreferencesUtils.city;
       location.value = city ?? "Unknown";
@@ -148,8 +148,9 @@ class PrayerSettingScreen extends StatelessWidget {
                     barrierDismissible: false,
                   );
 
-                  // Wait 2 seconds
-                  await Future.delayed(const Duration(seconds: 2));
+                  // 👇 Only here fetch new location + update prayers
+                  final prayerController = Get.find<PrayerController>();
+                  await prayerController.initPrayerData();
 
                   // Fetch new location
                   await controller._loadLocation();

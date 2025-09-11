@@ -5,9 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
 import 'package:muslim_calendar/controllers/features/event_controller/eventController.dart';
 import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
-import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
-import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
@@ -342,6 +340,227 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
     );
   }
 
+  // List<List<Widget>> _buildCalendarWeeks(
+  //   DateTime firstGregorianDate,
+  //   int daysInHijriMonth,
+  //   int firstWeekday,
+  //   HijriCalendar originalHijri, // For boundary checks
+  //   HijriCalendar displayHijri, // For display (adjusted with offset)
+  // ) {
+  //   List<List<Widget>> weeks = [];
+  //   List<Widget> currentWeek = [];
+
+  //   // Add empty cells before the first day of the month
+  //   for (int i = 0; i < firstWeekday; i++) {
+  //     currentWeek.add(const SizedBox());
+  //   }
+
+  //   // Add all days of the month
+  //   for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
+  //     final currentDate = DateTime(
+  //       firstGregorianDate.year,
+  //       firstGregorianDate.month,
+  //       firstGregorianDate.day + dayIndex,
+  //     );
+
+  //     // ✅ Use original Hijri for structure
+  //     final originalCurrentHijri = _getOriginalHijriDate(currentDate);
+  //     // ✅ Use adjusted Hijri for display
+  //     final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
+  //     final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+
+  //     // Skip if outside original Hijri month
+  //     if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
+  //         originalCurrentHijri.hYear != originalHijri.hYear) {
+  //       currentWeek.add(const SizedBox());
+  //     } else {
+  //       final dayEvents = eventController.events.where((datum) {
+  //         // Calculate what Islamic date this event was originally on
+  //         final originalHijriDate = _getOriginalHijriDate(datum.eventDate!);
+
+  //         // Check if the current calendar day shows the same Islamic date
+  //         final currentHijriDate = _getAdjustedHijriDate(currentDate);
+
+  //         return originalHijriDate.hDay == currentHijriDate.hDay &&
+  //             originalHijriDate.hMonth == currentHijriDate.hMonth &&
+  //             originalHijriDate.hYear == currentHijriDate.hYear;
+  //       }).toList();
+
+  //       final dayReminders = eventController.reminders.where((reminder) {
+  //         // Same logic for reminders
+  //         final originalHijriDate = _getOriginalHijriDate(reminder.date!);
+  //         final currentHijriDate = _getAdjustedHijriDate(currentDate);
+
+  //         return originalHijriDate.hDay == currentHijriDate.hDay &&
+  //             originalHijriDate.hMonth == currentHijriDate.hMonth &&
+  //             originalHijriDate.hYear == currentHijriDate.hYear;
+  //       }).toList();
+
+  //       final islamicEvent = islamicEventsController.getEvent(
+  //         adjustedCurrentHijri.hDay,
+  //         adjustedCurrentHijri.hMonth,
+  //       );
+
+  //       currentWeek.add(
+  //         GestureDetector(
+  //           onTap: () {
+  //             if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
+  //               // ✅ Show combined bottom sheet
+  //               showEventBottomSheet(
+  //                 context,
+  //                 currentDate,
+  //                 eventController.events,
+  //                 eventController.reminders,
+  //               );
+  //             } else if (islamicEvent != null) {
+  //               // ✅ Navigate to Hijri Event details
+  //               Get.to(() => EventDetailsScreen(
+  //                     hijriEvent: islamicEvent,
+  //                     eventColor: Colors.green,
+  //                   ));
+  //             }
+  //           },
+  //           child: Container(
+  //             padding: const EdgeInsets.all(2),
+  //             child: Column(
+  //               mainAxisAlignment: MainAxisAlignment.start,
+  //               crossAxisAlignment: CrossAxisAlignment.center,
+  //               children: [
+  //                 // Date display
+  //                 Row(
+  //                   mainAxisAlignment: MainAxisAlignment.center,
+  //                   crossAxisAlignment: CrossAxisAlignment.end,
+  //                   children: [
+  //                     Container(
+  //                       decoration: BoxDecoration(
+  //                         color: isToday ? TColors.primary : null,
+  //                         borderRadius: BorderRadius.circular(50),
+  //                       ),
+  //                       child: Padding(
+  //                         padding: const EdgeInsets.symmetric(horizontal: 3.0),
+  //                         child: Obx(() => Text(
+  //                               displayService.isIslamicPrimary
+  //                                   ? '${adjustedCurrentHijri.hDay}'
+  //                                   : '${currentDate.day}',
+  //                               style: TextStyle(
+  //                                 color: isToday ? TColors.white : null,
+  //                                 fontSize: 14,
+  //                                 fontFamily: 'PublicSans',
+  //                                 fontWeight: islamicEvent != null
+  //                                     ? FontWeight.bold
+  //                                     : FontWeight.normal,
+  //                               ),
+  //                             )),
+  //                       ),
+  //                     ),
+  //                     const SizedBox(width: 2),
+  //                     Obx(() => Text(
+  //                           displayService.isIslamicPrimary
+  //                               ? '${currentDate.day}'
+  //                               : '${adjustedCurrentHijri.hDay}',
+  //                           style: const TextStyle(
+  //                             fontFamily: 'PublicSans',
+  //                             fontSize: 10,
+  //                             color: Colors.grey,
+  //                           ),
+  //                         )),
+  //                   ],
+  //                 ),
+  //                 const SizedBox(height: 2),
+
+  //                 // 🔥 Events display - Horizontal bars + Islamic event indicator
+  //                 if (dayEvents.isNotEmpty ||
+  //                     islamicEvent != null ||
+  //                     dayReminders.isNotEmpty)
+  //                   Column(
+  //                     children: [
+  //                       // App events as horizontal bars
+  //                       if (dayEvents.isNotEmpty)
+  //                         Row(
+  //                           mainAxisAlignment: MainAxisAlignment.center,
+  //                           children: dayEvents
+  //                               .map(
+  //                                 (event) => Expanded(
+  //                                   child: Container(
+  //                                     decoration: BoxDecoration(
+  //                                       color: _getEventColor(
+  //                                           event.eventType ?? "N/A"),
+  //                                       borderRadius: BorderRadius.circular(50),
+  //                                     ),
+  //                                     height: 5,
+  //                                     margin: const EdgeInsets.symmetric(
+  //                                         horizontal: 1, vertical: 4),
+  //                                   ),
+  //                                 ),
+  //                               )
+  //                               .toList(),
+  //                         ),
+
+  //                       // Islamic event indicator (green dot)
+  //                       if (islamicEvent != null)
+  //                         Container(
+  //                           width: 10,
+  //                           height: 10,
+  //                           decoration: const BoxDecoration(
+  //                             color: Colors.green,
+  //                             shape: BoxShape.circle,
+  //                           ),
+  //                         ),
+  //                     ],
+  //                   ),
+
+  //                 // Islamic event title (small text below)
+  //                 if (islamicEvent != null)
+  //                   Text(
+  //                     islamicEvent.title,
+  //                     textAlign: TextAlign.center,
+  //                     style: const TextStyle(
+  //                       fontSize: 6,
+  //                       fontFamily: 'PublicSans',
+  //                       color: Colors.green,
+  //                       fontWeight: FontWeight.bold,
+  //                     ),
+  //                     maxLines: 1,
+  //                     overflow: TextOverflow.ellipsis,
+  //                   ),
+
+  //                 // Reminder events (gradient dot)
+  //                 if (dayReminders.isNotEmpty)
+  //                   Container(
+  //                     width: 8,
+  //                     height: 8,
+  //                     decoration: BoxDecoration(
+  //                       gradient: _getReminderGradient(),
+  //                       shape: BoxShape.circle,
+  //                     ),
+  //                   ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     }
+
+  //     // Wrap up full week
+  //     if (currentWeek.length == 7) {
+  //       weeks.add([...currentWeek]);
+  //       currentWeek.clear();
+  //     }
+  //   }
+
+  //   // Fill last week
+  //   if (currentWeek.isNotEmpty) {
+  //     while (currentWeek.length < 7) {
+  //       currentWeek.add(const SizedBox());
+  //     }
+  //     weeks.add(currentWeek);
+  //   }
+
+  //   return weeks;
+  // }
+
+  // Replace your _buildCalendarWeeks method in ListCalendarScreen with this fixed version:
+
   List<List<Widget>> _buildCalendarWeeks(
     DateTime firstGregorianDate,
     int daysInHijriMonth,
@@ -365,10 +584,8 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
         firstGregorianDate.day + dayIndex,
       );
 
-      // ✅ Use original Hijri for structure
+      // Use original Hijri for structure
       final originalCurrentHijri = _getOriginalHijriDate(currentDate);
-      // ✅ Use adjusted Hijri for display
-      final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
       final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
 
       // Skip if outside original Hijri month
@@ -376,170 +593,179 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
           originalCurrentHijri.hYear != originalHijri.hYear) {
         currentWeek.add(const SizedBox());
       } else {
-        final dayEvents = eventController.events.where((datum) {
-          // Calculate what Islamic date this event was originally on
-          final originalHijriDate = _getOriginalHijriDate(datum.eventDate!);
-
-          // Check if the current calendar day shows the same Islamic date
-          final currentHijriDate = _getAdjustedHijriDate(currentDate);
-
-          return originalHijriDate.hDay == currentHijriDate.hDay &&
-              originalHijriDate.hMonth == currentHijriDate.hMonth &&
-              originalHijriDate.hYear == currentHijriDate.hYear;
-        }).toList();
-
-        final dayReminders = eventController.reminders.where((reminder) {
-          // Same logic for reminders
-          final originalHijriDate = _getOriginalHijriDate(reminder.date!);
-          final currentHijriDate = _getAdjustedHijriDate(currentDate);
-
-          return originalHijriDate.hDay == currentHijriDate.hDay &&
-              originalHijriDate.hMonth == currentHijriDate.hMonth &&
-              originalHijriDate.hYear == currentHijriDate.hYear;
-        }).toList();
-
-        final islamicEvent = islamicEventsController.getEvent(
-          adjustedCurrentHijri.hDay,
-          adjustedCurrentHijri.hMonth,
-        );
-
         currentWeek.add(
-          GestureDetector(
-            onTap: () {
-              if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
-                // ✅ Show combined bottom sheet
-                showEventBottomSheet(
-                  context,
-                  currentDate,
-                  eventController.events,
-                  eventController.reminders,
-                );
-              } else if (islamicEvent != null) {
-                // ✅ Navigate to Hijri Event details
-                Get.to(() => EventDetailsScreen(
-                      hijriEvent: islamicEvent,
-                      eventColor: Colors.green,
-                    ));
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Date display
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: isToday ? TColors.primary : null,
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3.0),
-                          child: Obx(() => Text(
-                                displayService.isIslamicPrimary
-                                    ? '${adjustedCurrentHijri.hDay}'
-                                    : '${currentDate.day}',
-                                style: TextStyle(
-                                  color: isToday ? TColors.white : null,
-                                  fontSize: 14,
-                                  fontFamily: 'PublicSans',
-                                  fontWeight: islamicEvent != null
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                ),
-                              )),
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Obx(() => Text(
-                            displayService.isIslamicPrimary
-                                ? '${currentDate.day}'
-                                : '${adjustedCurrentHijri.hDay}',
-                            style: const TextStyle(
-                              fontFamily: 'PublicSans',
-                              fontSize: 10,
-                              color: Colors.grey,
-                            ),
-                          )),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
+          // 🔥 WRAP EVERYTHING IN OBX FOR REACTIVITY
+          Obx(() {
+            // Move ALL calculations inside Obx for reactivity
+            final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
 
-                  // 🔥 Events display - Horizontal bars + Islamic event indicator
-                  if (dayEvents.isNotEmpty ||
-                      islamicEvent != null ||
-                      dayReminders.isNotEmpty)
-                    Column(
+            final dayEvents = eventController.events.where((datum) {
+              // Calculate what Islamic date this event was originally on
+              final originalHijriDate = _getOriginalHijriDate(datum.eventDate!);
+              // Check if the current calendar day shows the same Islamic date
+              final currentHijriDate =
+                  adjustedCurrentHijri; // Use reactive calculation
+
+              return originalHijriDate.hDay == currentHijriDate.hDay &&
+                  originalHijriDate.hMonth == currentHijriDate.hMonth &&
+                  originalHijriDate.hYear == currentHijriDate.hYear;
+            }).toList();
+
+            final dayReminders = eventController.reminders.where((reminder) {
+              // Same logic for reminders
+              final originalHijriDate = _getOriginalHijriDate(reminder.date!);
+              final currentHijriDate =
+                  adjustedCurrentHijri; // Use reactive calculation
+
+              return originalHijriDate.hDay == currentHijriDate.hDay &&
+                  originalHijriDate.hMonth == currentHijriDate.hMonth &&
+                  originalHijriDate.hYear == currentHijriDate.hYear;
+            }).toList();
+
+            final islamicEvent = islamicEventsController.getEvent(
+              adjustedCurrentHijri.hDay,
+              adjustedCurrentHijri.hMonth,
+            );
+
+            return GestureDetector(
+              onTap: () {
+                if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
+                  // Show combined bottom sheet
+                  showEventBottomSheet(
+                    context,
+                    currentDate,
+                    eventController.events,
+                    eventController.reminders,
+                  );
+                } else if (islamicEvent != null) {
+                  // Navigate to Hijri Event details
+                  Get.to(() => EventDetailsScreen(
+                        hijriEvent: islamicEvent,
+                        eventColor: Colors.green,
+                      ));
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Date display
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // App events as horizontal bars
-                        if (dayEvents.isNotEmpty)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: dayEvents
-                                .map(
-                                  (event) => Expanded(
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: _getEventColor(
-                                            event.eventType ?? "N/A"),
-                                        borderRadius: BorderRadius.circular(50),
-                                      ),
-                                      height: 5,
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 1, vertical: 4),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: isToday ? TColors.primary : null,
+                            borderRadius: BorderRadius.circular(50),
                           ),
-
-                        // Islamic event indicator (green dot)
-                        if (islamicEvent != null)
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 3.0),
+                            child: Text(
+                              displayService.isIslamicPrimary
+                                  ? '${adjustedCurrentHijri.hDay}' // ✅ Now reactive
+                                  : '${currentDate.day}',
+                              style: TextStyle(
+                                color: isToday ? TColors.white : null,
+                                fontSize: 14,
+                                fontFamily: 'PublicSans',
+                                fontWeight: islamicEvent != null
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
                             ),
                           ),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          displayService.isIslamicPrimary
+                              ? '${currentDate.day}'
+                              : '${adjustedCurrentHijri.hDay}', // ✅ Now reactive
+                          style: const TextStyle(
+                            fontFamily: 'PublicSans',
+                            fontSize: 10,
+                            color: Colors.grey,
+                          ),
+                        ),
                       ],
                     ),
+                    const SizedBox(height: 2),
 
-                  // Islamic event title (small text below)
-                  if (islamicEvent != null)
-                    Text(
-                      islamicEvent.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 6,
-                        fontFamily: 'PublicSans',
-                        color: Colors.green,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    // Events display - Horizontal bars + Islamic event indicator
+                    if (dayEvents.isNotEmpty ||
+                        islamicEvent != null ||
+                        dayReminders.isNotEmpty)
+                      Column(
+                        children: [
+                          // App events as horizontal bars
+                          if (dayEvents.isNotEmpty)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: dayEvents
+                                  .map(
+                                    (event) => Expanded(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: _getEventColor(
+                                              event.eventType ?? "N/A"),
+                                          borderRadius:
+                                              BorderRadius.circular(50),
+                                        ),
+                                        height: 5,
+                                        margin: const EdgeInsets.symmetric(
+                                            horizontal: 1, vertical: 4),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
 
-                  // Reminder events (gradient dot)
-                  if (dayReminders.isNotEmpty)
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        gradient: _getReminderGradient(),
-                        shape: BoxShape.circle,
+                          // Islamic event indicator (green dot)
+                          if (islamicEvent != null)
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: const BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                ],
+
+                    // Islamic event title (small text below)
+                    if (islamicEvent != null)
+                      Text(
+                        islamicEvent.title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 6,
+                          fontFamily: 'PublicSans',
+                          color: Colors.green,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+
+                    // Reminder events (gradient dot)
+                    if (dayReminders.isNotEmpty)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: _getReminderGradient(),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          }),
         );
       }
 
@@ -592,10 +818,6 @@ class _ListcalendarscreenState extends State<Listcalendarscreen>
                 child: ScaleTransition(
                   scale: _contentScale,
                   child: Obx(() {
-                    final currentOffset = hijriAdjustmentController.offset;
-                    final targetHijriYear = controller.targetHijriYear.value;
-                    final targetHijriMonth = controller.targetHijriMonth.value;
-
                     return Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 16),
