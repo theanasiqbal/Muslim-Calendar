@@ -1,64 +1,119 @@
+// import 'package:flutter/material.dart';
+// import '../../../utils/constants/colors.dart';
+
+// class CustomToggleButton extends StatefulWidget {
+//   final bool value;
+//   final ValueChanged<bool> onChanged;
+
+//   const CustomToggleButton({
+//     super.key,
+//     required this.value,
+//     required this.onChanged,
+//   });
+
+//   @override
+//   State<CustomToggleButton> createState() => _CustomToggleButtonState();
+// }
+
+// class _CustomToggleButtonState extends State<CustomToggleButton> {
+//   late bool isOn;
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     isOn = widget.value;
+//   }
+
+//   void _toggle() {
+//     setState(() => isOn = !isOn);
+//     widget.onChanged(isOn);
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: _toggle,
+//       child: AnimatedContainer(
+//         duration: const Duration(milliseconds: 250),
+//         width: 32,
+//         height: 18,
+//         decoration: BoxDecoration(
+//           borderRadius: BorderRadius.circular(14),
+//           color: isOn ? TColors.primary : TColors.darkGrey.withOpacity(0.3),
+//         ),
+//         child: AnimatedAlign(
+//           duration: const Duration(milliseconds: 250),
+//           alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
+//           child: Container(
+//             margin: const EdgeInsets.symmetric(horizontal: 2.5),
+//             width: 12,
+//             height: 12,
+//             decoration: const BoxDecoration(
+//               shape: BoxShape.circle,
+//               color: Colors.white,
+//             ),
+//             child: Center(
+//               child: Container(
+//                 width: 5,
+//                 height: 5,
+//                 decoration: BoxDecoration(
+//                   shape: BoxShape.circle,
+//                   color: isOn
+//                       ? TColors.primary
+//                       : TColors.darkGrey.withOpacity(0.6),
+//                 ),
+//               ),
+//             ),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
 
-class CustomToggleButton extends StatefulWidget {
+class CustomToggleButton extends StatelessWidget {
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged; // nullable to allow disabling
 
   const CustomToggleButton({
     super.key,
     required this.value,
-    required this.onChanged,
+    this.onChanged,
   });
-
-  @override
-  State<CustomToggleButton> createState() => _CustomToggleButtonState();
-}
-
-class _CustomToggleButtonState extends State<CustomToggleButton> {
-  late bool isOn;
-
-  @override
-  void initState() {
-    super.initState();
-    isOn = widget.value;
-  }
-
-  void _toggle() {
-    setState(() => isOn = !isOn);
-    widget.onChanged(isOn);
-  }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: _toggle,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        width: 44,
-        height: 26,
+        width: 32,
+        height: 18,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: isOn ? TColors.primary : TColors.darkGrey.withOpacity(0.3),
+          borderRadius: BorderRadius.circular(14),
+          color: value ? TColors.primary : TColors.darkGrey.withOpacity(0.3),
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 250),
-          alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            width: 18,
-            height: 18,
+            margin: const EdgeInsets.symmetric(horizontal: 2.5),
+            width: 12,
+            height: 12,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white,
             ),
             child: Center(
               child: Container(
-                width: 8,
-                height: 8,
+                width: 5,
+                height: 5,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isOn
+                  color: value
                       ? TColors.primary
                       : TColors.darkGrey.withOpacity(0.6),
                 ),

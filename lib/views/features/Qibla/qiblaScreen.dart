@@ -8,16 +8,36 @@ import '../../../common/widgets/TIconSvg.dart';
 import 'qiblaCompass.dart';
 import '../../../controllers/features/qiblaController.dart';
 
-class QiblaScreen extends StatelessWidget {
+class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final QiblaController controller = Get.put(QiblaController());
+  State<QiblaScreen> createState() => _QiblaScreenState();
+}
 
+class _QiblaScreenState extends State<QiblaScreen> {
+  late QiblaController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.put(QiblaController());
+  }
+
+  @override
+  void dispose() {
+    Get.delete<QiblaController>(); // dispose controller when leaving screen
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        appBar:  CustomAppBar(title: '1446'),
+        appBar: CustomAppBar(
+          title: '1446',
+          showOtherIcons: false,
+        ),
         body: Obx(() {
           if (controller.loading.value) {
             return const Center(child: CircularProgressIndicator());
@@ -39,7 +59,8 @@ class QiblaScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.location_on, color: TColors.primary, size: 16),
+                    const Icon(Icons.location_on,
+                        color: TColors.primary, size: 16),
                     const SizedBox(width: 8),
                     Obx(() {
                       if (controller.city.value.isEmpty) {
@@ -49,13 +70,15 @@ class QiblaScreen extends StatelessWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          controller.isAligned.value ? const SizedBox.shrink() :Text(
-                            "${controller.position.latitude.toStringAsFixed(6)}, ${controller.position.longitude.toStringAsFixed(6)},",
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall!
-                                .copyWith(color: TColors.primary),
-                          ),
+                          controller.isAligned.value
+                              ? const SizedBox.shrink()
+                              : Text(
+                                  "${controller.position.latitude.toStringAsFixed(6)}, ${controller.position.longitude.toStringAsFixed(6)},",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall!
+                                      .copyWith(color: TColors.primary),
+                                ),
                           Text(
                             controller.city.value,
                             style: Theme.of(context)
@@ -72,13 +95,16 @@ class QiblaScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 controller.isAligned.value ? "May your Salah be accepted!" : "",
-                style: TextStyle(
+                style: const TextStyle(
                   color: TColors.black,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 20),
-              TIconSvg.buildSvgPicture(src: 'assets/icons/kaaba_compass.svg', height: 40),
+              TIconSvg.buildSvgPicture(
+                src: 'assets/icons/kaaba_compass.svg',
+                height: 40,
+              ),
               QiblaCompass(
                 qiblaDirection: controller.qiblaDirection.value,
                 currentHeading: controller.currentHeading.value,
@@ -93,25 +119,14 @@ class QiblaScreen extends StatelessWidget {
                       ? "Qibla direction locked.\nyou can begin your prayer now."
                       : "Align your device, direction not locked yet.",
                   style: TextStyle(
-                    color:
-                        controller.isAligned.value ? TColors.primary : Colors.grey,
+                    color: controller.isAligned.value
+                        ? TColors.primary
+                        : Colors.grey,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-              // Obx(() => Text(
-              //   "Qibla: ${controller.qiblaDirection.value.toStringAsFixed(2)}°",
-              //   style: const TextStyle(fontSize: 14),
-              // )),
-              // Obx(() => Text(
-              //   "Device Heading: ${controller.currentHeading.value.toStringAsFixed(2)}°",
-              //   style: const TextStyle(fontSize: 14),
-              // )),
-              // Obx(() => Text(
-              //   "Angle Difference: ${controller.angleDifference.value.toStringAsFixed(2)}°",
-              //   style: const TextStyle(fontSize: 14),
-              // )),
             ],
           );
         }),

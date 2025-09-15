@@ -230,8 +230,9 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                         Text(
                           "$hijriYear AH",
                           style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Pontano Sans',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
                             color: TColors.primary,
                           ),
                         ),
@@ -239,10 +240,10 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                           Text(
                             "${hijriNow.hDay}${_getOrdinalSuffix(hijriNow.hDay)} Day of ${hijriNow.getLongMonthName()}",
                             style: const TextStyle(
-                              fontFamily: 'PublicSans',
-                              fontSize: 10,
-                              color: Colors.black54,
-                            ),
+                                fontFamily: 'Pontano Sans',
+                                fontSize: 8,
+                                fontWeight: FontWeight.w300,
+                                color: TColors.textHintColor),
                           ),
                         if (!isIslamicPrimary) const CustomGradientLine(),
                       ],
@@ -266,10 +267,11 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                         Text(
                           "$gregorianYear",
                           style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: TColors.primary,
-                          ),
+                              fontFamily: 'Pontano Sans',
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: TColors.primary,
+                              letterSpacing: 0.03),
                         ),
                         if (!isGregorianPrimary) const CustomGradientLine(),
                       ],
@@ -284,7 +286,7 @@ class _YearlyCalendarState extends State<YearlyCalendar>
     });
   }
 
-  // UPDATED GREGORIAN HEADER TO USE ADJUSTED HIJRI DATE
+// UPDATED GREGORIAN HEADER TO USE ADJUSTED HIJRI DATE
   Widget _buildGregorianYearViewHeader(int year, int hijriYear) {
     final offset = hijriAdjustmentController.offset;
     final cacheKey = 'gregorian_${year}_${hijriYear}_$offset';
@@ -312,25 +314,30 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                           Text(
                             "$hijriYear AH",
                             style: const TextStyle(
+                              fontFamily: 'Pontano Sans',
                               fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
                               color: TColors.primary,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          // Add spacing between year and day info
                           if (displayService.isGregorianPrimary &&
-                              year == gregorianNow.year)
+                              year == gregorianNow.year) ...[
+                            const SizedBox(width: 8),
                             Text(
                               "${hijriNow.hDay}${_getOrdinalSuffix(hijriNow.hDay)} Day of ${hijriNow.getLongMonthName()}",
                               style: const TextStyle(
-                                fontFamily: 'PublicSans',
-                                fontSize: 12,
+                                fontFamily: 'Pontano Sans',
+                                fontSize: 8,
                                 color: Colors.black54,
                               ),
                             ),
+                          ],
                         ],
                       );
                     }),
+                    // Move the gradient line outside the Row to appear below
                     Obx(() => !displayService.isIslamicPrimary
                         ? const CustomGradientLine()
                         : const SizedBox.shrink()),
@@ -338,32 +345,37 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                 ),
               ),
             ),
-            InkWell(
-              onTap: () => displayService.setGregorianPrimary(),
-              child: Obx(() => AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      color: displayService.isGregorianPrimary
-                          ? TColors.grey.withOpacity(0.6)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "$year",
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: TColors.primary,
+            // Add some spacing to push the year more to the right
+            Padding(
+              padding: const EdgeInsets.only(right: 10.0),
+              child: InkWell(
+                onTap: () => displayService.setGregorianPrimary(),
+                child: Obx(() => AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      decoration: BoxDecoration(
+                        color: displayService.isGregorianPrimary
+                            ? TColors.grey.withOpacity(0.6)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      padding: const EdgeInsets.only(
+                          left: 19, top: 10, right: 70, bottom: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "$year",
+                            style: const TextStyle(
+                              fontFamily: 'Pontano Sans',
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: TColors.primary,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  )),
+                        ],
+                      ),
+                    )),
+              ),
             ),
           ],
         ),
@@ -389,21 +401,23 @@ class _YearlyCalendarState extends State<YearlyCalendar>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 9.0, vertical: 4),
             child: Text(
               monthName,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.normal,
-              ),
+                  fontFamily: 'Pontano Sans',
+                  fontSize: 12,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: Color.fromRGBO(33, 43, 54, 1)),
             ),
           ),
           Expanded(
             child: Card(
               color: TColors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
               ),
               elevation: 2,
               child: Padding(
@@ -420,17 +434,18 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                                 child: Center(
                                   child: Text(
                                     e,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.bold,
+                                    style: const TextStyle(
+                                      fontSize: 8,
+                                      height: 1.2,
+                                      color: TColors.textHintColor,
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
                                 ),
                               ))
                           .toList(),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
                     // Calendar days
                     Expanded(
                       child: _buildCalendarGrid(
@@ -496,11 +511,12 @@ class _YearlyCalendarState extends State<YearlyCalendar>
               dayText,
               style: TextStyle(
                 fontFamily: 'PublicSans',
-                fontSize: 8,
+                fontSize: 6,
+                height: 1.2,
                 color: shouldHighlightToday
                     ? Colors.white
                     : isCurrentMonth
-                        ? TColors.black
+                        ? Color.fromRGBO(33, 43, 54, 1)
                         : Colors.transparent,
               ),
             ),

@@ -5,6 +5,7 @@ class CalendarCorrectionRequestModel {
   final LocationData location;
   final int radius;
   final String name;
+  final String country;
 
   CalendarCorrectionRequestModel({
     required this.deviceId,
@@ -13,6 +14,7 @@ class CalendarCorrectionRequestModel {
     required this.location,
     required this.radius,
     required this.name,
+    required this.country,
   });
 
   Map<String, dynamic> toJson() {
@@ -22,6 +24,7 @@ class CalendarCorrectionRequestModel {
       'location': location.toJson(),
       'radius': radius,
       'name': name,
+      'country': country
     };
 
     // Add fcmId if available
@@ -34,13 +37,13 @@ class CalendarCorrectionRequestModel {
 
   factory CalendarCorrectionRequestModel.fromJson(Map<String, dynamic> json) {
     return CalendarCorrectionRequestModel(
-      deviceId: json['device_id'],
-      fcmId: json['fcm_id'],
-      offset: json['offset'],
-      location: LocationData.fromJson(json['location']),
-      radius: json['radius'],
-      name: json['name'],
-    );
+        deviceId: json['device_id'],
+        fcmId: json['fcm_id'],
+        offset: json['offset'],
+        location: LocationData.fromJson(json['location']),
+        radius: json['radius'],
+        name: json['name'],
+        country: json['country']);
   }
 }
 

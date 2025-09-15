@@ -197,6 +197,34 @@ class UserPreferencesUtils {
     return id.toString();
   }
 
+  static Future<void> saveName(String name) async {
+    await _storage.saveData('name', name);
+    log("✅ name stored successfully");
+  }
+
+  static String get getName {
+    final name = _storage.readData<String>('name');
+    log("🔍 UserPreferencesUtils.name: $name");
+    return name.toString();
+  }
+
+  static Future<void> saveAvatar(String avatarPath) async {
+    const baseUrl = "https://dev.muslimcalendar.app/";
+
+    // If it's already a full URL, don’t duplicate
+    final avatarUrl =
+        avatarPath.startsWith("http") ? avatarPath : "$baseUrl$avatarPath";
+
+    await _storage.saveData('avatar', avatarUrl);
+    log("✅ Avatar saved to SharedPrefs: $avatarUrl");
+  }
+
+  static String get getAvatar {
+    final avatar = _storage.readData<String>('avatar');
+    log("🔍 UserPreferencesUtils.avatar: $avatar");
+    return avatar.toString();
+  }
+
   static Future<void> saveAccessToken(String accessToken) async {
     await _storage.saveData('accessToken', accessToken);
     log("✅ AccessToken Stored Successfully");
@@ -236,6 +264,19 @@ class UserPreferencesUtils {
     log("🗑️ Clearing all user preferences data");
     await _storage.clearAll();
     log("✅ All user preferences cleared");
+  }
+
+  // 🔹 Prayer Time Convention (NEW)
+  static String? get conventionId {
+    final id = _storage.readData<String>('prayer_convention_id');
+    log("🔍 UserPreferencesUtils.conventionId: $id");
+    return id;
+  }
+
+  static Future<void> storeConventionId(String id) async {
+    log("💾 Storing prayer time convention: $id");
+    await _storage.saveData('prayer_convention_id', id);
+    log("✅ Convention stored successfully");
   }
 
   static Future<void> clearLocationData() async {

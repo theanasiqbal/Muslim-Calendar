@@ -1,17 +1,19 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 import 'package:get_storage/get_storage.dart';
+import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_controller.dart';
 
 import '../../models/prayers/prayerTimingsResponse.dart';
 import '../../utils/helpers/location_Helper.dart';
 import '../../utils/helpers/user_preference.dart';
 
 class PrayerController extends GetxController {
-  final RxList<Map<String, String>> prayerTimes = <Map<String, String>>[].obs;
+  final RxList<Map<String, dynamic>> prayerTimes = <Map<String, dynamic>>[].obs;
   final RxString nextPrayerInfo = ''.obs;
   final RxString locationName = ''.obs;
   final RxBool isLoading = true.obs;
@@ -25,11 +27,27 @@ class PrayerController extends GetxController {
   final Rxn<DateTime> nextPrayerDateTime = Rxn<DateTime>();
   final RxString remainingTime = ''.obs;
 
+  final RxString hijriDate = ''.obs;
+  final RxString gregorianDate = ''.obs;
+  final Rx<DateTime> selectedDate = DateTime.now().obs;
+
+  late final HijriAdjustmentController _hijriController;
+
   Timer? _timer;
 
   @override
   void onInit() {
     super.onInit();
+    // Initialize the controller here
+    _hijriController = Get.find<HijriAdjustmentController>();
+
+    // Listen for changes and refresh prayer times
+    ever(_hijriController.offsetObs, (_) {
+      log("🔄 Hijri offset changed, refreshing prayer times...");
+      refreshPrayerTimes();
+    });
+
+    // Continue with your existing initialization logic
     initPrayerData();
   }
 
@@ -104,62 +122,140 @@ class PrayerController extends GetxController {
     return adjustments;
   }
 
-  // In your prayer screen controller
+  // // In your prayer screen controller
+  // Future<void> initPrayerData() async {
+  //   try {
+  //     isLoading.value = true;
+  //     log("🔄 initPrayerData() started");
+
+  //     // Check if we have stored location data
+  //     if (UserPreferencesUtils.hasStoredLocation) {
+  //       log("✅ Stored location data found");
+
+  //       // Use stored data
+  //       final lat = UserPreferencesUtils.latitude;
+  //       final lng = UserPreferencesUtils.longitude;
+  //       final city = UserPreferencesUtils.city;
+
+  //       log("📦 Stored data - Lat: $lat, Lng: $lng, City: $city");
+
+  //       if (lat != null && lng != null) {
+  //         log("🎯 Using stored location data for prayer times");
+  //         locationName.value = city ?? "Unknown";
+  //         await fetchPrayerTimes(lat, lng);
+  //         log("✅ Prayer times fetched successfully from stored location");
+  //         return;
+  //       } else {
+  //         log("⚠️ Stored location data is incomplete, falling back to fresh fetch");
+  //       }
+  //     } else {
+  //       log("📭 No stored location data found, fetching fresh location");
+  //     }
+
+  //     // Fallback: Get fresh location data if stored data is unavailable
+  //     log("📍 Fetching fresh location data...");
+  //     final position = await LocationService.getCurrentPosition();
+
+  //     if (position == null) {
+  //       log("❌ Failed to get current position");
+  //       isLoading.value = false;
+  //       return;
+  //     }
+
+  //     log("📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
+
+  //     log("🏙️ Fetching city name from coordinates...");
+  //     final city = await LocationService.getCityFromCoordinates(
+  //       position.latitude,
+  //       position.longitude,
+  //     );
+
+  //     log("✅ City obtained: $city");
+  //     locationName.value = city;
+
+  //     log("🕌 Fetching prayer times with fresh location...");
+  //     await fetchPrayerTimes(position.latitude, position.longitude);
+  //     log("✅ Prayer times fetched successfully from fresh location");
+  //   } catch (e) {
+  //     log("❌ Init Error: $e");
+  //   } finally {
+  //     isLoading.value = false;
+  //     log("🏁 initPrayerData() completed");
+  //   }
+  // }
+
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
       log("🔄 initPrayerData() started");
 
-      // Check if we have stored location data
-      if (UserPreferencesUtils.hasStoredLocation) {
-        log("✅ Stored location data found");
-
-        // Use stored data
-        final lat = UserPreferencesUtils.latitude;
-        final lng = UserPreferencesUtils.longitude;
-        final city = UserPreferencesUtils.city;
-
-        log("📦 Stored data - Lat: $lat, Lng: $lng, City: $city");
-
-        if (lat != null && lng != null) {
-          log("🎯 Using stored location data for prayer times");
-          locationName.value = city ?? "Unknown";
-          await fetchPrayerTimes(lat, lng);
-          log("✅ Prayer times fetched successfully from stored location");
-          return;
-        } else {
-          log("⚠️ Stored location data is incomplete, falling back to fresh fetch");
-        }
-      } else {
-        log("📭 No stored location data found, fetching fresh location");
-      }
-
-      // Fallback: Get fresh location data if stored data is unavailable
-      log("📍 Fetching fresh location data...");
+      // ✅ Step 1: ALWAYS fetch fresh location data first.
+      log("📍 Attempting to fetch fresh location data...");
       final position = await LocationService.getCurrentPosition();
 
       if (position == null) {
-        log("❌ Failed to get current position");
+        log("❌ Failed to get current position.");
+        // ✅ Step 2: Fallback to stored location if fresh fetch fails.
+        if (UserPreferencesUtils.hasStoredLocation) {
+          final lat = UserPreferencesUtils.latitude;
+          final lng = UserPreferencesUtils.longitude;
+          final city = UserPreferencesUtils.city;
+          if (lat != null && lng != null) {
+            log("⚠️ Fresh location failed, using stored data as a fallback.");
+            locationName.value = city ?? "Unknown";
+            await fetchPrayerTimes(lat, lng);
+          }
+        } else {
+          log("❌ No stored location found either. Cannot proceed with prayer times.");
+        }
         isLoading.value = false;
         return;
       }
 
+      // ✅ Step 3: If a fresh location is found, use it and update storage.
       log("📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
 
-      log("🏙️ Fetching city name from coordinates...");
-      final city = await LocationService.getCityFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
+      log("🏙️ Fetching city and country from fresh coordinates...");
+      final List<Placemark> placemarks =
+          await placemarkFromCoordinates(position.latitude, position.longitude);
 
-      log("✅ City obtained: $city");
-      locationName.value = city;
+      if (placemarks.isNotEmpty) {
+        final Placemark place = placemarks.first;
+        final cityName =
+            place.locality ?? place.subAdministrativeArea ?? "Unknown City";
+        final countryName = place.country ?? "Unknown Country";
 
-      log("🕌 Fetching prayer times with fresh location...");
-      await fetchPrayerTimes(position.latitude, position.longitude);
-      log("✅ Prayer times fetched successfully from fresh location");
+        // ✅ Call the new, consolidated storage method here
+        await UserPreferencesUtils.storeLocationData(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          cityName: cityName,
+          countryName: countryName,
+        );
+
+        locationName.value = cityName;
+        log("✅ City and Country obtained: $cityName, $countryName");
+        log("🕌 Fetching prayer times with fresh location...");
+        await fetchPrayerTimes(position.latitude, position.longitude);
+        log("✅ Prayer times fetched successfully from fresh location");
+      } else {
+        log("❌ No placemark data found for coordinates.");
+        // Fallback to fetching prayer times with just coordinates
+        locationName.value = "Unknown";
+        await fetchPrayerTimes(position.latitude, position.longitude);
+      }
     } catch (e) {
       log("❌ Init Error: $e");
+      // Handle error by potentially using stored data if available
+      if (UserPreferencesUtils.hasStoredLocation) {
+        final lat = UserPreferencesUtils.latitude;
+        final lng = UserPreferencesUtils.longitude;
+        if (lat != null && lng != null) {
+          log("⚠️ An error occurred, using stored data as fallback.");
+          locationName.value = UserPreferencesUtils.city ?? "Unknown";
+          await fetchPrayerTimes(lat, lng);
+        }
+      }
     } finally {
       isLoading.value = false;
       log("🏁 initPrayerData() completed");
@@ -178,34 +274,60 @@ class PrayerController extends GetxController {
     }
   }
 
-  Future<void> fetchPrayerTimes(double lat, double lng) async {
+  Future<void> changeDate(int offset) async {
+    selectedDate.value = selectedDate.value.add(Duration(days: offset));
+
+    final lat = UserPreferencesUtils.latitude;
+    final lng = UserPreferencesUtils.longitude;
+
+    if (lat != null && lng != null) {
+      await fetchPrayerTimes(lat, lng, date: selectedDate.value);
+    }
+  }
+
+  Future<void> fetchPrayerTimes(double lat, double lng,
+      {DateTime? date}) async {
     try {
       final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
 
       if (localSchoolOfPractise != null && localSchoolOfPractise.isNotEmpty) {
         schoolOfPractise.value = int.parse(localSchoolOfPractise);
-        print("School of practise: ${schoolOfPractise.value}");
       }
 
-      final now = DateTime.now();
+      // Get the Hijri offset from the initialized controller
+      final hijriOffset = _hijriController.offset;
+
+      // ... rest of your code
+      final now = (date ?? DateTime.now()).add(Duration(days: hijriOffset));
+      final timestamp = now.millisecondsSinceEpoch ~/ 1000;
+
       final adjustments = _prayerTimeAdjustments;
 
-      // Manually build the URL with individual prayer time adjustments
-      final url =
-          'http://api.aladhan.com/v1/timings/${now.millisecondsSinceEpoch ~/ 1000}?'
+      final storedConventionId = UserPreferencesUtils.conventionId;
+      final conventionId =
+          storedConventionId != null && storedConventionId.isNotEmpty
+              ? int.parse(storedConventionId)
+              : 1; // default Karachi
+
+      final url = 'http://api.aladhan.com/v1/timings/$timestamp?'
           'latitude=$lat&'
           'longitude=$lng&'
-          'method=1&'
+          'method=$conventionId&' // ✅ Dynamic convention
           'asr=$schoolOfPractise&'
-          'school=$schoolOfPractise&' // Fajr
-          'tune=0,${adjustments[0]},${adjustments[1]},${adjustments[2]},${adjustments[3]},${adjustments[4]},0,${adjustments[5]},0'; // Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight
-      // Tune in this way i.e - Imsak,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Sunset,Isha,Midnight
-      print("API URL with manual adjustments: $url");
+          'school=$schoolOfPractise&'
+          'tune=0,${adjustments[0]},${adjustments[1]},${adjustments[2]},${adjustments[3]},${adjustments[4]},0,${adjustments[5]},0';
+
       final response = await _dio.get(url);
-      print(response.statusCode);
 
       if (response.statusCode == 200) {
         final data = PrayerTimingsResponse.fromJson(response.data);
+
+        // ✅ Update dates
+        hijriDate.value =
+            "${data.data.date.hijri.day} ${data.data.date.hijri.month.en}, ${data.data.date.hijri.year} AH";
+        gregorianDate.value =
+            "${data.data.date.gregorian.day} ${data.data.date.gregorian.month.en}, ${data.data.date.gregorian.year}";
+
         final timings = data.data.timings;
         print("Fajr: ${timings.fajr}, Asr: ${timings.asr}");
 
@@ -214,36 +336,45 @@ class PrayerController extends GetxController {
           return DateFormat('hh:mm a').format(parsed);
         }
 
+        final adjustments = _prayerTimeAdjustments;
+
         final times = [
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Fajr',
-            'time': _format(timings.fajr)
+            'time': _format(timings.fajr),
+            'adjusted': adjustments[0] != 0,
           },
           {
-            'icon': 'assets/icons/alarm_silent.svg',
+            // 'icon': 'assets/icons/alarm_silent.svg',
+            'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Sunrise',
-            'time': _format(timings.sunrise)
+            'time': _format(timings.sunrise),
+            'adjusted': adjustments[1] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Dhuhr',
-            'time': _format(timings.dhuhr)
+            'time': _format(timings.dhuhr),
+            'adjusted': adjustments[2] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Asr',
-            'time': _format(timings.asr)
+            'time': _format(timings.asr),
+            'adjusted': adjustments[3] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Maghrib',
-            'time': _format(timings.maghrib)
+            'time': _format(timings.maghrib),
+            'adjusted': adjustments[4] != 0,
           },
           {
             'icon': 'assets/icons/alarm_alert.svg',
             'name': 'Isha',
-            'time': _format(timings.isha)
+            'time': _format(timings.isha),
+            'adjusted': adjustments[5] != 0,
           },
         ];
 
@@ -252,16 +383,17 @@ class PrayerController extends GetxController {
         // ✅ Find next prayer
         final nowTime = DateTime.now();
         for (var prayer in times) {
-          final parsed = _parseTime(prayer['time']!);
+          final parsed = _parseTime(prayer['time'] as String);
           if (parsed.isAfter(nowTime)) {
-            nextPrayerName.value = prayer['name']!;
+            nextPrayerName.value = prayer['name'] as String;
             nextPrayerDateTime.value = parsed;
 
             nextPrayerInfo.value =
                 "Next: ${prayer['name']} at ${prayer['time']}";
-            remainingTime.value = getRemainingTime(parsed, prayer['name']!);
+            remainingTime.value =
+                getRemainingTime(parsed, prayer['name'] as String);
 
-            _startCountdown(); // ✅ Start auto-update timer
+            _startCountdown();
             return;
           }
         }

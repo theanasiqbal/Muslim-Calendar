@@ -72,14 +72,14 @@ class RegisterScreen extends StatelessWidget {
                     validator: validationUtils.validatePassword,
                     isPassword: true,
                   ),
-                  AuthFormField(
-                    label: "Confirm Password",
-                    controller: confirmPasswordController,
-                    validator: (value) =>
-                        validationUtils.validateConfirmPassword(
-                            value, passwordController.text),
-                    isPassword: true,
-                  ),
+                  // AuthFormField(
+                  //   label: "Confirm Password",
+                  //   controller: confirmPasswordController,
+                  //   validator: (value) =>
+                  //       validationUtils.validateConfirmPassword(
+                  //           value, passwordController.text),
+                  //   isPassword: true,
+                  // ),
                   const SizedBox(height: TSizes.spaceBtwInputFields * 2),
                   registerController.isLoading.value
                       ? const Center(

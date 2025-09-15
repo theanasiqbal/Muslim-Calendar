@@ -1,8 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
-
-import '../../routes/app_routes.dart';
 
 class ViewTypeController extends GetxController {
   final List<Map<String, dynamic>> viewTypes = [

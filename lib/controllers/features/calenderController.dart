@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 
@@ -92,5 +93,13 @@ class HijriCalendarController extends GetxController {
     selectedDate.value =
         DateTime(selectedDate.value.year, selectedDate.value.month + 1);
     hijriMonth.value = HijriCalendar.fromDate(selectedDate.value);
+  }
+
+  void clearTargetHijriDateSafely() {
+    // Only clear if we're not in a build/dispose cycle
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!Get.isRegistered<HijriCalendarController>()) return;
+      clearTargetHijriDate();
+    });
   }
 }

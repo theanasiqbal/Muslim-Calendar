@@ -10,6 +10,8 @@ class HijriAdjustmentController extends GetxController {
 
   // Getter for offset
   int get offset => _offset.value;
+  // Add this getter to expose the reactive RxInt
+  RxInt get offsetObs => _offset;
 
   @override
   void onInit() {

@@ -11,6 +11,7 @@ import 'package:muslim_calendar/views/onBoarding/splash_screen.dart';
 import '../common/widgets/BottomNavBar.dart';
 import '../views/auth/login.dart';
 import '../views/features/Calender/StackedCalendar.dart';
+import '../views/features/Calender/search_results_screen.dart';
 import '../views/features/More/moreScreen.dart';
 import '../views/features/Prayer/prayerScreen.dart';
 import '../views/features/Qibla/qiblaScreen.dart';
@@ -88,6 +89,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.more,
       page: () => MoreScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.searchResults,
+      page: () => const SearchResultsScreen(),
     ),
   ];
 }

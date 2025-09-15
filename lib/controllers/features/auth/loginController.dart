@@ -18,7 +18,7 @@ class LoginController extends GetxController {
     try {
       isLoading.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
-      final fcmToken = UserPreferencesUtils.getDeviceId;
+      final fcmToken = UserPreferencesUtils.getFcmToken;
 
       // Build request model
       final requestModel = LoginRequestModel(
@@ -41,11 +41,17 @@ class LoginController extends GetxController {
 
       CustomSnackBar.showSuccess(message: loginResponseModel!.message);
       UserPreferencesUtils.saveID(loginResponseModel!.data.user.id);
+      UserPreferencesUtils.saveAvatar(
+          loginResponseModel!.data.user.avatar ?? '');
+      UserPreferencesUtils.saveName(loginResponseModel!.data.user.name);
+
       UserPreferencesUtils.saveEmail(email);
       UserPreferencesUtils.saveRefreshToken(
           loginResponseModel!.data.refreshToken);
       UserPreferencesUtils.saveAccessToken(
           loginResponseModel!.data.accessToken);
+      UserPreferencesUtils.setOnboardingCompleted(true);
+
       Get.offAllNamed(AppRoutes.navViews);
     } catch (e) {
       isLoading.value = false;

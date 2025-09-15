@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
@@ -84,7 +86,9 @@ class PrayerScreen extends StatelessWidget {
                               Icons.location_on,
                               color: TColors.white,
                             ),
-                            onPressed: () {},
+                            onPressed: () {
+                              //controller.initPrayerData();
+                            },
                             label: Text(
                               controller.locationName.value,
                               style: Theme.of(context)
@@ -99,26 +103,49 @@ class PrayerScreen extends StatelessWidget {
 
                 const SizedBox(height: TSizes.spaceBtwInputFields),
 
-                // Hijri + Gregorian Date (static for now)
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      '4 Dhu al-Hijjah, 1446 AH',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
+                // Hijri + Gregorian Date (centered with arrows near screen edges)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 0.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.chevron_left,
+                            color: TColors.primary, size: 28),
+                        onPressed: () => controller.changeDate(-1),
                       ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      '2 June, 2025',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Obx(() => Text(
+                                  controller.hijriDate.value,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                )),
+                            const SizedBox(height: 4),
+                            Text(
+                              DateFormat('d MMMM,yyyy').format(DateTime.now()),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 14,
+                              ),
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      IconButton(
+                        icon: const Icon(Icons.chevron_right,
+                            color: TColors.primary, size: 28),
+                        onPressed: () => controller.changeDate(1),
+                      ),
+                    ],
+                  ),
                 ),
 
                 // Prayer times list
@@ -133,30 +160,48 @@ class PrayerScreen extends StatelessWidget {
                               children: [
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment
+                                      .center, // ✅ aligns everything by center
                                   children: [
                                     TIconSvg.buildSvgPicture(
                                       src: prayer['icon']!,
                                     ),
-                                    const SizedBox(width: 16),
+                                    const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
                                         prayer['name']!,
                                         style: const TextStyle(
                                           color: TColors.darkGrey,
-                                          fontSize: 16,
+                                          fontSize: 14,
                                         ),
                                       ),
                                     ),
-                                    Text(
-                                      prayer['time']!,
-                                      style: const TextStyle(
-                                        color: TColors.darkGrey,
-                                        fontSize: 16,
-                                      ),
+                                    Column(
+                                      mainAxisSize: MainAxisSize
+                                          .min, // ✅ keeps column as small as possible
+                                      crossAxisAlignment: CrossAxisAlignment
+                                          .end, // align right edge
+                                      children: [
+                                        if (prayer['adjusted'] == true) ...[
+                                          SvgPicture.asset(
+                                            'assets/icons/adjustedprayericon.svg',
+                                            height: 15,
+                                            width: 15,
+                                          ),
+                                          const SizedBox(height: 4),
+                                        ],
+                                        Text(
+                                          prayer['time']!,
+                                          style: const TextStyle(
+                                            color: TColors.darkGrey,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 11),
                                 const Divider(
                                   height: 1,
                                   color: TColors.grey,

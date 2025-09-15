@@ -3,19 +3,66 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
+import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
+import 'package:muslim_calendar/models/events/getReminderResponseModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
+import 'package:muslim_calendar/utils/helpers/time_util.dart';
+import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_controller.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
-import '../../../models/eventModel.dart';
-
-/// Reusable function to show events in a bottom sheet
+/// Reusable function to show events and reminders in a bottom sheet
 void showEventBottomSheet(
-    BuildContext context, DateTime date, List<Event> events) {
-  final dayEvents =
-      events.where((e) => DateUtils.isSameDay(e.date, date)).toList();
-  final hijriDate = HijriCalendar.fromDate(date);
+  BuildContext context,
+  DateTime date,
+  List<Datum> events,
+  List<DatumForRemainders> reminders,
+) {
+  // Get the hijri adjustment controller
+  final hijriAdjustmentController = Get.find<HijriAdjustmentController>();
 
-  // Helper function for suffix
+  // Helper methods for consistent offset handling
+  HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
+    final offset = hijriAdjustmentController.offset;
+    final adjustedDate = gregorianDate.add(Duration(days: offset));
+    return HijriCalendar.fromDate(adjustedDate);
+  }
+
+  HijriCalendar _getOriginalHijriDate(DateTime gregorianDate) {
+    return HijriCalendar.fromDate(gregorianDate);
+  }
+
+  // Get the adjusted Hijri date for the selected date (what's displayed in calendar)
+  final adjustedDateHijri = _getAdjustedHijriDate(date);
+
+  // Filter events using Hijri-based comparison (same logic as CompactCalendar)
+  final dayEvents = events.where((event) {
+    if (event.eventDate == null) return false;
+    final eventHijri = _getOriginalHijriDate(event.eventDate!);
+    return eventHijri.hDay == adjustedDateHijri.hDay &&
+        eventHijri.hMonth == adjustedDateHijri.hMonth &&
+        eventHijri.hYear == adjustedDateHijri.hYear;
+  }).toList();
+
+  // Filter reminders using Hijri-based comparison (same logic as CompactCalendar)
+  final dayReminders = reminders.where((reminder) {
+    if (reminder.date == null) return false;
+    final reminderHijri = _getOriginalHijriDate(reminder.date!);
+    return reminderHijri.hDay == adjustedDateHijri.hDay &&
+        reminderHijri.hMonth == adjustedDateHijri.hMonth &&
+        reminderHijri.hYear == adjustedDateHijri.hYear;
+  }).toList();
+
+  // Combine and sort events and reminders by time
+  final List<dynamic> allDayItems = [...dayEvents, ...dayReminders];
+  allDayItems.sort((a, b) {
+    final timeA = a is Datum ? a.eventTime : (a as DatumForRemainders).time;
+    final timeB = b is Datum ? b.eventTime : (b as DatumForRemainders).time;
+    return TimeUtils.compareTimes(timeA, timeB);
+  });
+
+  // Use the adjusted Hijri date for display (shows the same date as calendar)
+  final hijriDate = adjustedDateHijri;
+
   String _getOrdinalSuffix(int day) {
     if (day >= 11 && day <= 13) return 'th';
     switch (day % 10) {
@@ -30,18 +77,25 @@ void showEventBottomSheet(
     }
   }
 
-  // Helper function to get color based on type
   Color _getEventColor(String eventType) {
-    switch (eventType) {
-      case 'noor':
+    switch (eventType.toLowerCase()) {
+      case 'prayer':
         return TColors.warning;
-      case 'family':
+      case 'personal':
         return TColors.primary;
-      case 'you':
+      case 'spiritual practice':
+        return TColors.allDayEvent;
+      case 'fasting':
+        return TColors.info;
+      case 'charity':
         return TColors.allDayEvent;
       default:
         return TColors.grey;
     }
+  }
+
+  Color _getReminderColor() {
+    return TColors.accent; // A distinct color for reminders
   }
 
   showModalBottomSheet(
@@ -57,7 +111,7 @@ void showEventBottomSheet(
     builder: (_) {
       return Container(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
+          maxHeight: MediaQuery.of(context).size.height * 0.40,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -103,76 +157,115 @@ void showEventBottomSheet(
             ),
 
             /// Timeline Container
-            Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-              ),
-              padding: const EdgeInsets.only(top: 20, left: 16, right: 16),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: dayEvents.length,
-                itemBuilder: (context, index) {
-                  final event = dayEvents[index];
-                  return TimelineTile(
-                    isFirst: index == 0,
-                    indicatorStyle: const IndicatorStyle(
-                      width: 20,
-                      color: TColors.primary,
-                      padding: EdgeInsets.all(6),
-                    ),
-                    beforeLineStyle: const LineStyle(
-                      color: TColors.grey,
-                      thickness: 3,
-                    ),
-                    afterLineStyle: const LineStyle(
-                      color: TColors.grey,
-                      thickness: 3,
-                    ),
-                    endChild: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: _getEventColor(event.eventType),
-                              borderRadius: BorderRadius.circular(6),
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                ),
+                padding: const EdgeInsets.only(top: 20, left: 16, right: 16),
+                child: allDayItems.isEmpty
+                    ? const Center(
+                        child: Text(
+                          "No events or reminders for this day.",
+                          style: TextStyle(
+                            color: TColors.grey,
+                            fontFamily: 'PublicSans',
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: allDayItems.length,
+                        itemBuilder: (context, index) {
+                          final item = allDayItems[index];
+
+                          final isEvent = item is Datum;
+                          final isReminder = item is DatumForRemainders;
+
+                          final safeEventType = isEvent
+                              ? (item.eventType ?? "N/A").capitalizeFirst ??
+                                  "N/A"
+                              : "Reminder";
+                          final safeTitle =
+                              (isEvent ? item.title : item.title) ?? "N/A";
+                          final safeTime = isEvent ? item.eventTime : item.time;
+                          final safeLocation =
+                              isEvent ? item.location?.name : null;
+
+                          return TimelineTile(
+                            isFirst: index == 0,
+                            isLast: index == allDayItems.length - 1,
+                            indicatorStyle: IndicatorStyle(
+                              width: 20,
+                              color: isEvent
+                                  ? _getEventColor(safeEventType)
+                                  : _getReminderColor(),
+                              padding: const EdgeInsets.all(6),
                             ),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14.0, vertical: 4),
-                            child: Text(
-                              event.eventType.capitalizeFirst.toString(),
-                              style: const TextStyle(
-                                fontFamily: 'PublicSans',
-                                fontWeight: FontWeight.w600,
-                                color: TColors.white,
+                            beforeLineStyle: const LineStyle(
+                              color: TColors.grey,
+                              thickness: 3,
+                            ),
+                            afterLineStyle: const LineStyle(
+                              color: TColors.grey,
+                              thickness: 3,
+                            ),
+                            endChild: Padding(
+                              padding: const EdgeInsets.all(12.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: isEvent
+                                          ? _getEventColor(safeEventType)
+                                          : _getReminderColor(),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14.0, vertical: 4),
+                                    child: Text(
+                                      safeEventType,
+                                      style: const TextStyle(
+                                        fontFamily: 'PublicSans',
+                                        fontWeight: FontWeight.w600,
+                                        color: TColors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    safeTitle,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        safeTime ?? "N/A",
+                                        style:
+                                            TextStyle(color: Colors.grey[600]),
+                                      ),
+                                      if (safeLocation != null)
+                                        Text(
+                                          safeLocation,
+                                          style: TextStyle(
+                                              color: Colors.grey[600]),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            event.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(event.time,
-                                  style: TextStyle(color: Colors.grey[600])),
-                              Text(event.location,
-                                  style: TextStyle(color: Colors.grey[600])),
-                            ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
               ),
             ),
           ],

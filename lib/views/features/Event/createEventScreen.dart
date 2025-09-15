@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
+import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
 import 'package:muslim_calendar/utils/validators/validation.dart';
 import '../../../common/widgets/ActionButtonWidget.dart';
 import '../../../common/widgets/customDropDrown.dart';
@@ -39,17 +40,98 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final TextEditingController _eventTag = TextEditingController();
   final TextEditingController _eventNotes = TextEditingController();
 
+// Reminder controllers
+  final TextEditingController _reminderTitle = TextEditingController();
+  final TextEditingController _reminderNotes = TextEditingController();
+
+  final TextEditingController _eventTypeController = TextEditingController();
+  final TextEditingController _reminderTypeController = TextEditingController();
+
+  final GlobalKey<FormFieldState> _titleFormFieldKey =
+      GlobalKey<FormFieldState>();
+  final GlobalKey<FormFieldState> _typeFormFieldKey =
+      GlobalKey<FormFieldState>();
+
+  // Replace the single formKey with separate ones
+  final GlobalKey<FormState> _eventFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _reminderFormKey = GlobalKey<FormState>();
+
+// Event form field keys
+  final GlobalKey<FormFieldState> _eventTitleFormFieldKey =
+      GlobalKey<FormFieldState>();
+  final GlobalKey<FormFieldState> _eventTypeFormFieldKey =
+      GlobalKey<FormFieldState>();
+
+// Reminder form field keys (separate from event keys)
+  final GlobalKey<FormFieldState> _reminderTitleFormFieldKey =
+      GlobalKey<FormFieldState>();
+  final GlobalKey<FormFieldState> _reminderTypeFormFieldKey =
+      GlobalKey<FormFieldState>();
+
   @override
   void initState() {
     _controller.checkAccessToken();
     super.initState();
     _eventLocation.text = UserPreferencesUtils.city;
+
+    // Add these listeners to clear validation errors on text change
+    _eventTitle.addListener(_clearEventTitleValidation);
+    _reminderTitle.addListener(_clearReminderTitleValidation);
+    _eventTypeController.addListener(_clearEventTypeValidation);
+    _reminderTypeController.addListener(_clearReminderTypeValidation);
   }
 
   @override
   void dispose() {
     // controller.dispose();
+    _eventTitle.dispose();
+    _eventLocation.dispose();
+    _eventTag.dispose();
+    _eventNotes.dispose();
+    _reminderTitle.dispose();
+    _reminderNotes.dispose();
+    _eventTypeController.dispose();
+    _reminderTypeController.dispose();
     super.dispose();
+  }
+
+  TextEditingController get _titleController {
+    return _controller.isRemainder.value ? _eventTitle : _reminderTitle;
+  }
+
+  TextEditingController get _notesController {
+    return _controller.isRemainder.value ? _eventNotes : _reminderNotes;
+  }
+
+  TextEditingController get _typeController {
+    return _controller.isRemainder.value
+        ? _eventTypeController
+        : _reminderTypeController;
+  }
+
+  void _clearEventTitleValidation() {
+    if (_eventTitleFormFieldKey.currentState != null) {
+      _eventTitleFormFieldKey.currentState!.didChange(_eventTitle.text);
+    }
+  }
+
+  void _clearReminderTitleValidation() {
+    if (_reminderTitleFormFieldKey.currentState != null) {
+      _reminderTitleFormFieldKey.currentState!.didChange(_reminderTitle.text);
+    }
+  }
+
+  void _clearEventTypeValidation() {
+    if (_eventTypeFormFieldKey.currentState != null) {
+      _eventTypeFormFieldKey.currentState!.didChange(_eventTypeController.text);
+    }
+  }
+
+  void _clearReminderTypeValidation() {
+    if (_reminderTypeFormFieldKey.currentState != null) {
+      _reminderTypeFormFieldKey.currentState!
+          .didChange(_reminderTypeController.text);
+    }
   }
 
   @override
@@ -63,16 +145,22 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             showViewTypeMenu(Get.context!);
           }),
       body: Form(
-        key: _controller.formKey,
+        key: _controller.isRemainder.value ? _eventFormKey : _reminderFormKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Obx(() {
+            // Update your dialog in the build method:
             if (_controller.showSignUpBanner.value) {
               Future.delayed(Duration.zero, () {
                 showDialog(
-                  barrierDismissible: false,
+                  barrierDismissible: false, // Already correct
                   context: context,
-                  builder: (context) => const showLoginBanner(),
+                  builder: (context) => const PopScope(
+                    // Use PopScope instead
+                    canPop: false, // Prevent back button
+                    child: showLoginBanner(),
+                  ),
                 );
               });
             }
@@ -88,8 +176,12 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   height: 6,
                 ),
                 CustomFormField(
+                  key: _controller.isRemainder.value
+                      ? _eventTitleFormFieldKey
+                      : _reminderTitleFormFieldKey,
+
                   color: TColors.primary.withValues(alpha: .2),
-                  controller: _eventTitle, // Add controller
+                  controller: _titleController, // Add controller
                   labelText: '',
                   // _controller.isRemainder.value
                   //     ? 'e.g Cultural Event'
@@ -107,13 +199,27 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   height: 6,
                 ),
                 CustomDropdownWithImage(
+                  key: _controller.isRemainder.value
+                      ? _eventTypeFormFieldKey
+                      : _reminderTypeFormFieldKey,
+
                   color: TColors.white,
-                  selectedValue: _controller.selectedEventType,
+                  selectedValue: _controller.isRemainder.value
+                      ? _controller.selectedEventType
+                      : _controller
+                          .selectedReminderType, // You'll need this in your controller
                   items: _controller.eventTypeOptions,
                   hintText: 'tSelect'.tr,
                   onChanged: (value) {
                     if (value != null) {
-                      _controller.selectedEventType.value = value;
+                      if (_controller.isRemainder.value) {
+                        _controller.selectedEventType.value = value;
+                        _eventTypeController.text = value;
+                      } else {
+                        _controller.selectedReminderType.value =
+                            value; // Add this to your controller
+                        _reminderTypeController.text = value;
+                      }
                     }
                   },
                   validator: (value) {
@@ -226,87 +332,88 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     const SizedBox(width: TSizes.spaceBtwInputFields),
 
                     Expanded(
-                      child: Column(
-                        spacing: 6,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _controller.isRemainder.value
-                                ? "Event Time"
-                                : "Reminder Time",
-                          ),
-                          FormField<String>(
-                            validator: (value) {
-                              if (_controller.selectedEventTime.value.isEmpty) {
-                                return 'Please select a time';
-                              }
-                              return null;
-                            },
-                            builder: (FormFieldState<String> field) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  GestureDetector(
-                                    onTap: () async {
-                                      await _controller.selectTime(context);
-                                      field.didChange(
-                                          _controller.selectedEventTime.value);
-                                    },
-                                    child: Container(
-                                      height: 60,
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        color: TColors.primary
-                                            .withValues(alpha: .2),
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: field.hasError
-                                              ? TColors
-                                                  .error // red border if invalid
-                                              : TColors.primary,
-                                          width: 1.5,
-                                        ),
+                        child: Column(
+                      spacing: 6,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _controller.isRemainder.value
+                              ? "Event Time"
+                              : "Reminder Time",
+                        ),
+                        FormField<String>(
+                          validator: (value) {
+                            if (_controller.displayEventTime.value.isEmpty) {
+                              return 'Please select a time';
+                            }
+                            return null;
+                          },
+                          builder: (FormFieldState<String> field) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                GestureDetector(
+                                  onTap: () async {
+                                    await _controller.selectTime(context);
+                                    // Mark the form field as changed (API value for submission)
+                                    field.didChange(
+                                        _controller.selectedEventTime.value);
+                                  },
+                                  child: Container(
+                                    height: 60,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          TColors.primary.withValues(alpha: .2),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: field.hasError
+                                            ? TColors
+                                                .error // red border if invalid
+                                            : TColors.primary,
+                                        width: 1.5,
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 20),
-                                        child: Row(
-                                          spacing: 8,
-                                          children: [
-                                            const Icon(
-                                              Icons.access_time,
-                                              size: 20,
-                                              color: TColors.primary,
-                                            ),
-                                            Text(
-                                              _controller.selectedEventTime
-                                                      .value.isEmpty
-                                                  ? "Select time"
-                                                  : _controller
-                                                      .selectedEventTime.value,
-                                            ),
-                                          ],
-                                        ),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 20),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.access_time,
+                                            size: 19,
+                                            color: TColors.primary,
+                                          ),
+                                          Text(
+                                            _controller.displayEventTime.value
+                                                    .isEmpty
+                                                ? "Select time"
+                                                : _controller.displayEventTime
+                                                    .value, // 👈 12-hr format
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                  if (field.hasError)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 12, top: 5),
-                                      child: Text(
-                                        field.errorText!,
-                                        style: const TextStyle(
-                                            color: TColors.error, fontSize: 12),
+                                ),
+                                if (field.hasError)
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(left: 12, top: 5),
+                                    child: Text(
+                                      field.errorText!,
+                                      style: const TextStyle(
+                                        color: TColors.error,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                ],
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    )),
                   ],
                 ),
                 _controller.isRemainder.value
@@ -404,27 +511,133 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                       const SizedBox(
                                         height: 10,
                                       ),
-                                      CustomDropdownWithImage(
-                                        color: TColors.primary
-                                            .withValues(alpha: .2),
-                                        selectedValue:
-                                            _controller.selectedRepeatRecurring,
-                                        items: _controller
-                                            .recurringRepeatTypeOptions,
-                                        hintText: 'End Recurring',
-                                        onChanged: (value) {
-                                          if (value != null) {
-                                            _controller.selectedRepeatRecurring
-                                                .value = value;
-                                          }
-                                        },
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) {
-                                            return 'Select Recurring Type';
-                                          }
-                                          return null;
-                                        },
-                                      ),
+
+// Replace the CustomDropdownWithImage for selectedRepeatRecurring with this:
+
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          FormField<String>(
+                                            validator: (value) {
+                                              if (_controller
+                                                  .selectedEventRecurringEndDate
+                                                  .value
+                                                  .isEmpty) {
+                                                return 'Please select recurring end date';
+                                              }
+                                              return null;
+                                            },
+                                            builder:
+                                                (FormFieldState<String> field) {
+                                              return Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (context) =>
+                                                            MonthCalendarPopup(
+                                                          controller:
+                                                              controller,
+                                                          initialMonth:
+                                                              DateTime.now(),
+                                                          onDateSelected:
+                                                              (date) {
+                                                            _controller
+                                                                .selectedEventRecurringEndDate
+                                                                .value = DateFormat(
+                                                                    'yyyy-MM-dd')
+                                                                .format(date);
+                                                            field.didChange(
+                                                                _controller
+                                                                    .selectedEventRecurringEndDate
+                                                                    .value);
+                                                          },
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Container(
+                                                      height: 57,
+                                                      width: double.infinity,
+                                                      decoration: BoxDecoration(
+                                                        color: TColors.primary
+                                                            .withValues(
+                                                                alpha: .2),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                        border: Border.all(
+                                                          color: field.hasError
+                                                              ? TColors.error
+                                                              : TColors.primary,
+                                                          width: 1.5,
+                                                        ),
+                                                      ),
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 12),
+                                                        child: Row(
+                                                          spacing: 8,
+                                                          children: [
+                                                            TIconSvg
+                                                                .buildSvgPicture(
+                                                              height: 17,
+                                                              src:
+                                                                  'assets/icons/solar-calendar.svg',
+                                                            ),
+                                                            Text(
+                                                              _controller
+                                                                      .selectedEventRecurringEndDate
+                                                                      .value
+                                                                      .isEmpty
+                                                                  ? 'End Recurring'
+                                                                  : _controller
+                                                                      .selectedEventRecurringEndDate
+                                                                      .value,
+                                                              style: TextStyle(
+                                                                color: _controller
+                                                                        .selectedEventRecurringEndDate
+                                                                        .value
+                                                                        .isEmpty
+                                                                    ? TColors
+                                                                        .textHintColor
+                                                                    : null,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w400,
+                                                                fontFamily:
+                                                                    'PublicSans',
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  if (field.hasError)
+                                                    Padding(
+                                                      padding:
+                                                          const EdgeInsets.only(
+                                                              left: 12, top: 4),
+                                                      child: Text(
+                                                        field.errorText ?? '',
+                                                        style: const TextStyle(
+                                                          color: Colors.red,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      )
                                     ],
                                   ),
                                 )
@@ -729,16 +942,137 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                   width: TSizes
                                                       .spaceBtwInputFields),
                                               Expanded(
-                                                child: CustomFormField(
-                                                  color: TColors.primary
-                                                      .withValues(alpha: .2),
-                                                  controller:
-                                                      _eventTitle, // Add controller
-                                                  labelText: 'End Repeat',
-                                                  keyboardType:
-                                                      TextInputType.text,
-                                                  validator: _validationUtils
-                                                      .validateRepeat,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    FormField<String>(
+                                                      validator: (value) {
+                                                        if (_controller
+                                                            .selectedReminderEndDate
+                                                            .value
+                                                            .isEmpty) {
+                                                          return 'Please select end date';
+                                                        }
+                                                        return null;
+                                                      },
+                                                      builder: (FormFieldState<
+                                                              String>
+                                                          field) {
+                                                        return Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            GestureDetector(
+                                                              onTap: () {
+                                                                showDialog(
+                                                                  context:
+                                                                      context,
+                                                                  builder:
+                                                                      (context) =>
+                                                                          MonthCalendarPopup(
+                                                                    controller:
+                                                                        controller,
+                                                                    initialMonth:
+                                                                        DateTime
+                                                                            .now(),
+                                                                    onDateSelected:
+                                                                        (date) {
+                                                                      _controller
+                                                                          .selectedReminderEndDate
+                                                                          .value = DateFormat(
+                                                                              'yyyy-MM-dd')
+                                                                          .format(
+                                                                              date);
+                                                                      field.didChange(_controller
+                                                                          .selectedReminderEndDate
+                                                                          .value);
+                                                                    },
+                                                                  ),
+                                                                );
+                                                              },
+                                                              child: Container(
+                                                                height: 60,
+                                                                width: double
+                                                                    .infinity,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: TColors
+                                                                      .primary
+                                                                      .withValues(
+                                                                          alpha:
+                                                                              .2),
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              10),
+                                                                  border: Border
+                                                                      .all(
+                                                                    color: field.hasError
+                                                                        ? TColors
+                                                                            .error
+                                                                        : TColors
+                                                                            .primary,
+                                                                    width: 1.5,
+                                                                  ),
+                                                                ),
+                                                                child: Padding(
+                                                                  padding: const EdgeInsets
+                                                                      .symmetric(
+                                                                      horizontal:
+                                                                          12,
+                                                                      vertical:
+                                                                          20),
+                                                                  child: Row(
+                                                                    spacing: 8,
+                                                                    children: [
+                                                                      TIconSvg.buildSvgPicture(
+                                                                          src:
+                                                                              'assets/icons/solar-calendar.svg'),
+                                                                      Text(
+                                                                        _controller.selectedReminderEndDate.value.isEmpty
+                                                                            ? "End Recurring"
+                                                                            : _controller.selectedReminderEndDate.value,
+                                                                        style:
+                                                                            TextStyle(
+                                                                          color: _controller.selectedReminderEndDate.value.isEmpty
+                                                                              ? TColors.textHintColor
+                                                                              : null,
+                                                                          fontWeight:
+                                                                              FontWeight.w400,
+                                                                          fontFamily:
+                                                                              'PublicSans',
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            if (field.hasError)
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        left:
+                                                                            12,
+                                                                        top: 5),
+                                                                child: Text(
+                                                                  field
+                                                                      .errorText!,
+                                                                  style: const TextStyle(
+                                                                      color: TColors
+                                                                          .error,
+                                                                      fontSize:
+                                                                          12),
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        );
+                                                      },
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ],
@@ -799,7 +1133,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   height: 6,
                 ),
                 CustomFormField(
-                  controller: _eventNotes, // Add controller
+                  controller: _notesController, // Add controller
                   labelText: '',
                   keyboardType: TextInputType.text,
                   validator: _validationUtils.validateNotes,
@@ -818,9 +1152,77 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         backgroundColor: TColors.primary,
                         textColor: TColors.white,
                         title: 'Add',
+                        // onPressed: () async {
+                        //   // FIXED: Corrected the form key selection logic
+                        //   final currentFormKey = _controller.isRemainder.value
+                        //       ? _eventFormKey // ✅ When isRemainder=true (Event tab), use event form
+                        //       : _reminderFormKey; // ✅ When isRemainder=false (Reminder tab), use reminder form
+
+                        //   // Add null check before validation
+                        //   if (currentFormKey.currentState != null &&
+                        //       currentFormKey.currentState!.validate()) {
+                        //     _controller.isRemainder.value
+                        //         ? _controller.createEvent(
+                        //             eventTitle: _eventTitle,
+                        //             eventLocation: _eventLocation,
+                        //             eventTag: _eventTag,
+                        //             eventNotes: _eventNotes,
+                        //           )
+                        //         : _controller.createReminder(
+                        //             eventReminder: _reminderTitle,
+                        //             eventNotes: _reminderNotes,
+                        //           );
+                        //   } else {
+                        //     // Debug: Print which form key is being used
+                        //     debugPrint(
+                        //         'Form validation failed. Using form key: ${_controller.isRemainder.value ? "EVENT" : "REMINDER"}');
+                        //     debugPrint(
+                        //         'Form state is null: ${currentFormKey.currentState == null}');
+                        //   }
+                        // },
                         onPressed: () async {
-                          // Check if form is valid before calling createEvent
-                          if (_controller.formKey.currentState!.validate()) {
+                          bool isValid = true;
+                          String errorMessage = '';
+
+                          if (_controller.isRemainder.value) {
+                            // Event validation
+                            if (_eventTitle.text.trim().isEmpty) {
+                              errorMessage = 'Please enter event title';
+                              isValid = false;
+                            } else if (_controller
+                                .selectedEventType.value.isEmpty) {
+                              errorMessage = 'Please select event type';
+                              isValid = false;
+                            } else if (_controller
+                                .selectedEventDate.value.isEmpty) {
+                              errorMessage = 'Please select event date';
+                              isValid = false;
+                            } else if (_controller
+                                .displayEventTime.value.isEmpty) {
+                              errorMessage = 'Please select event time';
+                              isValid = false;
+                            }
+                          } else {
+                            // Reminder validation
+                            if (_reminderTitle.text.trim().isEmpty) {
+                              errorMessage = 'Please enter reminder title';
+                              isValid = false;
+                            } else if (_controller
+                                .selectedReminderType.value.isEmpty) {
+                              errorMessage = 'Please select reminder type';
+                              isValid = false;
+                            } else if (_controller
+                                .selectedEventDate.value.isEmpty) {
+                              errorMessage = 'Please select reminder date';
+                              isValid = false;
+                            } else if (_controller
+                                .displayEventTime.value.isEmpty) {
+                              errorMessage = 'Please select reminder time';
+                              isValid = false;
+                            }
+                          }
+
+                          if (isValid) {
                             _controller.isRemainder.value
                                 ? _controller.createEvent(
                                     eventTitle: _eventTitle,
@@ -829,9 +1231,12 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                     eventNotes: _eventNotes,
                                   )
                                 : _controller.createReminder(
-                                    eventReminder: _eventTitle,
-                                    eventNotes: _eventNotes,
+                                    eventReminder: _reminderTitle,
+                                    eventNotes: _reminderNotes,
                                   );
+                          } else {
+                            CustomSnackBar.showError(
+                                message: "Fill up the fields");
                           }
                         },
                         controller: Get.find(tag: 'btn1'),

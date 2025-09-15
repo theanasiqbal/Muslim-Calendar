@@ -107,6 +107,4 @@ class ForgotPassword extends StatelessWidget {
       ),
     );
   }
-
-  /// OTP Validation Function
 }

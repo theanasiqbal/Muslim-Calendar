@@ -43,6 +43,7 @@ class RegisterController extends GetxController {
 
       CustomSnackBar.showSuccess(message: registerResponse!.message);
       UserPreferencesUtils.saveEmail(email);
+
       Get.offNamed(AppRoutes.otpScreen);
     } catch (e) {
       isLoading.value = false;
