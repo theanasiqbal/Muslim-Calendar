@@ -310,7 +310,7 @@ class LocationPermissionController extends GetxController {
         city: city,
         name: city,
         country: country,
-        coordinates: [longitude, latitude], // [lng, lat] format for GeoJSON
+        coordinates: [latitude, longitude], // [lng, lat] format for GeoJSON
       );
 
       // Create request model for hijri adjustment API
@@ -349,8 +349,8 @@ class LocationPermissionController extends GetxController {
       // Check if default value is true - if yes, navigate directly
       if (response.data.defaultValue) {
         log("✅ Default value is true - navigating directly without showing dialog");
-        CustomSnackBar.showSuccess(
-            message: 'Hijri calendar adjusted successfully');
+        // CustomSnackBar.showSuccess(
+        //     message: 'Hijri calendar adjusted successfully');
         _navigateToNextScreen();
       } else {
         log("📱 Default value is false - showing Hijri adjustment dialog");
@@ -427,9 +427,9 @@ class LocationPermissionController extends GetxController {
         log("⚠️ HijriAdjustmentController not found");
       }
 
-      // Show success message
-      CustomSnackBar.showSuccess(
-          message: 'Hijri calendar adjusted successfully');
+      // // Show success message
+      // CustomSnackBar.showSuccess(
+      //     message: 'Hijri calendar adjusted successfully');
 
       // Navigate to next screen
       _navigateToNextScreen();

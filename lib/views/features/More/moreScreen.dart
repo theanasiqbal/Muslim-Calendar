@@ -66,17 +66,28 @@ class _MoreScreenState extends State<MoreScreen> {
               Expanded(
                 child: ListView(
                   children: [
-                    MoreMenuTile(
-                      icon: TIconSvg.buildSvgPicture(src: TImages.password),
-                      title: "Change password",
-                      onTap: () {
-                        if (moreController.isLogIn.value) {
-                          Get.to(() => const ChangePasswordScreen());
-                        } else {
-                          Get.toNamed(AppRoutes.loginScreen);
-                        }
-                      },
-                    ),
+                    // MoreMenuTile(
+                    //   icon: TIconSvg.buildSvgPicture(src: TImages.password),
+                    //   title: "Change password",
+                    //   onTap: () {
+                    //     if (moreController.isLogIn.value) {
+                    //       Get.to(() => const ChangePasswordScreen());
+                    //     } else {
+                    //       Get.toNamed(AppRoutes.loginScreen);
+                    //     }
+                    //   },
+                    // ),
+                    moreController.isLogIn.value
+                        ? MoreMenuTile(
+                            icon:
+                                TIconSvg.buildSvgPicture(src: TImages.password),
+                            title: "Change password",
+                            onTap: () {
+                              Get.to(() => const ChangePasswordScreen());
+                            },
+                          )
+                        : const SizedBox.shrink(),
+
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16.0, vertical: 10),
@@ -157,13 +168,14 @@ class _MoreScreenState extends State<MoreScreen> {
                               moreController.signOut();
                             },
                           )
-                        : MoreMenuTile(
-                            icon: const Icon(Icons.login),
-                            title: "Sign In",
-                            onTap: () {
-                              Get.toNamed(AppRoutes.loginScreen);
-                            },
-                          ),
+                        : const SizedBox.shrink(),
+                    // MoreMenuTile(
+                    //     icon: const Icon(Icons.login),
+                    //     title: "Sign In",
+                    //     onTap: () {
+                    //       Get.toNamed(AppRoutes.loginScreen);
+                    //     },
+                    //   ),
                   ],
                 ),
               ),
@@ -204,7 +216,7 @@ class ProfileHeader extends StatelessWidget {
     }
 
     // Fallback to placeholder
-    return const AssetImage('assets/icon/placeholder_avatar.png');
+    return const AssetImage('assets/icons/placeholderimage.png');
   }
 
   @override

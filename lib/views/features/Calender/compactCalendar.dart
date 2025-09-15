@@ -302,9 +302,8 @@ class _CompactCalendarState extends State<CompactCalendar> {
         onLeadingTap: () {
           Get.back();
         },
-        onViewTypeTap: () {
-          showViewTypeMenu(Get.context!);
-        },
+        showViewTypeIcon: false, // Hide only the view type icon
+
         onInfoTap: () {
           Get.to(() => const CalendarSettingsScreen());
         },

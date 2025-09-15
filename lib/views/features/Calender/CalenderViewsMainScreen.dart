@@ -4,6 +4,7 @@ import 'package:muslim_calendar/controllers/features/calenderController.dart';
 import 'package:muslim_calendar/views/features/Calender/ListCalendarScreen.dart';
 import 'package:muslim_calendar/views/features/Calender/StackedCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/compact_main_calender.dart';
+import 'package:muslim_calendar/views/features/Calender/compact_testing_screen.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 
 import '../../../controllers/commonControllers/ViewTypeController.dart';

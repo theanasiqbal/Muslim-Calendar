@@ -31,14 +31,18 @@ class EventController {
   final isRemainder = true.obs;
   final isLoading = false.obs;
   final showSignUpBanner = false.obs;
+  var isDialogShowing = false.obs;
 
   var selectedEventTime = ''.obs;
   var selectedEventDate = ''.obs;
+  var displayEventTime = ''.obs;
 
   var selectedEventStartDate = ''.obs;
   var selectedEventEndDate = ''.obs;
 
   final Rx<String> selectedReminderEndDate = ''.obs;
+  RxString selectedEventRecurringEndDate = ''.obs;
+  var selectedReminderType = ''.obs;
 
   var isRepeat = false.obs;
   var isAllDay = false.obs;
@@ -82,6 +86,47 @@ class EventController {
     DropdownItemModel(label: '1 week before', imagePath: ''),
   ];
 
+  // Future<void> selectTime(BuildContext context) async {
+  //   final TimeOfDay? picked = await showTimePicker(
+  //     context: context,
+  //     initialTime: TimeOfDay.now(),
+  //     builder: (BuildContext context, Widget? child) {
+  //       return Theme(
+  //         data: Theme.of(context).copyWith(
+  //           colorScheme: const ColorScheme.light(
+  //             primary: TColors.primary,
+  //             onPrimary: Colors.white,
+  //             surface: Colors.white,
+  //             onSurface: Colors.black,
+  //           ),
+  //         ),
+  //         child: child!,
+  //       );
+  //     },
+  //   );
+
+  //   if (picked != null) {
+  //     // Combine with current date
+  //     final now = DateTime.now();
+  //     final selectedDateTime = DateTime(
+  //       now.year,
+  //       now.month,
+  //       now.day,
+  //       picked.hour,
+  //       picked.minute,
+  //       now.second, // keep current seconds
+  //       now.millisecond, // keep current ms
+  //     );
+
+  //     // Convert to UTC and format with ms + Z
+  //     // Convert to formatted string without UTC shift
+  //     final formatted = DateFormat("HH:mm:ss.SSS'Z'").format(selectedDateTime);
+
+  //     // Save value
+  //     selectedEventTime.value = formatted; // <-- saves "21:33:15.127Z"
+  //   }
+  // }
+
   Future<void> selectTime(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -102,7 +147,6 @@ class EventController {
     );
 
     if (picked != null) {
-      // Combine with current date
       final now = DateTime.now();
       final selectedDateTime = DateTime(
         now.year,
@@ -110,21 +154,25 @@ class EventController {
         now.day,
         picked.hour,
         picked.minute,
-        now.second, // keep current seconds
-        now.millisecond, // keep current ms
+        now.second,
+        now.millisecond,
       );
 
-      // Convert to UTC and format with ms + Z
-      // Convert to formatted string without UTC shift
-      final formatted = DateFormat("HH:mm:ss.SSS'Z'").format(selectedDateTime);
+      // --- For API (24-hour format with ms) ---
+      final apiFormatted = DateFormat("HH:mm:ss.SSS")
+          .format(selectedDateTime); // e.g. 21:33:15.127
 
-      // Save value
-      selectedEventTime.value = formatted; // <-- saves "21:33:15.127Z"
+      // --- For Display (12-hour format with AM/PM) ---
+      final displayFormatted =
+          DateFormat("hh:mm a").format(selectedDateTime); // e.g. 09:33 PM
+
+      // Save both separately
+      selectedEventTime.value = apiFormatted; // For sending to API
+      displayEventTime.value = displayFormatted; // For showing in UI
     }
   }
 
   // Save form data to model
-
   Future<void> checkAccessToken() async {
     final token = UserPreferencesUtils.getAccessToken;
 
@@ -132,6 +180,16 @@ class EventController {
       showSignUpBanner.value = true; // not logged in
     } else {
       showSignUpBanner.value = false; // logged in
+    }
+  }
+
+  void _continuousAuthCheck() {
+    final token = UserPreferencesUtils.getAccessToken;
+    if (token == null || token.isEmpty) {
+      showSignUpBanner.value = true;
+    } else {
+      showSignUpBanner.value = false;
+      isDialogShowing.value = false; // Reset dialog state when logged in
     }
   }
 
@@ -161,6 +219,12 @@ class EventController {
       // print('Is Reminder Repeat: ${isReminderRepeat.value}');
       // print('Show Sign Up Banner: ${showSignUpBanner.value}');
 
+      // Add this check at the beginning
+      _continuousAuthCheck();
+      if (showSignUpBanner.value) {
+        CustomSnackBar.showError(message: "Please login to create events");
+        return;
+      }
       isLoading.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
       final city = UserPreferencesUtils.city;
@@ -220,8 +284,7 @@ class EventController {
       isAllDay.value = false;
       isReminderRepeat.value = true;
 
-      final navController = NavController();
-      navController.changeTab(0);
+      Get.offAll(() => NavViews());
     } catch (e) {
       isLoading.value = false;
       CustomSnackBar.showError(message: e.toString());
@@ -371,9 +434,15 @@ class EventController {
     required TextEditingController eventNotes,
   }) async {
     try {
+      // Add this check at the beginning
+      _continuousAuthCheck();
+      if (showSignUpBanner.value) {
+        CustomSnackBar.showError(message: "Please login to create reminders");
+        return;
+      }
       // print('=== Reminder FORM VALUES ===');
       print('Reminder Title: ${eventReminder.text}');
-      print('Reminder type: ${selectedEventType.value}');
+      print('Reminder type: ${selectedReminderType.value}');
       print('Reminder timer: ${selectedEventTime.value}');
       print('Reminder is repeat: ${isRepeat.value}');
       print('Reminder repeat type: ${selectedRepeatType.value}');
@@ -385,7 +454,7 @@ class EventController {
       final requestModel = CreateReminderRequestModel(
         deviceId: deviceID,
         title: eventReminder.text,
-        type: selectedEventType.value,
+        type: selectedReminderType.value,
         time: selectedEventTime.value,
         repeat: isReminderRepeat.value,
         daysOfWeek: selectedRepeatType.value,
@@ -405,7 +474,7 @@ class EventController {
       eventReminder.clear();
       eventNotes.clear();
 
-      selectedEventType.value = '';
+      selectedReminderType.value = '';
       selectedEventDate.value = '';
       selectedEventTime.value = '';
       selectedEventStartDate.value = '';
@@ -413,11 +482,9 @@ class EventController {
       selectedRepeatType.value = '';
       selectedAlertType.value = '';
       selectedRepeatRecurring.value = '';
-      isRemainder.value = false;
       isReminderRepeat.value = false;
 
-      final navController = NavController();
-      navController.changeTab(0);
+      Get.offAll(() => NavViews());
     } catch (e) {
       isLoading.value = false;
       CustomSnackBar.showError(message: e.toString());

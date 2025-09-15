@@ -1,6 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:muslim_calendar/routes/app_routes.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import '../../../common/widgets/CustomGraidentLine.dart';
 import '../../../common/widgets/CustomToggleButton.dart';
@@ -134,7 +136,6 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
           ),
           const SizedBox(height: 10),
 
-          /// User Info
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: userName != null && userEmail != null
@@ -169,19 +170,23 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
                       ],
                     ),
                   )
-                : const Text.rich(
-                    TextSpan(
+                : RichText(
+                    text: TextSpan(
                       children: [
                         TextSpan(
                           text: 'Sign in ',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Pontano Sans',
                             fontWeight: FontWeight.w700,
                             fontSize: 20,
                             color: TColors.primary,
                           ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Get.toNamed(AppRoutes.loginScreen);
+                            },
                         ),
-                        TextSpan(
+                        const TextSpan(
                           text: '(to sync your Calendar Settings)',
                           style: TextStyle(
                             fontFamily: 'Pontano Sans',

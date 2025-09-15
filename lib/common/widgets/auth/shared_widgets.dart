@@ -12,14 +12,130 @@ import 'package:muslim_calendar/utils/constants/sizes.dart';
 import '../../../controllers/commonControllers/authHeaderController.dart';
 import '../onBoarding/customFormField.dart';
 
+// class AuthHeader extends StatelessWidget {
+//   AuthHeader({super.key});
+
+//   final authHeaderController = Get.put(AuthHeaderController());
+//   final languageController = Get.put(LanguageController());
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Row(
+//       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//       children: [
+//         // Logo with fixed width
+//         SizedBox(
+//           width: 40,
+//           child: Image.asset(
+//             TImages.lightAppLogo,
+//             height: 40,
+//           ),
+//         ),
+
+//         // Title with flexible space
+//         Expanded(
+//           child: Padding(
+//             padding: const EdgeInsets.symmetric(horizontal: 8),
+//             child: Text(
+//               "MUSLIM\nCALENDAR",
+//               textAlign: TextAlign.start,
+//               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+//                     height: 1,
+//                     fontSize: 14, // Reduced font size if needed
+//                   ),
+//               overflow: TextOverflow.ellipsis,
+//             ),
+//           ),
+//         ),
+
+//         // Right side buttons with flexible constraints
+//         Flexible(
+//           flex: 2,
+//           child: Row(
+//             mainAxisAlignment: MainAxisAlignment.end,
+//             children: [
+//               // Flexible(
+//               //   child: _buildLocationButton(context),
+//               // ),
+//               //const SizedBox(width: 8),
+//               Flexible(
+//                 child: _buildLanguageDropdown(context, languageController),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+
 class AuthHeader extends StatelessWidget {
-  AuthHeader({super.key});
+  final bool isOtpHeader; // 👈 pass true for OTP screen
+
+  AuthHeader({super.key, this.isOtpHeader = false});
 
   final authHeaderController = Get.put(AuthHeaderController());
   final languageController = Get.put(LanguageController());
 
   @override
   Widget build(BuildContext context) {
+    if (isOtpHeader) {
+      // OTP Screen Layout
+      // Default Auth Header (login, register, etc.)
+
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Back arrow with GestureDetector
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: const Icon(
+              Icons.arrow_back,
+              size: 20,
+              color: TColors.primary,
+            ),
+          ),
+
+          const SizedBox(
+            width: 20,
+          ),
+          // Logo with fixed width
+          Image.asset(
+            TImages.lightAppLogo,
+            height: 30,
+          ),
+
+          // Rest of your code remains the same...
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Text(
+                "MUSLIM\nCALENDAR",
+                textAlign: TextAlign.start,
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      height: 1,
+                      fontSize: 12,
+                    ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+
+          Flexible(
+            flex: 2,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: _buildLanguageDropdown(context, languageController),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Default Auth Header (login, register, etc.)
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -41,23 +157,19 @@ class AuthHeader extends StatelessWidget {
               textAlign: TextAlign.start,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                     height: 1,
-                    fontSize: 14, // Reduced font size if needed
+                    fontSize: 14,
                   ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
 
-        // Right side buttons with flexible constraints
+        // Right side: language dropdown
         Flexible(
           flex: 2,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Flexible(
-                child: _buildLocationButton(context),
-              ),
-              const SizedBox(width: 8),
               Flexible(
                 child: _buildLanguageDropdown(context, languageController),
               ),
@@ -80,7 +192,11 @@ class AuthHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min, // Important: prevent row from expanding
         children: [
-          const Icon(Icons.location_on, size: 14, color: TColors.primary,),
+          const Icon(
+            Icons.location_on,
+            size: 14,
+            color: TColors.primary,
+          ),
           const SizedBox(width: 4),
           Expanded(
             // Wrap text in Expanded

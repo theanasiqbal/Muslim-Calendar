@@ -64,10 +64,9 @@ class _CustomFormFieldState extends State<CustomFormField> {
         fillColor: widget.color,
         hintText: widget.labelText,
         hintStyle: const TextStyle(
-          color: TColors.textHintColor,
-          fontWeight: FontWeight.w400,
-          fontFamily: 'PublicSans'
-        ),
+            color: TColors.textHintColor,
+            fontWeight: FontWeight.w400,
+            fontFamily: 'PublicSans'),
         suffixIcon: widget.isPassword
             ? Padding(
                 padding: const EdgeInsets.all(3),

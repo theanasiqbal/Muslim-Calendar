@@ -15,6 +15,7 @@ class ApiConstants {
   static const String logout = '$baseUrl$subAuthUrl/logout';
   static const String forgotPassword = '$baseUrl$subAuthUrl/forgot-password';
   static const String resetPassword = '$baseUrl$subAuthUrl/reset-password';
+  static const String resetOtp = '$baseUrl$subAuthUrl/resend-otp';
 
   // Event API
   static const String subEventUrl = '/user/event';

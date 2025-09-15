@@ -50,6 +50,8 @@ class LoginController extends GetxController {
           loginResponseModel!.data.refreshToken);
       UserPreferencesUtils.saveAccessToken(
           loginResponseModel!.data.accessToken);
+      UserPreferencesUtils.setOnboardingCompleted(true);
+
       Get.offAllNamed(AppRoutes.navViews);
     } catch (e) {
       isLoading.value = false;
