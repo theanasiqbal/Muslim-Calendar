@@ -28,6 +28,14 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to your location to determine the Qibla direction.</string>
+	<!-- Camera (if you allow taking a new photo) -->
+<key>NSCameraUsageDescription</key>
+<string>We use the camera to let you take a profile photo.</string>
+
+<!-- Read from Photos (pick an existing picture) -->
+<key>NSPhotoLibraryUsageDescription</key>
+<string>We need access to your photos to choose a profile picture.</string>
+
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

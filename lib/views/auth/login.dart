@@ -93,11 +93,11 @@ class LoginScreen extends StatelessWidget {
                               controller: buttonController1,
                             ),
                       const SizedBox(height: 20),
-                      AuthSocialButtons(
-                        title: 'Sign In',
-                        onGooglePressed: _handleGoogleLogin,
-                        onApplePressed: _handleAppleLogin,
-                      ),
+                      //AuthSocialButtons(
+                       // title: 'Sign In',
+                        //onGooglePressed: _handleGoogleLogin,
+                        //onApplePressed: _handleAppleLogin,
+                     //),
                     ],
                   ),
                 ),

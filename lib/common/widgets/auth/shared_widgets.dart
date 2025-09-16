@@ -331,19 +331,19 @@ class AuthSocialButtons extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildSocialButton(
-                context: context,
-                iconPath: 'assets/icons/icon_google.svg',
-                label: 'Google',
-                onPressed: onGooglePressed,
-              ),
-              const SizedBox(width: TSizes.spaceBtwInputFields),
-              _buildSocialButton(
-                context: context,
-                iconPath: 'assets/icons/icon_apple.svg',
-                label: 'Apple',
-                onPressed: onApplePressed,
-              ),
+            //  _buildSocialButton(
+             //   context: context,
+              //  iconPath: 'assets/icons/icon_google.svg',
+                //label: 'Google',
+                //onPressed: onGooglePressed,
+              //),
+              //const SizedBox(width: TSizes.spaceBtwInputFields),
+             // _buildSocialButton(
+              //  context: context,
+              //  iconPath: 'assets/icons/icon_apple.svg',
+               // label: 'Apple',
+               // onPressed: onApplePressed,
+             // ),
             ],
           ),
         ),

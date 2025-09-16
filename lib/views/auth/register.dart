@@ -104,11 +104,11 @@ class RegisterScreen extends StatelessWidget {
                           controller: buttonController1,
                         ),
                   const SizedBox(height: 20),
-                  AuthSocialButtons(
-                    title: 'Sign Up',
-                    onGooglePressed: _handleGoogleRegister,
-                    onApplePressed: _handleAppleRegister,
-                  ),
+                  //AuthSocialButtons(
+                    //title: 'Sign Up',
+                    //onGooglePressed: _handleGoogleRegister,
+                    //onApplePressed: _handleAppleRegister,
+                  //),
                 ],
               ),
             ),
