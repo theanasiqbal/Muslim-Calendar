@@ -16,4 +16,3 @@ Future<void> main() async {
   await initApp();
   runApp(const App());
 }
-
