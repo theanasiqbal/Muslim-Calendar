@@ -41,7 +41,7 @@ class LocationPermissionScreen extends StatelessWidget {
               const Spacer(flex: 3),
               ActionButtonWidget(
                 backgroundColor: TColors.buttonPrimary,
-                title: 'onBoardingButtonTitle1'.tr,
+                title: 'onBoardingButtonTitle2'.tr,
                 onPressed: () async {
                   await controller.requestLocationPermission();
                   CustomSnackBar.showSuccess(
