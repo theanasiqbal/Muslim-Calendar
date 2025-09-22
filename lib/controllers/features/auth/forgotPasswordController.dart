@@ -20,11 +20,12 @@ class ForgotPasswordController extends GetxController {
   }) async {
     try {
       isLoading.value = true;
-      // final fcmToken = UserPreferencesUtils.getDeviceId;
+      final deviceID = UserPreferencesUtils.getDeviceId;
 
       // Build request model
       final requestModel = ForgotPasswordRequestModel(
         email: email,
+        deviceId: deviceID,
       );
 
       // Make API call using generic helper

@@ -19,6 +19,8 @@ class LoginController extends GetxController {
       isLoading.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
       final fcmToken = UserPreferencesUtils.getFcmToken;
+      final osVersion = UserPreferencesUtils.getOsVersion;
+      final appVersion = UserPreferencesUtils.getAppVersion;
 
       // Build request model
       final requestModel = LoginRequestModel(
@@ -29,6 +31,8 @@ class LoginController extends GetxController {
         deviceDetails: DeviceDetails(
           deviceId: deviceID,
           fcmId: fcmToken,
+          appVersion: appVersion,
+          osVersion: osVersion,
         ),
       );
 
