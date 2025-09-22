@@ -5,11 +5,13 @@ import '../../utils/constants/image_strings.dart';
 class HijriDateAdjustmentDialog extends StatefulWidget {
   final VoidCallback onContinueDefault;
   final Function(int) onCorrectNow;
+  final bool showDropdownInitially; // <-- new
 
   const HijriDateAdjustmentDialog({
     Key? key,
     required this.onContinueDefault,
     required this.onCorrectNow,
+    this.showDropdownInitially = false, // default is false
   }) : super(key: key);
 
   @override
@@ -18,9 +20,16 @@ class HijriDateAdjustmentDialog extends StatefulWidget {
 }
 
 class _HijriDateAdjustmentDialogState extends State<HijriDateAdjustmentDialog> {
-  bool showDropdown = false;
+  late bool showDropdown;
   int selectedOffset = 0;
   final List<int> offsets = [-2, -1, 0, 1, 2];
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize from constructor parameter
+    showDropdown = widget.showDropdownInitially;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,33 +46,43 @@ class _HijriDateAdjustmentDialogState extends State<HijriDateAdjustmentDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Top Icon
-            Image.asset(
-              TImages.lightAppLogo,
-              height: 56,
-            ),
-            const SizedBox(height: 9),
-
-            const Text(
-              "Hijri dates can differ by country.\nIf your region follows a different moon sighting than Saudi Arabia, you can adjust the calendar here",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color.fromRGBO(148, 151, 158, 1),
-                fontSize: 12,
-                height: 1.1,
-                letterSpacing: 0,
+            if (!widget.showDropdownInitially) ...[
+              // Logo + info text
+              Image.asset(
+                TImages.lightAppLogo,
+                height: 56,
               ),
-            ),
-            const SizedBox(height: 18),
-
-            if (!showDropdown) ...[
-              // Initial Buttons
+              const SizedBox(height: 9),
+              const Text(
+                "Hijri dates can differ by country.\nIf your region follows a different moon sighting than Saudi Arabia, you can adjust the calendar here",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Color.fromRGBO(148, 151, 158, 1),
+                  fontSize: 12,
+                  height: 1.1,
+                ),
+              ),
+              const SizedBox(height: 18),
+            ] else ...[
+              // Title only when dropdown initially
+              const Text(
+                "Adjust Hijri Calendar",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 18),
+            ],
+            if (!showDropdown && !widget.showDropdownInitially) ...[
+              // Initial buttons (only if not starting in dropdown mode)
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        // Close dialog first, then call the default handler
                         Navigator.of(context).pop();
                         widget.onContinueDefault();
                       },
@@ -75,11 +94,6 @@ class _HijriDateAdjustmentDialogState extends State<HijriDateAdjustmentDialog> {
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         side: BorderSide.none,
                         shadowColor: Colors.transparent,
-                      ).copyWith(
-                        overlayColor:
-                            MaterialStateProperty.all(Colors.transparent),
-                        foregroundColor:
-                            MaterialStateProperty.all(Colors.white),
                       ),
                       child: const Text(
                         "Continue with Default",
@@ -111,7 +125,9 @@ class _HijriDateAdjustmentDialogState extends State<HijriDateAdjustmentDialog> {
                 ],
               ),
             ] else ...[
-              // Show dropdown + confirm
+              // Dropdown always shown when:
+              // 1. Correct Now clicked, OR
+              // 2. showDropdownInitially = true
               DropdownButtonFormField<int>(
                 value: selectedOffset,
                 items: offsets.map((offset) {
@@ -140,66 +156,91 @@ class _HijriDateAdjustmentDialogState extends State<HijriDateAdjustmentDialog> {
                 ),
               ),
               const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          showDropdown = false; // go back
-                        });
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromRGBO(157, 157, 157, 1),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 9),
-                        side: BorderSide.none,
-                        shadowColor: Colors.transparent,
-                      ).copyWith(
-                        overlayColor:
-                            MaterialStateProperty.all(Colors.transparent),
-                        foregroundColor:
-                            MaterialStateProperty.all(Colors.white),
+
+              if (widget.showDropdownInitially) ...[
+                // Only Confirm button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onCorrectNow(selectedOffset);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: TColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        "Back",
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8),
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                    ),
+                    child: const Text(
+                      "Confirm",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.8),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Close dialog first, then call the correct now handler with selected offset
-                        Navigator.of(context).pop();
-                        widget.onCorrectNow(selectedOffset);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: TColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                ),
+              ] else ...[
+                // Back + Confirm (normal flow)
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            showDropdown = false;
+                          });
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color.fromRGBO(157, 157, 157, 1),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          side: BorderSide.none,
+                          shadowColor: Colors.transparent,
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 9),
-                      ),
-                      child: const Text(
-                        "Confirm",
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8),
+                        child: const Text(
+                          "Back",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.8),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          widget.onCorrectNow(selectedOffset);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: TColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                        ),
+                        child: const Text(
+                          "Confirm",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ]
             ],
           ],
         ),

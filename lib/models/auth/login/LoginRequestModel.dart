@@ -4,9 +4,11 @@
 
 import 'dart:convert';
 
-LoginRequestModel loginRequestModelFromJson(String str) => LoginRequestModel.fromJson(json.decode(str));
+LoginRequestModel loginRequestModelFromJson(String str) =>
+    LoginRequestModel.fromJson(json.decode(str));
 
-String loginRequestModelToJson(LoginRequestModel data) => json.encode(data.toJson());
+String loginRequestModelToJson(LoginRequestModel data) =>
+    json.encode(data.toJson());
 
 class LoginRequestModel {
   LoginDetails loginDetails;
@@ -17,35 +19,44 @@ class LoginRequestModel {
     required this.deviceDetails,
   });
 
-  factory LoginRequestModel.fromJson(Map<String, dynamic> json) => LoginRequestModel(
-    loginDetails: LoginDetails.fromJson(json["login_details"]),
-    deviceDetails: DeviceDetails.fromJson(json["device_details"]),
-  );
+  factory LoginRequestModel.fromJson(Map<String, dynamic> json) =>
+      LoginRequestModel(
+        loginDetails: LoginDetails.fromJson(json["login_details"]),
+        deviceDetails: DeviceDetails.fromJson(json["device_details"]),
+      );
 
   Map<String, dynamic> toJson() => {
-    "login_details": loginDetails.toJson(),
-    "device_details": deviceDetails.toJson(),
-  };
+        "login_details": loginDetails.toJson(),
+        "device_details": deviceDetails.toJson(),
+      };
 }
 
 class DeviceDetails {
   String deviceId;
   String fcmId;
+  String appVersion;
+  String osVersion;
 
   DeviceDetails({
     required this.deviceId,
     required this.fcmId,
+    required this.appVersion,
+    required this.osVersion,
   });
 
   factory DeviceDetails.fromJson(Map<String, dynamic> json) => DeviceDetails(
-    deviceId: json["device_id"],
-    fcmId: json["fcm_id"],
-  );
+        deviceId: json["device_id"],
+        fcmId: json["fcm_id"],
+        appVersion: json["app_version"],
+        osVersion: json["os_version"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "device_id": deviceId,
-    "fcm_id": fcmId,
-  };
+        "device_id": deviceId,
+        "fcm_id": fcmId,
+        "app_version": appVersion,
+        "os_version": osVersion,
+      };
 }
 
 class LoginDetails {
@@ -58,12 +69,12 @@ class LoginDetails {
   });
 
   factory LoginDetails.fromJson(Map<String, dynamic> json) => LoginDetails(
-    email: json["email"],
-    password: json["password"],
-  );
+        email: json["email"],
+        password: json["password"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "email": email,
-    "password": password,
-  };
+        "email": email,
+        "password": password,
+      };
 }

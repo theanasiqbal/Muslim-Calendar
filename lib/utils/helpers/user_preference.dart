@@ -153,6 +153,28 @@ class UserPreferencesUtils {
     log("✅ Notification preferences stored successfully");
   }
 
+  static String get getOsVersion {
+    final osVersion = _storage.readData<String>('os_version');
+    log("🔍 UserPreferencesUtils.osVersion: $osVersion");
+    return osVersion.toString();
+  }
+
+  static Future<void> saveOsVersion(String osVersion) async {
+    await _storage.saveData('os_version', osVersion);
+    log("✅ os_version stored successfully");
+  }
+
+  static String get getAppVersion {
+    final appVersion = _storage.readData<String>('app_version');
+    log("🔍 UserPreferencesUtils.appVersion: $appVersion");
+    return appVersion.toString();
+  }
+
+  static Future<void> saveAppVersion(String appVersion) async {
+    await _storage.saveData('app_version', appVersion);
+    log("✅ app_version stored successfully");
+  }
+
   static Future<void> saveDeviceId(String deviceId) async {
     await _storage.saveData('device_id', deviceId);
     log("✅ device_id stored successfully");

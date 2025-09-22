@@ -213,7 +213,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'dart:io';
 import '../../../routes/app_routes.dart';
 import '../../../utils/constants/api_constants.dart';
 import '../../../utils/helpers/location_Helper.dart';
@@ -227,6 +227,7 @@ import '../../views/onBoarding/location_denied_dialog.dart';
 import '../commonControllers/hijri_adjustment_controller.dart';
 import '../features/calendar_settings_controller.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:muslim_calendar/utils/device/device_utility.dart';
 
 class LocationPermissionController extends GetxController
     with WidgetsBindingObserver {
@@ -302,7 +303,7 @@ class LocationPermissionController extends GetxController
             LocationDeniedDialog(
               onCancel: () async {
                 hasCancelled = true;
-                await _showHijriDateDialog();
+                await _showHijriDateDialog(showDropdownOnly: true);
               },
               onOpenSettings: () async {
                 await openAppSettings();
@@ -343,17 +344,6 @@ class LocationPermissionController extends GetxController
     }
   }
 
-  Future<String> _getOsVersion() async {
-    final deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-    return "Android ${androidInfo.version.release}";
-  }
-
-  Future<String> _getAppVersion() async {
-    final packageInfo = await PackageInfo.fromPlatform();
-    return packageInfo.version; // e.g. "1.0.0"
-  }
-
   // Check hijri adjustment and decide whether to show dialog or navigate directly
   Future<void> _checkHijriAdjustmentAndProceed() async {
     try {
@@ -366,8 +356,8 @@ class LocationPermissionController extends GetxController
       final country = UserPreferencesUtils.country;
       final deviceId = UserPreferencesUtils.getDeviceId;
       final fcmToken = UserPreferencesUtils.getFcmToken;
-      final osVersion = await _getOsVersion();
-      final appVersion = await _getAppVersion();
+      final osVersion = UserPreferencesUtils.getOsVersion;
+      final appVersion = UserPreferencesUtils.getAppVersion;
 
       // Validate required data
       if (latitude == null || longitude == null || city == null) {
@@ -409,6 +399,7 @@ class LocationPermissionController extends GetxController
         fromJson: (json) => HijriAdjustmentResponseModel.fromJson(json),
       );
 
+      print("📥 Hijri response: ${response}");
       print("📥 Hijri adjustment response: ${response.message}");
       print("📥 Offset received: ${response.data.offset}");
       print("📥 Default value: ${response.data.defaultValue}");
@@ -466,9 +457,10 @@ class LocationPermissionController extends GetxController
   }
 
   // Show Hijri Date Adjustment Dialog
-  Future<void> _showHijriDateDialog() async {
+  Future<void> _showHijriDateDialog({bool showDropdownOnly = false}) async {
     await Get.dialog(
       HijriDateAdjustmentDialog(
+        showDropdownInitially: showDropdownOnly, // <-- new param
         onContinueDefault: handleContinueWithDefault,
         onCorrectNow: handleCorrectNowWithOffset,
       ),

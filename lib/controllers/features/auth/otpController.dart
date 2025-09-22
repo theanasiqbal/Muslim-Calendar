@@ -177,6 +177,7 @@ class OtpController extends GetxController {
     try {
       isLoading.value = true;
       final deviceID = UserPreferencesUtils.getDeviceId;
+      final osVersion = UserPreferencesUtils.getOsVersion;
 
       // Build request model
       final requestModel = VerifyOtpRequestModel(
@@ -184,9 +185,7 @@ class OtpController extends GetxController {
           email: email,
           code: code,
         ),
-        deviceDetails: DeviceDetails(
-          deviceId: deviceID,
-        ),
+        deviceDetails: DeviceDetails(deviceId: deviceID, os: osVersion),
       );
 
       // Make API call using generic helper
@@ -233,11 +232,15 @@ class OtpController extends GetxController {
 
     try {
       isResendLoading.value = true;
+      final deviceID = UserPreferencesUtils.getDeviceId;
 
       final emailToUse = isResetPass ? forgotEmail : email;
 
       // Create request body with email
-      final requestBody = {"email": emailToUse};
+      final requestBody = {
+        "email": emailToUse,
+        "device_id": deviceID,
+      };
 
       // Make API call to resend OTP
       await THttpHelper.post(

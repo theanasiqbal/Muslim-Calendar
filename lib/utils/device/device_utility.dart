@@ -6,18 +6,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class TDeviceUtils {
-
   static Future<String> getDeviceId() async {
     final deviceInfo = DeviceInfoPlugin();
 
     try {
       if (GetPlatform.isAndroid) {
         final androidInfo = await deviceInfo.androidInfo;
+        print("📱 Android Device ID: ${androidInfo.id}");
         return androidInfo.id; // or androidId for unique id
       } else if (GetPlatform.isIOS) {
         final iosInfo = await deviceInfo.iosInfo;
+        print("🍏 iOS Device ID: ${iosInfo.identifierForVendor}");
         return iosInfo.identifierForVendor ?? "unknown_ios";
       }
     } catch (e) {
@@ -25,6 +27,34 @@ class TDeviceUtils {
     }
 
     return "unknown_device";
+  }
+
+  static Future<String> getOsVersion() async {
+    final deviceInfo = DeviceInfoPlugin();
+
+    if (Platform.isAndroid) {
+      final androidInfo = await deviceInfo.androidInfo;
+
+      final model = androidInfo.model; // e.g. "Pixel 6a"
+      final version = androidInfo.version.release; // e.g. "16"
+
+      return "$model - Android $version";
+    } else if (Platform.isIOS) {
+      final iosInfo = await deviceInfo.iosInfo;
+
+      final model = iosInfo.model; // e.g. "iPhone 14 Pro"
+      final systemName = iosInfo.systemName; // e.g. "iOS"
+      final systemVersion = iosInfo.systemVersion; // e.g. "18.0"
+
+      return "$model - $systemName $systemVersion";
+    } else {
+      return "Unsupported platform";
+    }
+  }
+
+  static Future<String> getAppVersion() async {
+    final packageInfo = await PackageInfo.fromPlatform();
+    return packageInfo.version; // e.g. "1.0.0"
   }
 
   static void hideKeyboard(BuildContext context) {
@@ -48,7 +78,8 @@ class TDeviceUtils {
   }
 
   static void setFullScreen(bool enable) {
-    SystemChrome.setEnabledSystemUIMode(enable ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+    SystemChrome.setEnabledSystemUIMode(
+        enable ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
   }
 
   static double getScreenHeight() {
@@ -86,7 +117,8 @@ class TDeviceUtils {
   }
 
   static Future<bool> isPhysicalDevice() async {
-    return defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+    return defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
   }
 
   static void vibrate(Duration duration) {
@@ -94,7 +126,8 @@ class TDeviceUtils {
     Future.delayed(duration, () => HapticFeedback.vibrate());
   }
 
-  static Future<void> setPreferredOrientations(List<DeviceOrientation> orientations) async {
+  static Future<void> setPreferredOrientations(
+      List<DeviceOrientation> orientations) async {
     await SystemChrome.setPreferredOrientations(orientations);
   }
 
@@ -103,7 +136,8 @@ class TDeviceUtils {
   }
 
   static void showStatusBar() {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
+        overlays: SystemUiOverlay.values);
   }
 
   static Future<bool> hasInternetConnection() async {
@@ -130,7 +164,6 @@ class TDeviceUtils {
       throw 'Could not launch $url';
     }
   }
-
 
 // Add more device utility methods as per your specific requirements.
 }

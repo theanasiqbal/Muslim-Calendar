@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/analytics_service.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/controllers/features/calenderController.dart';
 import 'package:muslim_calendar/views/features/Calender/ListCalendarScreen.dart';
@@ -26,6 +27,7 @@ class CalenderViewsMainScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AnalyticsService.trackScreen("CalendarScreen");
     eventController.getEvents();
     eventController.getReminders();
 
