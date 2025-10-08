@@ -44,8 +44,8 @@ class LocationPermissionScreen extends StatelessWidget {
                 title: 'onBoardingButtonTitle2'.tr,
                 onPressed: () async {
                   await controller.requestLocationPermission();
-                  CustomSnackBar.showSuccess(
-                      message: 'Location permission enabled');
+                  // CustomSnackBar.showSuccess(
+                  //     message: 'Location permission enabled');
                 },
                 controller: Get.find(tag: 'btn1'),
               ),

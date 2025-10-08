@@ -18,8 +18,11 @@ class RegisterController extends GetxController {
   }) async {
     try {
       isLoading.value = true;
+
+      final latitude = UserPreferencesUtils.latitude;
+      final longitude = UserPreferencesUtils.longitude;
       final deviceID = UserPreferencesUtils.getDeviceId;
-      final fcmToken = UserPreferencesUtils.getDeviceId;
+      final fcmToken = UserPreferencesUtils.getFcmToken;
       final osVersion = UserPreferencesUtils.getOsVersion;
       final appVersion = UserPreferencesUtils.getAppVersion;
 
@@ -29,6 +32,8 @@ class RegisterController extends GetxController {
           email: email,
           name: name,
           password: password,
+          latitude: latitude ?? 0.0,
+          longitude: longitude ?? 0.0,
         ),
         deviceDetails: DeviceDetails(
           deviceId: deviceID,
