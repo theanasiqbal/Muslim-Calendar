@@ -22,6 +22,8 @@ android {
     ndkVersion = "27.0.12077973"
 
     compileOptions {
+        // ✅ ADD THIS LINE for desugaring
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -36,6 +38,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        // ✅ ADD THIS for better compatibility
+        multiDexEnabled = true
     }
 
     signingConfigs {
@@ -59,4 +64,11 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // ✅ Core library desugaring (Kotlin DSL syntax with parentheses)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    
+    // Keep your existing dependencies below
 }

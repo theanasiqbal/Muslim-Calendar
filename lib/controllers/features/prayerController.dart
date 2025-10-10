@@ -11,6 +11,9 @@ import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_c
 import '../../models/prayers/prayerTimingsResponse.dart';
 import '../../utils/helpers/location_Helper.dart';
 import '../../utils/helpers/user_preference.dart';
+import '../../services/notification_service.dart';
+import '../../services/prayer_background_service.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class PrayerController extends GetxController {
   final RxList<Map<String, dynamic>> prayerTimes = <Map<String, dynamic>>[].obs;
@@ -55,6 +58,33 @@ class PrayerController extends GetxController {
   void onClose() {
     _timer?.cancel();
     super.onClose();
+  }
+
+  void _schedulePrayerNotifications() {
+    final now = DateTime.now();
+
+    for (int i = 0; i < prayerTimes.length; i++) {
+      final prayer = prayerTimes[i];
+      final time = _parseTime(prayer['time'] as String);
+
+      // Skip if the prayer time has already passed today
+      if (time.isBefore(now)) {
+        log("⏭️ Skipping ${prayer['name']} - time already passed");
+        continue;
+      }
+
+      // Convert DateTime to TZDateTime using the local timezone
+      final tzTime = tz.TZDateTime.from(time, tz.local);
+
+      log("📅 Scheduling ${prayer['name']} at $tzTime");
+
+      NotificationService.instance.scheduleNotification(
+        id: i,
+        title: "Prayer Time - ${prayer['name']}",
+        body: "It's time for ${prayer['name']} prayer 🕌",
+        scheduledDate: tzTime,
+      );
+    }
   }
 
   // Refresh prayer times when adjustments change
@@ -238,6 +268,7 @@ class PrayerController extends GetxController {
         log("🕌 Fetching prayer times with fresh location...");
         await fetchPrayerTimes(position.latitude, position.longitude);
         log("✅ Prayer times fetched successfully from fresh location");
+        // Prime the weekly cache & schedule (non-blocking)
       } else {
         log("❌ No placemark data found for coordinates.");
         // Fallback to fetching prayer times with just coordinates
@@ -379,6 +410,7 @@ class PrayerController extends GetxController {
         ];
 
         prayerTimes.assignAll(times);
+        _schedulePrayerNotifications();
 
         // ✅ Find next prayer
         final nowTime = DateTime.now();

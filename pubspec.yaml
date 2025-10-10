@@ -1,25 +1,22 @@
 name: muslim_calendar
 description: "A new Flutter project."
-# The following line prevents the package from being accidentally published to
-# pub.dev using `flutter pub publish`. This is preferred for private packages.
-
 publish_to: 'none'
 version: 1.0.2+4
 
 environment:
   sdk: '>=3.1.5 <4.0.0'
 
-
-
-#--------------- PACKAGES ------------------#
 dependencies:
   flutter:
     sdk: flutter
 
-  # Utility Packages
-  flutter_localization: ^0.2.1
+  flutter_localizations:
+    sdk: flutter
   http: ^1.2.1
   intl: ^0.20.2
+  flutter_local_notifications: ^19.4.2
+  timezone: ^0.10.0
+  flutter_timezone: ^5.0.0
   logger: ^2.2.0
   url_launcher: ^6.2.6
   flutter_native_splash: ^2.4.0
@@ -38,18 +35,10 @@ dependencies:
   firebase_messaging: ^16.0.0
   share_plus: ^7.2.2
   flutter_secure_storage: ^9.2.4
-
-
-
-  # Icons
   iconsax: ^0.0.8
   cupertino_icons: ^1.0.6
-
-  # State Management
   get: ^4.6.6
   get_storage: ^2.1.1
-
-  # Product Specific
   readmore: ^3.0.0
   carousel_slider: ^5.0.0
   flutter_rating_bar: ^4.0.1
@@ -65,27 +54,7 @@ dependencies:
   firebase_core: ^4.0.0
   firebase_analytics: ^12.0.0
   country_picker: ^2.0.21
-  image_picker: ^1.2.0 
-
- 
-  # Firebase
-  #  firebase_core: ^4.0.0  # or the latest stable version
-  #  firebase_auth: ^6.0.0
-  #  cloud_firestore: ^6.0.0
-  #  firebase_storage: ^13.0.0
-
-
-  #--------------- ./ PACKAGES END ------------------#
-
-
-flutter_native_splash:
-  android: true
-  ios: true
-  web: false
-
-  color: "#ffffff"
-  image: assets/splash_images/light-AppLogo.png
-
+  image_picker: ^1.2.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.13.1
@@ -93,24 +62,25 @@ dev_dependencies:
 flutter_icons:
   ios: true
   android: true
-  image_path: assets/icon/icon.png   # <-- must already be opaque
+  image_path: assets/icon/icon.png
   remove_alpha_ios: true
-
 
 flutter:
   uses-material-design: true
-
-  #--------------- LOCAL ASSETS ------------------#
   assets:
     - assets/icons/
     - assets/icons/settingIcon/
     - assets/flags/
     - assets/splash_images/
     - assets/on_boarding_images/
-
-  #--------------- LOCAL FONTS ------------------#
   fonts:
-
     - family: PublicSans
       fonts:
         - asset: assets/fonts/PublicSansRegular.ttf
+
+flutter_native_splash:
+  android: true
+  ios: true
+  web: false
+  color: "#ffffff"
+  image: assets/splash_images/light-AppLogo.png
