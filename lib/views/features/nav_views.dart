@@ -23,8 +23,16 @@ class NavViews extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
+    final isGestureNav = bottomInset == 0;
+
     return Scaffold(
-      body: Obx(() => screens[controller.selectedIndex.value]),
+      body: isGestureNav
+          ? Obx(() => screens[controller.selectedIndex.value])
+          : SafeArea(
+              bottom: false,
+              child: Obx(() => screens[controller.selectedIndex.value]),
+            ),
       bottomNavigationBar: CustomBottomNavBar(),
     );
   }

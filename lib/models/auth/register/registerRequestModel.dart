@@ -1,15 +1,3 @@
-// To parse this JSON data, do
-//
-//     final registerRequestModel = registerRequestModelFromJson(jsonString);
-
-import 'dart:convert';
-
-RegisterRequestModel registerRequestModelFromJson(String str) =>
-    RegisterRequestModel.fromJson(json.decode(str));
-
-String registerRequestModelToJson(RegisterRequestModel data) =>
-    json.encode(data.toJson());
-
 class RegisterRequestModel {
   UserDetails userDetails;
   DeviceDetails deviceDetails;
@@ -63,22 +51,30 @@ class UserDetails {
   String email;
   String name;
   String password;
+  double latitude;
+  double longitude;
 
   UserDetails({
     required this.email,
     required this.name,
     required this.password,
+    required this.latitude,
+    required this.longitude,
   });
 
   factory UserDetails.fromJson(Map<String, dynamic> json) => UserDetails(
         email: json["email"],
         name: json["name"],
         password: json["password"],
+        latitude: (json["latitude"] ?? 0).toDouble(),
+        longitude: (json["longitude"] ?? 0).toDouble(),
       );
 
   Map<String, dynamic> toJson() => {
         "email": email,
         "name": name,
         "password": password,
+        "latitude": latitude,
+        "longitude": longitude,
       };
 }

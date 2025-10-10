@@ -1,8 +1,25 @@
+import 'package:flutter/material.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
+import 'package:muslim_calendar/services/notification_service.dart';
+import 'package:muslim_calendar/utils/helpers/app_initialization_helper.dart'; // ✅ Add this import
 
 Future<void> initApp() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // ✅ Initialize timezone data
+  tz.initializeTimeZones();
+  print("✅ Timezone data initialized");
+
+  // ✅ Initialize local notifications WITHOUT requesting permissions
+  // Permissions will be requested AFTER location permission in onboarding
+  await NotificationService.instance.init(requestPermissionsOnInit: false);
+  print("✅ Notification service initialized (without permissions)");
+
+  // ✅ Save device info
   final deviceId = await TDeviceUtils.getDeviceId();
   final fcmToken = await TCloudHelperFunctions.getFcmToken();
   final appVersion = await TDeviceUtils.getAppVersion();
@@ -17,4 +34,9 @@ Future<void> initApp() async {
   print("✅ FCM Token saved: $fcmToken");
   print("✅ App Version saved: $appVersion");
   print("✅ OS Version saved: $osVersion");
+
+  // ✅ Check if user has completed onboarding and refresh cache if needed
+  // This will only run for returning users who already granted permissions
+  await AppInitializationHelper.initialize();
+  print("✅ App initialization complete");
 }

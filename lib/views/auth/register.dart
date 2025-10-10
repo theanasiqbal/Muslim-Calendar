@@ -105,9 +105,9 @@ class RegisterScreen extends StatelessWidget {
                         ),
                   const SizedBox(height: 20),
                   //AuthSocialButtons(
-                    //title: 'Sign Up',
-                    //onGooglePressed: _handleGoogleRegister,
-                    //onApplePressed: _handleAppleRegister,
+                  //title: 'Sign Up',
+                  //onGooglePressed: _handleGoogleRegister,
+                  //onApplePressed: _handleAppleRegister,
                   //),
                 ],
               ),

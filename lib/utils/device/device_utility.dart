@@ -1,32 +1,36 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:uuid/uuid.dart';
 
 class TDeviceUtils {
+  static const _storage = FlutterSecureStorage();
+  static const _key = 'device_id';
   static Future<String> getDeviceId() async {
-    final deviceInfo = DeviceInfoPlugin();
-
     try {
-      if (GetPlatform.isAndroid) {
-        final androidInfo = await deviceInfo.androidInfo;
-        print("📱 Android Device ID: ${androidInfo.id}");
-        return androidInfo.id; // or androidId for unique id
-      } else if (GetPlatform.isIOS) {
-        final iosInfo = await deviceInfo.iosInfo;
-        print("🍏 iOS Device ID: ${iosInfo.identifierForVendor}");
-        return iosInfo.identifierForVendor ?? "unknown_ios";
+      // Check if already stored
+      String? deviceId = await _storage.read(key: _key);
+      if (deviceId != null && deviceId.isNotEmpty) {
+        print('deviceId $deviceId');
+        return deviceId;
       }
-    } catch (e) {
-      print("❌ Device ID error: $e");
-    }
 
-    return "unknown_device";
+      // Generate new UUID if not found
+      final newId = const Uuid().v4();
+      print('deviceId $newId');
+      await _storage.write(key: _key, value: newId);
+      return newId;
+    } catch (e) {
+      print("❌ Error generating device ID: $e");
+      return const Uuid().v4(); // Fallback
+    }
   }
 
   static Future<String> getOsVersion() async {

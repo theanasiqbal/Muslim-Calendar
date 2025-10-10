@@ -51,6 +51,8 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
   // Loading state management
   bool _isLoading = true;
   bool _isInitialPositionSet = false;
+  late DateTime firstGregorianDate;
+  late int actualDaysInMonth;
 
   @override
   void initState() {
@@ -162,14 +164,64 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
     super.dispose();
   }
 
-  // Updated helper method to get adjusted Hijri date with proper offset handling
+  // Updated _getAdjustedHijriDate method with proper initialization
   HijriCalendar _getAdjustedHijriDate(DateTime gregorianDate) {
     final offset = hijriAdjustmentController.offset;
 
-    // Simply adjust the Gregorian date and convert to Hijri
-    // This approach maintains the calendar structure while showing adjusted dates
-    final adjustedGregorianDate = gregorianDate.add(Duration(days: offset));
-    return HijriCalendar.fromDate(adjustedGregorianDate);
+    // Convert to Hijri first
+    HijriCalendar hijri = HijriCalendar.fromDate(gregorianDate);
+
+    // If no offset, return as is
+    if (offset == 0) {
+      return hijri;
+    }
+
+    // Apply offset to Hijri day
+    int adjustedDay = hijri.hDay + offset;
+    int adjustedMonth = hijri.hMonth;
+    int adjustedYear = hijri.hYear;
+
+    // Handle month boundaries
+    if (adjustedDay < 1) {
+      // Move to previous month
+      adjustedMonth--;
+      if (adjustedMonth < 1) {
+        adjustedMonth = 12;
+        adjustedYear--;
+      }
+
+      // Create a proper HijriCalendar for the previous month to get its length
+      HijriCalendar prevMonth = HijriCalendar()
+        ..hYear = adjustedYear
+        ..hMonth = adjustedMonth
+        ..hDay = 1;
+
+      // Convert to Gregorian and back to get a fully initialized HijriCalendar
+      DateTime tempDate =
+          prevMonth.hijriToGregorian(adjustedYear, adjustedMonth, 1);
+      HijriCalendar fullPrevMonth = HijriCalendar.fromDate(tempDate);
+
+      adjustedDay = fullPrevMonth.lengthOfMonth + adjustedDay;
+    } else if (adjustedDay > hijri.lengthOfMonth) {
+      // Move to next month
+      adjustedDay = adjustedDay - hijri.lengthOfMonth;
+      adjustedMonth++;
+      if (adjustedMonth > 12) {
+        adjustedMonth = 1;
+        adjustedYear++;
+      }
+    }
+
+    // Create the adjusted HijriCalendar by converting through Gregorian
+    // This ensures all fields are properly initialized
+    try {
+      DateTime adjustedGregorian = HijriCalendar()
+          .hijriToGregorian(adjustedYear, adjustedMonth, adjustedDay);
+      return HijriCalendar.fromDate(adjustedGregorian);
+    } catch (e) {
+      // Fallback to original if adjustment fails
+      return hijri;
+    }
   }
 
   // Helper method to get the original Hijri date for month boundary checks
@@ -342,8 +394,8 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
     DateTime firstGregorianDate,
     int daysInHijriMonth,
     int firstWeekday,
-    HijriCalendar originalHijri, // Use original for structure
-    HijriCalendar displayHijri, // Use adjusted for display
+    HijriCalendar originalHijri,
+    HijriCalendar displayHijri,
   ) {
     List<List<Widget>> weeks = [];
     List<Widget> currentWeek = [];
@@ -353,6 +405,10 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
       currentWeek.add(const SizedBox());
     }
 
+    // Track the current Hijri month we're building
+    final targetMonth = originalHijri.hMonth;
+    final targetYear = originalHijri.hYear;
+
     // Add all days of the month
     for (int dayIndex = 0; dayIndex < daysInHijriMonth; dayIndex++) {
       final currentDate = DateTime(
@@ -361,43 +417,38 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
         firstGregorianDate.day + dayIndex,
       );
 
-      // Use original Hijri for month boundary check to maintain calendar structure
-      final originalCurrentHijri = _getOriginalHijriDate(currentDate);
-      // Use adjusted Hijri for display and event lookup
-      final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
-      final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+      // Get the Hijri date for this gregorian date
+      final currentHijri = HijriCalendar.fromDate(currentDate);
 
-      // Check if the current date belongs to the original month (maintains structure)
-      if (originalCurrentHijri.hMonth != originalHijri.hMonth ||
-          originalCurrentHijri.hYear != originalHijri.hYear) {
+      // Check if this date is actually in our target month
+      if (currentHijri.hMonth != targetMonth ||
+          currentHijri.hYear != targetYear) {
+        // This date is not in our target month, add empty cell
         currentWeek.add(const SizedBox());
       } else {
+        // This date IS in our target month, add the actual day widget
+        final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
+        final isToday = DateUtils.isSameDay(currentDate, DateTime.now());
+
         currentWeek.add(
           Obx(() {
-            // Move ALL Hijri calculations inside the Obx for reactivity
+            // Re-calculate adjusted Hijri inside Obx for reactivity
             final adjustedCurrentHijri = _getAdjustedHijriDate(currentDate);
 
             final dayEvents = eventController.events.where((datum) {
-              final originalHijriDate = _getOriginalHijriDate(datum.eventDate!);
-              final currentHijriDate =
-                  adjustedCurrentHijri; // Use the reactive calculation
-
-              return originalHijriDate.hDay == currentHijriDate.hDay &&
-                  originalHijriDate.hMonth == currentHijriDate.hMonth &&
-                  originalHijriDate.hYear == currentHijriDate.hYear;
+              final eventHijri = HijriCalendar.fromDate(datum.eventDate!);
+              return eventHijri.hDay == currentHijri.hDay &&
+                  eventHijri.hMonth == currentHijri.hMonth &&
+                  eventHijri.hYear == currentHijri.hYear;
             }).toList();
 
             final dayReminders = eventController.reminders.where((reminder) {
-              final originalHijriDate = _getOriginalHijriDate(reminder.date!);
-              final currentHijriDate =
-                  adjustedCurrentHijri; // Use the reactive calculation
-
-              return originalHijriDate.hDay == currentHijriDate.hDay &&
-                  originalHijriDate.hMonth == currentHijriDate.hMonth &&
-                  originalHijriDate.hYear == currentHijriDate.hYear;
+              final reminderHijri = HijriCalendar.fromDate(reminder.date!);
+              return reminderHijri.hDay == currentHijri.hDay &&
+                  reminderHijri.hMonth == currentHijri.hMonth &&
+                  reminderHijri.hYear == currentHijri.hYear;
             }).toList();
 
-            // Use adjusted Hijri date for Islamic events lookup
             final islamicEvent = islamicEventsController.getEvent(
               adjustedCurrentHijri.hDay,
               adjustedCurrentHijri.hMonth,
@@ -405,18 +456,6 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
 
             return GestureDetector(
               onTap: () {
-                final dayReminders =
-                    eventController.reminders.where((reminder) {
-                  final originalHijriDate =
-                      _getOriginalHijriDate(reminder.date!);
-                  final currentHijriDate =
-                      adjustedCurrentHijri; // Use reactive calculation
-
-                  return originalHijriDate.hDay == currentHijriDate.hDay &&
-                      originalHijriDate.hMonth == currentHijriDate.hMonth &&
-                      originalHijriDate.hYear == currentHijriDate.hYear;
-                }).toList();
-
                 if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
                   _navigateToCompactCalendar(currentDate);
                 } else if (islamicEvent != null) {
@@ -446,7 +485,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                 const EdgeInsets.symmetric(horizontal: 3.0),
                             child: Text(
                               displayService.isIslamicPrimary
-                                  ? '${adjustedCurrentHijri.hDay}' // ✅ Now reactive
+                                  ? '${adjustedCurrentHijri.hDay}'
                                   : '${currentDate.day}',
                               style: TextStyle(
                                 color: isToday ? TColors.white : null,
@@ -463,7 +502,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                         Text(
                           displayService.isIslamicPrimary
                               ? '${currentDate.day}'
-                              : '${adjustedCurrentHijri.hDay}', // ✅ Now reactive
+                              : '${adjustedCurrentHijri.hDay}',
                           style: const TextStyle(
                             fontFamily: 'PublicSans',
                             fontSize: 10,
@@ -472,8 +511,8 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                         ),
                       ],
                     ),
+                    // Rest of the widget remains the same...
                     const SizedBox(height: 2),
-                    // Rest of your widget tree remains the same...
                     if (dayEvents.isNotEmpty ||
                         islamicEvent != null ||
                         dayReminders.isNotEmpty)
@@ -763,38 +802,75 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                   final gregorianMonth =
                                       controller.monthList[monthIndex];
 
-                                  // Use adjusted Hijri date for both display and calculations
+                                  // Use adjusted Hijri date for display
                                   final hijriForDisplay =
                                       _getAdjustedHijriDate(gregorianMonth);
 
-                                  // Create first day using the adjusted Hijri date
-                                  final firstDayOfHijriMonth = HijriCalendar()
-                                    ..hYear = hijriForDisplay.hYear
-                                    ..hMonth = hijriForDisplay.hMonth
-                                    ..hDay = 1;
+                                  // Create first day safely using conversion
+                                  DateTime firstGregorianDate;
+                                  try {
+                                    firstGregorianDate = HijriCalendar()
+                                        .hijriToGregorian(hijriForDisplay.hYear,
+                                            hijriForDisplay.hMonth, 1);
+                                  } catch (e) {
+                                    // Fallback to the original gregorian month if conversion fails
+                                    firstGregorianDate = DateTime(
+                                        gregorianMonth.year,
+                                        gregorianMonth.month,
+                                        1);
+                                  }
 
-                                  final firstGregorianDate =
-                                      firstDayOfHijriMonth.hijriToGregorian(
-                                          firstDayOfHijriMonth.hYear,
-                                          firstDayOfHijriMonth.hMonth,
-                                          firstDayOfHijriMonth.hDay);
+                                  // Create last day safely
+                                  DateTime lastGregorianDate;
+                                  try {
+                                    // First get the length of month from a properly initialized HijriCalendar
+                                    HijriCalendar tempHijri = HijriCalendar
+                                        .fromDate(HijriCalendar().hijriToGregorian(
+                                            hijriForDisplay.hYear,
+                                            hijriForDisplay.hMonth,
+                                            15 // Use middle of month as safe reference
+                                            ));
 
-                                  // Create last day using the adjusted Hijri date
-                                  final lastDayOfHijriMonth = HijriCalendar()
-                                    ..hYear = hijriForDisplay.hYear
-                                    ..hMonth = hijriForDisplay.hMonth
-                                    ..hDay = hijriForDisplay.lengthOfMonth;
+                                    lastGregorianDate = HijriCalendar()
+                                        .hijriToGregorian(
+                                            hijriForDisplay.hYear,
+                                            hijriForDisplay.hMonth,
+                                            tempHijri.lengthOfMonth);
+                                  } catch (e) {
+                                    // Fallback calculation
+                                    lastGregorianDate = DateTime(
+                                        firstGregorianDate.year,
+                                        firstGregorianDate.month + 1,
+                                        0 // Last day of month
+                                        );
+                                  }
 
-                                  final lastGregorianDate =
-                                      lastDayOfHijriMonth.hijriToGregorian(
-                                          lastDayOfHijriMonth.hYear,
-                                          lastDayOfHijriMonth.hMonth,
-                                          lastDayOfHijriMonth.hDay);
+                                  HijriCalendar tempHijri = HijriCalendar
+                                      .fromDate(HijriCalendar().hijriToGregorian(
+                                          hijriForDisplay.hYear,
+                                          hijriForDisplay.hMonth,
+                                          15 // Use middle of month as safe reference
+                                          ));
 
-                                  final daysInHijriMonth = lastGregorianDate
-                                          .difference(firstGregorianDate)
-                                          .inDays +
-                                      1;
+                                  try {
+                                    firstGregorianDate = HijriCalendar()
+                                        .hijriToGregorian(hijriForDisplay.hYear,
+                                            hijriForDisplay.hMonth, 1);
+
+                                    // Get the actual number of days in this Hijri month
+                                    actualDaysInMonth =
+                                        hijriForDisplay.lengthOfMonth;
+                                  } catch (e) {
+                                    // Fallback to the original gregorian month if conversion fails
+                                    firstGregorianDate = DateTime(
+                                        gregorianMonth.year,
+                                        gregorianMonth.month,
+                                        1);
+                                    actualDaysInMonth =
+                                        29; // Default Hijri month length
+                                  }
+
+                                  final daysInHijriMonth = actualDaysInMonth;
                                   final firstWeekday =
                                       firstGregorianDate.weekday % 7;
 

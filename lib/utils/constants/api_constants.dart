@@ -1,6 +1,6 @@
 class ApiConstants {
-  //static const String baseUrl = 'https://dev.muslimcalendar.app';
-  static const String baseUrl = 'https://api.muslimcalendar.app';
+  static const String baseUrl = 'https://dev.muslimcalendar.app';
+  // static const String baseUrl = 'https://api.muslimcalendar.app';
   // static const String basePayments = '$baseUrl/payments/';
 
   // PaymentGateway Mode set it to test or live.
