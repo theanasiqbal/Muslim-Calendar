@@ -19,6 +19,164 @@ class PrayerBackgroundService {
 
   static const String _cacheKey = 'cached_prayer_times_2weeks';
   static const String _lastCacheUpdateKey = 'last_cache_update';
+  static const String _alarmPreferencesKey = 'prayer_alarm_preferences';
+
+  // Prayer names constants
+  static const String FAJR = 'Fajr';
+  static const String SUNRISE = 'Sunrise';
+  static const String DHUHR = 'Dhuhr';
+  static const String ASR = 'Asr';
+  static const String MAGHRIB = 'Maghrib';
+  static const String ISHA = 'Isha';
+
+  /// Get alarm preference for a specific prayer
+  bool isAlarmEnabled(String prayerName) {
+    final prefs = _storage.read(_alarmPreferencesKey);
+    if (prefs == null) return true; // Default: all alarms enabled
+
+    final Map<String, dynamic> prefsMap = Map<String, dynamic>.from(prefs);
+    return prefsMap[prayerName] ?? true;
+  }
+
+  /// Set alarm preference for a specific prayer
+  Future<void> setAlarmEnabled(String prayerName, bool enabled) async {
+    final prefs = _storage.read(_alarmPreferencesKey) ?? {};
+    final Map<String, dynamic> prefsMap = Map<String, dynamic>.from(prefs);
+    prefsMap[prayerName] = enabled;
+    await _storage.write(_alarmPreferencesKey, prefsMap);
+    log("🔔 Alarm for $prayerName set to: ${enabled ? 'ENABLED' : 'DISABLED'}");
+  }
+
+  /// Toggle alarm for a prayer and reschedule notifications
+  Future<void> togglePrayerAlarm({
+    required String prayerName,
+    required bool enabled,
+    required double lat,
+    required double lng,
+  }) async {
+    await setAlarmEnabled(prayerName, enabled);
+
+    // Cancel existing notifications for this prayer
+    await _cancelPrayerNotifications(prayerName);
+
+    // If enabled, reschedule notifications for this prayer
+    if (enabled) {
+      await _reschedulePrayerNotifications(prayerName, lat, lng);
+    }
+  }
+
+  /// Cancel notifications for a specific prayer type (all 14 days)
+  Future<void> _cancelPrayerNotifications(String prayerName) async {
+    final prayerIndex = _getPrayerIndex(prayerName);
+
+    for (int dayOffset = 0; dayOffset < 14; dayOffset++) {
+      final notificationId = dayOffset * 10 + prayerIndex;
+      await NotificationService.instance.cancelNotification(notificationId);
+    }
+
+    log("🗑️ Cancelled all notifications for $prayerName");
+  }
+
+  /// Reschedule notifications for a specific prayer type (all 14 days)
+  Future<void> _reschedulePrayerNotifications(
+    String prayerName,
+    double lat,
+    double lng,
+  ) async {
+    try {
+      final cachedData = _storage.read(_cacheKey);
+      if (cachedData == null) {
+        log("⚠️ No cached data found, fetching new data...");
+        await cacheTwoWeeksPrayerTimes(lat: lat, lng: lng);
+        return;
+      }
+
+      final List<Map<String, dynamic>> prayers =
+          List<Map<String, dynamic>>.from(
+        (cachedData as List).map((item) => Map<String, dynamic>.from(item)),
+      );
+
+      final prayerIndex = _getPrayerIndex(prayerName);
+
+      for (int dayOffset = 0; dayOffset < prayers.length; dayOffset++) {
+        final dayData = prayers[dayOffset];
+        final targetDate = DateTime.parse(dayData['date']);
+        final prayerTime = _getPrayerTimeFromData(dayData, prayerName);
+
+        if (prayerTime != null) {
+          final prayerDateTime = _parseTimeForDate(prayerTime, targetDate);
+
+          // Only schedule if prayer time is in the future
+          if (prayerDateTime.isAfter(DateTime.now())) {
+            final tzTime = tz.TZDateTime.from(prayerDateTime, tz.local);
+            final notificationId = dayOffset * 10 + prayerIndex;
+
+            final isSunrise = prayerName == SUNRISE;
+            final title =
+                isSunrise ? "Sunrise Reminder 🌅" : "Prayer Time - $prayerName";
+            final body = isSunrise
+                ? "The sun has risen — a perfect time for early morning reflection ☀️"
+                : "It's time for $prayerName prayer 🕌";
+
+            await NotificationService.instance.scheduleNotification(
+              id: notificationId,
+              title: title,
+              body: body,
+              scheduledDate: tzTime,
+              repeatDaily: false,
+            );
+
+            log("📅 Rescheduled $prayerName for ${DateFormat('yyyy-MM-dd HH:mm').format(prayerDateTime)}");
+          }
+        }
+      }
+
+      log("✅ Successfully rescheduled all $prayerName notifications");
+    } catch (e) {
+      log("❌ Error rescheduling $prayerName notifications: $e");
+    }
+  }
+
+  /// Get prayer time from cached data
+  String? _getPrayerTimeFromData(
+      Map<String, dynamic> dayData, String prayerName) {
+    switch (prayerName) {
+      case FAJR:
+        return dayData['fajr'];
+      case SUNRISE:
+        return dayData['sunrise'];
+      case DHUHR:
+        return dayData['dhuhr'];
+      case ASR:
+        return dayData['asr'];
+      case MAGHRIB:
+        return dayData['maghrib'];
+      case ISHA:
+        return dayData['isha'];
+      default:
+        return null;
+    }
+  }
+
+  /// Get prayer index for notification ID calculation
+  int _getPrayerIndex(String prayerName) {
+    switch (prayerName) {
+      case FAJR:
+        return 0;
+      case SUNRISE:
+        return 1;
+      case DHUHR:
+        return 2;
+      case ASR:
+        return 3;
+      case MAGHRIB:
+        return 4;
+      case ISHA:
+        return 5;
+      default:
+        return 0;
+    }
+  }
 
   /// Cache 2 weeks of prayer times and schedule all notifications
   Future<void> cacheTwoWeeksPrayerTimes({
@@ -73,7 +231,7 @@ class PrayerBackgroundService {
 
             cachedData.add(dayData);
 
-            // Schedule notifications for this day
+            // Schedule notifications for this day (respecting alarm preferences)
             await _scheduleNotificationsForDay(targetDate, timings, dayOffset);
 
             log("✅ Day $dayOffset cached and scheduled: ${DateFormat('yyyy-MM-dd').format(targetDate)}");
@@ -98,7 +256,7 @@ class PrayerBackgroundService {
     }
   }
 
-  /// Schedule notifications for a specific day
+  /// Schedule notifications for a specific day (respecting alarm preferences)
   Future<void> _scheduleNotificationsForDay(
     DateTime targetDate,
     Timings timings,
@@ -106,15 +264,23 @@ class PrayerBackgroundService {
   ) async {
     try {
       final prayers = [
-        {'name': 'Fajr', 'time': timings.fajr, 'id': dayOffset * 10 + 0},
-        // Skip Sunrise as it's not a prayer time
-        {'name': 'Dhuhr', 'time': timings.dhuhr, 'id': dayOffset * 10 + 2},
-        {'name': 'Asr', 'time': timings.asr, 'id': dayOffset * 10 + 3},
-        {'name': 'Maghrib', 'time': timings.maghrib, 'id': dayOffset * 10 + 4},
-        {'name': 'Isha', 'time': timings.isha, 'id': dayOffset * 10 + 5},
+        {'name': FAJR, 'time': timings.fajr, 'id': dayOffset * 10 + 0},
+        {'name': SUNRISE, 'time': timings.sunrise, 'id': dayOffset * 10 + 1},
+        {'name': DHUHR, 'time': timings.dhuhr, 'id': dayOffset * 10 + 2},
+        {'name': ASR, 'time': timings.asr, 'id': dayOffset * 10 + 3},
+        {'name': MAGHRIB, 'time': timings.maghrib, 'id': dayOffset * 10 + 4},
+        {'name': ISHA, 'time': timings.isha, 'id': dayOffset * 10 + 5},
       ];
 
       for (var prayer in prayers) {
+        final prayerName = prayer['name'] as String;
+
+        // Check if alarm is enabled for this prayer
+        if (!isAlarmEnabled(prayerName)) {
+          log("⏭️ Skipping $prayerName (alarm disabled)");
+          continue;
+        }
+
         final prayerTime = _parseTimeForDate(
           prayer['time'] as String,
           targetDate,
@@ -124,16 +290,22 @@ class PrayerBackgroundService {
         if (prayerTime.isAfter(DateTime.now())) {
           final tzTime = tz.TZDateTime.from(prayerTime, tz.local);
 
+          final isSunrise = prayerName == SUNRISE;
+          final title =
+              isSunrise ? "Sunrise Reminder 🌅" : "Prayer Time - $prayerName";
+          final body = isSunrise
+              ? "The sun has risen — a perfect time for early morning reflection ☀️"
+              : "It's time for $prayerName prayer 🕌";
+
           await NotificationService.instance.scheduleNotification(
             id: prayer['id'] as int,
-            title: "Prayer Time - ${prayer['name']}",
-            body: "It's time for ${prayer['name']} prayer 🕌",
+            title: title,
+            body: body,
             scheduledDate: tzTime,
-            repeatDaily:
-                false, // Don't repeat, we schedule each day individually
+            repeatDaily: false,
           );
 
-          log("📅 Scheduled ${prayer['name']} for ${DateFormat('yyyy-MM-dd HH:mm').format(prayerTime)}");
+          log("📅 Scheduled $prayerName for ${DateFormat('yyyy-MM-dd HH:mm').format(prayerTime)}");
         }
       }
     } catch (e) {

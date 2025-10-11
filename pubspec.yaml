@@ -70,6 +70,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/icons/settingIcon/
+    - assets/icons/prayerIcons/
     - assets/flags/
     - assets/splash_images/
     - assets/on_boarding_images/

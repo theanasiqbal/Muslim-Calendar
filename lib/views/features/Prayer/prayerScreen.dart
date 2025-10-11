@@ -6,9 +6,9 @@ import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
-import 'package:muslim_calendar/utils/device/device_utility.dart';
 import '../../../controllers/features/prayerController.dart';
 import '../../../utils/constants/sizes.dart';
+import '../../../utils/helpers/user_preference.dart';
 
 class PrayerScreen extends StatelessWidget {
   const PrayerScreen({super.key});
@@ -17,203 +17,333 @@ class PrayerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final PrayerController controller = Get.put(PrayerController());
 
+    final List<Map<String, dynamic>> conventions = [
+      {"id": 0, "name": "Jafari / Shia Ithna-Ashari"},
+      {"id": 1, "name": "University of Islamic Sciences, Karachi"},
+      {"id": 2, "name": "Islamic Society of North America"},
+      {"id": 3, "name": "Muslim World League"},
+      {"id": 4, "name": "Umm Al-Qura University, Makkah"},
+      {"id": 5, "name": "Egyptian General Authority of Survey"},
+      {"id": 7, "name": "Institute of Geophysics, University of Tehran"},
+      {"id": 8, "name": "Gulf Region"},
+      {"id": 9, "name": "Kuwait"},
+      {"id": 10, "name": "Qatar"},
+      {"id": 11, "name": "Majlis Ugama Islam Singapura, Singapore"},
+      {"id": 12, "name": "Union Organization islamic de France"},
+      {"id": 13, "name": "Diyanet İşleri Başkanlığı, Turkey"},
+      {"id": 14, "name": "Spiritual Administration of Muslims of Russia"},
+      {"id": 15, "name": "Moonsighting Committee Worldwide"},
+      {"id": 16, "name": "Dubai (experimental)"},
+      {"id": 17, "name": "Jabatan Kemajuan Islam Malaysia (JAKIM)"},
+      {"id": 18, "name": "Tunisia"},
+      {"id": 19, "name": "Algeria"},
+      {"id": 20, "name": "KEMENAG - Indonesia"},
+      {"id": 21, "name": "Morocco"},
+      {"id": 22, "name": "Comunidade Islamica de Lisboa"},
+      {"id": 23, "name": "Ministry of Awqaf - Jordan"},
+    ];
+
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: "",
-        showLeading: false,
+        showLeading: true,
         showOtherIcons: false,
-        // spacing: 3,
+        showViewTypeIcon: false,
+        showSearch: false,
+        bgColor: Colors.white,
+        onLeadingTap: () => Get.back(),
       ),
       body: SafeArea(
         child: Obx(() {
-          // 🔹 Show loader while fetching data
           if (controller.isLoading.value) {
             return const Center(
               child: CircularProgressIndicator(color: TColors.primary),
             );
           }
 
-          // 🔹 Show actual content once loaded
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Column(
                   children: [
-                    const Expanded(child: SizedBox.shrink()),
-                    const Text('Prayer Times'),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: InkWell(
-                          onTap: () {
-                            Get.toNamed(AppRoutes.prayerSettings);
-                          },
-                          child: TIconSvg.buildSvgPicture(
-                            src: 'assets/icons/rivet-icons_settings.svg',
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        const Expanded(child: SizedBox.shrink()),
+                        const Text(
+                          'Prayer Times',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: TSizes.spaceBtwInputFields),
-
-                // Next Prayer Container
-                Obx(() => Container(
-                      width: double.infinity,
-                      height: TDeviceUtils.getScreenHeight() * 0.2,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: TColors.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            controller.remainingTime.value,
-                            style: const TextStyle(
-                              color: TColors.white,
-                              fontSize: 16,
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: InkWell(
+                              onTap: () {
+                                Get.toNamed(AppRoutes.prayerSettings);
+                              },
+                              child: TIconSvg.buildSvgPicture(
+                                src: 'assets/icons/rivet-icons_settings.svg',
+                              ),
                             ),
                           ),
-                          TextButton.icon(
-                            icon: const Icon(
-                              Icons.location_on,
-                              color: TColors.white,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: TSizes.spaceBtwInputFields),
+                  ],
+                ),
+              ),
+
+              // Next Prayer Container
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Obx(() => Container(
+                      width: double.infinity,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF4CAF93), Color(0xFF45A085)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Opacity(
+                              opacity: 0.60,
+                              child: Align(
+                                alignment: Alignment.bottomRight,
+                                child: SizedBox(
+                                  width: 200,
+                                  child: Image.asset(
+                                    'assets/icons/prayerIcons/mosque_png.png',
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const SizedBox(),
+                                  ),
+                                ),
+                              ),
                             ),
-                            onPressed: () {
-                              //controller.initPrayerData();
-                            },
-                            label: Text(
-                              controller.locationName.value,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall!
-                                  .copyWith(color: TColors.white),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  controller.remainingTime.value,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      controller.locationName.value,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Builder(
+                                  builder: (context) {
+                                    final storedId =
+                                        UserPreferencesUtils.conventionId;
+                                    final id =
+                                        storedId != null && storedId.isNotEmpty
+                                            ? int.parse(storedId)
+                                            : 1;
+                                    final selectedConvention =
+                                        conventions.firstWhere(
+                                      (c) => c["id"] == id,
+                                    );
+
+                                    return Text(
+                                      '${selectedConvention["name"]}',
+                                      style: TextStyle(
+                                        color: Colors.white.withOpacity(0.8),
+                                        fontSize: 12,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Date Navigation
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.chevron_left,
+                          color: TColors.primary, size: 32),
+                      onPressed: () => controller.changeDate(-1),
+                    ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Obx(() => Text(
+                                controller.hijriDate.value,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              )),
+                          const SizedBox(height: 4),
+                          Text(
+                            DateFormat('d MMMM, yyyy').format(DateTime.now()),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 14,
                             ),
                           )
                         ],
                       ),
-                    )),
-
-                const SizedBox(height: TSizes.spaceBtwInputFields),
-
-                // Hijri + Gregorian Date (centered with arrows near screen edges)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 0.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.chevron_left,
-                            color: TColors.primary, size: 28),
-                        onPressed: () => controller.changeDate(-1),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Obx(() => Text(
-                                  controller.hijriDate.value,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                )),
-                            const SizedBox(height: 4),
-                            Text(
-                              DateFormat('d MMMM,yyyy').format(DateTime.now()),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 14,
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right,
-                            color: TColors.primary, size: 28),
-                        onPressed: () => controller.changeDate(1),
-                      ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.chevron_right,
+                          color: TColors.primary, size: 32),
+                      onPressed: () => controller.changeDate(1),
+                    ),
+                  ],
                 ),
+              ),
 
-                // Prayer times list
-                Expanded(
-                  child: Obx(() => ListView.builder(
-                        itemCount: controller.prayerTimes.length,
-                        itemBuilder: (context, index) {
-                          final prayer = controller.prayerTimes[index];
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment
-                                      .center, // ✅ aligns everything by center
-                                  children: [
-                                    TIconSvg.buildSvgPicture(
-                                      src: prayer['icon']!,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        prayer['name']!,
-                                        style: const TextStyle(
-                                          color: TColors.darkGrey,
-                                          fontSize: 14,
-                                        ),
+              const SizedBox(height: 16),
+
+              // Prayer times list
+              Expanded(
+                child: Obx(() => ListView.builder(
+                      padding: EdgeInsets.zero,
+                      itemCount: controller.prayerTimes.length,
+                      itemBuilder: (context, index) {
+                        final prayer = controller.prayerTimes[index];
+
+                        if (!prayer.containsKey('alarmEnabled')) {
+                          prayer['alarmEnabled'] = true.obs;
+                        }
+
+                        return Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 20),
+                              child: Row(
+                                children: [
+                                  TIconSvg.buildSvgPicture(
+                                    src: prayer['icon']!,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Text(
+                                      prayer['name']!,
+                                      style: TextStyle(
+                                        color: Colors.grey[800],
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
-                                    Column(
-                                      mainAxisSize: MainAxisSize
-                                          .min, // ✅ keeps column as small as possible
-                                      crossAxisAlignment: CrossAxisAlignment
-                                          .end, // align right edge
-                                      children: [
-                                        if (prayer['adjusted'] == true) ...[
-                                          SvgPicture.asset(
-                                            'assets/icons/adjustedprayericon.svg',
-                                            height: 15,
-                                            width: 15,
-                                          ),
-                                          const SizedBox(height: 4),
-                                        ],
-                                        Text(
-                                          prayer['time']!,
-                                          style: const TextStyle(
-                                            color: TColors.darkGrey,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
+                                  ),
+                                  if (prayer['adjusted'] == true) ...[
+                                    SvgPicture.asset(
+                                      'assets/icons/adjustedprayericon.svg',
+                                      height: 16,
+                                      width: 16,
                                     ),
+                                    const SizedBox(width: 12),
                                   ],
-                                ),
-                                const SizedBox(height: 11),
-                                const Divider(
-                                  height: 1,
-                                  color: TColors.grey,
-                                )
-                              ],
+                                  Obx(() {
+                                    final alarmEnabled =
+                                        prayer['alarmEnabled'] as RxBool;
+                                    return InkWell(
+                                      onTap: () async {
+                                        final newValue = !alarmEnabled.value;
+                                        alarmEnabled.value = newValue;
+                                        await controller.togglePrayerAlarm(
+                                          prayer['name']!,
+                                          newValue,
+                                        );
+                                      },
+                                      child: SvgPicture.asset(
+                                        alarmEnabled.value
+                                            ? 'assets/icons/alarm_alert.svg'
+                                            : 'assets/icons/alarm_silent.svg',
+                                        height: 20,
+                                        width: 20,
+                                      ),
+                                    );
+                                  }),
+                                  const SizedBox(width: 12),
+                                  SizedBox(
+                                    width: 70,
+                                    child: Text(
+                                      prayer['time']!,
+                                      style: TextStyle(
+                                        color: Colors.grey[800],
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      textAlign: TextAlign.right,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          );
-                        },
-                      )),
-                ),
-              ],
-            ),
+                            // FULL WIDTH DIVIDER
+                            Container(
+                              height: 1,
+                              color: Colors.grey[300],
+                              width: double.infinity,
+                            ),
+                          ],
+                        );
+                      },
+                    )),
+              ),
+            ],
           );
         }),
       ),

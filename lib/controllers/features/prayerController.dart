@@ -24,6 +24,7 @@ class PrayerController extends GetxController {
 
   final Dio _dio = Dio();
   final _storage = GetStorage();
+  final _prayerService = PrayerBackgroundService();
 
   /// Store next prayer info
   final RxString nextPrayerName = ''.obs;
@@ -58,6 +59,57 @@ class PrayerController extends GetxController {
   void onClose() {
     _timer?.cancel();
     super.onClose();
+  }
+
+  /// Initialize alarm states from storage when prayer times are loaded
+  void _initializeAlarmStates() {
+    for (var prayer in prayerTimes) {
+      final prayerName = prayer['name'] as String;
+      final isEnabled = _prayerService.isAlarmEnabled(prayerName);
+
+      if (!prayer.containsKey('alarmEnabled')) {
+        prayer['alarmEnabled'] = isEnabled.obs;
+      } else {
+        (prayer['alarmEnabled'] as RxBool).value = isEnabled;
+      }
+    }
+    log("✅ Alarm states initialized from storage");
+  }
+
+  /// Toggle alarm for a specific prayer
+  Future<void> togglePrayerAlarm(String prayerName, bool enabled) async {
+    try {
+      // Get current location
+      final lat = UserPreferencesUtils.latitude;
+      final lng = UserPreferencesUtils.longitude;
+
+      if (lat == null || lng == null) {
+        log("❌ Location not available for toggling alarm");
+        Get.snackbar(
+          'Error',
+          'Location not available. Please refresh prayer times.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+
+      await _prayerService.togglePrayerAlarm(
+        prayerName: prayerName,
+        enabled: enabled,
+        lat: lat,
+        lng: lng,
+      );
+
+      print(
+          "✅ Alarm toggled for $prayerName: ${enabled ? 'ENABLED' : 'DISABLED'}");
+    } catch (e) {
+      log('❌ Error toggling alarm: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to update alarm settings',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   void _schedulePrayerNotifications() {
@@ -152,68 +204,6 @@ class PrayerController extends GetxController {
     return adjustments;
   }
 
-  // // In your prayer screen controller
-  // Future<void> initPrayerData() async {
-  //   try {
-  //     isLoading.value = true;
-  //     log("🔄 initPrayerData() started");
-
-  //     // Check if we have stored location data
-  //     if (UserPreferencesUtils.hasStoredLocation) {
-  //       log("✅ Stored location data found");
-
-  //       // Use stored data
-  //       final lat = UserPreferencesUtils.latitude;
-  //       final lng = UserPreferencesUtils.longitude;
-  //       final city = UserPreferencesUtils.city;
-
-  //       log("📦 Stored data - Lat: $lat, Lng: $lng, City: $city");
-
-  //       if (lat != null && lng != null) {
-  //         log("🎯 Using stored location data for prayer times");
-  //         locationName.value = city ?? "Unknown";
-  //         await fetchPrayerTimes(lat, lng);
-  //         log("✅ Prayer times fetched successfully from stored location");
-  //         return;
-  //       } else {
-  //         log("⚠️ Stored location data is incomplete, falling back to fresh fetch");
-  //       }
-  //     } else {
-  //       log("📭 No stored location data found, fetching fresh location");
-  //     }
-
-  //     // Fallback: Get fresh location data if stored data is unavailable
-  //     log("📍 Fetching fresh location data...");
-  //     final position = await LocationService.getCurrentPosition();
-
-  //     if (position == null) {
-  //       log("❌ Failed to get current position");
-  //       isLoading.value = false;
-  //       return;
-  //     }
-
-  //     log("📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
-
-  //     log("🏙️ Fetching city name from coordinates...");
-  //     final city = await LocationService.getCityFromCoordinates(
-  //       position.latitude,
-  //       position.longitude,
-  //     );
-
-  //     log("✅ City obtained: $city");
-  //     locationName.value = city;
-
-  //     log("🕌 Fetching prayer times with fresh location...");
-  //     await fetchPrayerTimes(position.latitude, position.longitude);
-  //     log("✅ Prayer times fetched successfully from fresh location");
-  //   } catch (e) {
-  //     log("❌ Init Error: $e");
-  //   } finally {
-  //     isLoading.value = false;
-  //     log("🏁 initPrayerData() completed");
-  //   }
-  // }
-
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
@@ -268,7 +258,6 @@ class PrayerController extends GetxController {
         log("🕌 Fetching prayer times with fresh location...");
         await fetchPrayerTimes(position.latitude, position.longitude);
         log("✅ Prayer times fetched successfully from fresh location");
-        // Prime the weekly cache & schedule (non-blocking)
       } else {
         log("❌ No placemark data found for coordinates.");
         // Fallback to fetching prayer times with just coordinates
@@ -371,38 +360,37 @@ class PrayerController extends GetxController {
 
         final times = [
           {
-            'icon': 'assets/icons/alarm_alert.svg',
+            'icon': 'assets/icons/prayerIcons/fajr.svg',
             'name': 'Fajr',
             'time': _format(timings.fajr),
             'adjusted': adjustments[0] != 0,
           },
           {
-            // 'icon': 'assets/icons/alarm_silent.svg',
-            'icon': 'assets/icons/alarm_alert.svg',
+            'icon': 'assets/icons/prayerIcons/sunrise.svg',
             'name': 'Sunrise',
             'time': _format(timings.sunrise),
             'adjusted': adjustments[1] != 0,
           },
           {
-            'icon': 'assets/icons/alarm_alert.svg',
+            'icon': 'assets/icons/prayerIcons/zuhur.svg',
             'name': 'Dhuhr',
             'time': _format(timings.dhuhr),
             'adjusted': adjustments[2] != 0,
           },
           {
-            'icon': 'assets/icons/alarm_alert.svg',
+            'icon': 'assets/icons/prayerIcons/asar.svg',
             'name': 'Asr',
             'time': _format(timings.asr),
             'adjusted': adjustments[3] != 0,
           },
           {
-            'icon': 'assets/icons/alarm_alert.svg',
+            'icon': 'assets/icons/prayerIcons/maghrib.svg',
             'name': 'Maghrib',
             'time': _format(timings.maghrib),
             'adjusted': adjustments[4] != 0,
           },
           {
-            'icon': 'assets/icons/alarm_alert.svg',
+            'icon': 'assets/icons/prayerIcons/isha.svg',
             'name': 'Isha',
             'time': _format(timings.isha),
             'adjusted': adjustments[5] != 0,
@@ -410,6 +398,10 @@ class PrayerController extends GetxController {
         ];
 
         prayerTimes.assignAll(times);
+
+        // ✅ Initialize alarm states after assigning prayer times
+        _initializeAlarmStates();
+
         _schedulePrayerNotifications();
 
         // ✅ Find next prayer
