@@ -7,6 +7,13 @@ class LocationService {
   /// Get current position (lat/lng)
   static Future<Position?> getCurrentPosition() async {
     try {
+      // Check if location services are enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        log("❌ Location services disabled");
+        return null;
+      }
+
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();

@@ -37,6 +37,6 @@ Future<void> initApp() async {
 
   // ✅ Check if user has completed onboarding and refresh cache if needed
   // This will only run for returning users who already granted permissions
-  await AppInitializationHelper.initialize();
+  // await AppInitializationHelper.initialize();
   print("✅ App initialization complete");
 }

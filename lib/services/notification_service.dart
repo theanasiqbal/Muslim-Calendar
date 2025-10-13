@@ -23,10 +23,10 @@ class NotificationService {
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const iosInit = DarwinInitializationSettings(
-      requestSoundPermission: true,
-      requestBadgePermission: true,
-      requestAlertPermission: true,
+    final iosInit = DarwinInitializationSettings(
+      requestSoundPermission: requestPermissionsOnInit,
+      requestBadgePermission: requestPermissionsOnInit,
+      requestAlertPermission: requestPermissionsOnInit,
     );
 
     final settings = InitializationSettings(android: androidInit, iOS: iosInit);
