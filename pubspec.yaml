@@ -1,7 +1,7 @@
 name: muslim_calendar
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.0.2+4
+version: 1.0.5+5
 
 environment:
   sdk: '>=3.1.5 <4.0.0'
@@ -13,7 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   http: ^1.2.1
-  intl: ^0.20.2
+  intl: ^0.19.0
   flutter_local_notifications: ^19.4.2
   timezone: ^0.10.0
   flutter_timezone: ^5.0.0
