@@ -33,16 +33,10 @@ class CalenderViewsMainScreen extends StatelessWidget {
       body: SafeArea(
         child: Obx(() {
           switch (controller.selectedViewType.value) {
-            case "Compact":
-              return const CompactMainCalendar();
-            case "Stacked":
-              return const StackedCalendar();
-            case "Details":
-              return const DetailedCalendar();
-            case "List":
-              return const Listcalendarscreen();
-            default:
+            case "Year":
               return const YearlyCalendar();
+            default:
+              return const CompactMainCalendar();
           }
         }),
       ),

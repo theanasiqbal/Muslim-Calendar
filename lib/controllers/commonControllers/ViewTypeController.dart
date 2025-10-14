@@ -23,6 +23,12 @@ class ViewTypeController extends GetxController {
       'icon': CupertinoIcons.list_bullet,
       'svg': 'assets/icons/listview.svg'
     },
+
+    {
+      'label': 'Year',
+      'icon': CupertinoIcons.list_bullet,
+      'svg': 'assets/icons/listview.svg'
+    },
   ];
 
   var selectedViewType = 'Compact'.obs;
