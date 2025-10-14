@@ -7,6 +7,7 @@ import 'package:muslim_calendar/views/features/Calender/compactCalendar.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
 
 import '../../../common/widgets/custom_app_bar.dart';
+import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
 import '../../../controllers/commonControllers/ViewTypeController.dart';
@@ -16,6 +17,8 @@ import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/features/event_controller/eventController.dart';
 import '../../../utils/constants/colors.dart';
 import 'calender_settings_screen.dart';
+
+enum EventViewStyle { compact, stacked, detailed, list }
 
 class CompactMainCalendar extends StatefulWidget {
   const CompactMainCalendar({super.key});
@@ -50,6 +53,59 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
   bool _isLoading = true;
 
   DateTime _selectedDate = DateTime.now();
+  bool _hasScrolledToToday = false;
+
+  Future<void> _scrollToTodayWhenReady({int retries = 10}) async {
+    if (_hasScrolledToToday) return;
+    for (int i = 0; i < retries; i++) {
+      await Future.delayed(Duration(milliseconds: i == 0 ? 0 : 60));
+
+      _measureMonthExtent();
+      if (!mounted) return;
+
+      final hasSizedList = _scrollController.hasClients && _monthExtent > 0;
+      final hasMonths = controller.monthList.isNotEmpty;
+
+      if (hasSizedList && hasMonths) {
+        final idx = displayService.isIslamicPrimary
+            ? _indexForTodayIslamic(DateTime.now())
+            : _indexForTodayGregorian(DateTime.now());
+
+        if (idx != null) {
+          _scrollToToday(animated: false);
+          _hasScrolledToToday = true;
+          return;
+        }
+      }
+    }
+  }
+
+  EventViewStyle get _currentEventStyle {
+    final v = viewTypeController.selectedViewType.value;
+    switch (v) {
+      case 'Stacked':
+        return EventViewStyle.stacked;
+      case 'Details':
+        return EventViewStyle.detailed;
+      case 'List':
+        return EventViewStyle.list;
+      case 'Compact':
+      default:
+        return EventViewStyle.compact;
+    }
+  }
+
+  double _cellMainExtent(BuildContext context) {
+    final scale = MediaQuery.textScaleFactorOf(context).clamp(1.0, 1.15);
+    switch (_currentEventStyle) {
+      case EventViewStyle.compact || EventViewStyle.list:
+        return (40 * scale) + 2;
+      case EventViewStyle.stacked:
+        return (50 * scale) + 2;
+      case EventViewStyle.detailed:
+        return (62 * scale) + 2;
+    }
+  }
 
   @override
   void initState() {
@@ -64,9 +120,22 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
     islamicEventsController = Get.find<IslamicEventsController>();
     hijriAdjustmentController = Get.find<HijriAdjustmentController>();
 
-    ever<int>(hijriAdjustmentController.offsetObs, (_) {
-      _scrollToToday(animated: false);
+    ever<String>(viewTypeController.selectedViewType, (_) {
       setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _measureMonthExtent();
+      });
+    });
+    ever<int>(hijriAdjustmentController.offsetObs, (_) {
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        _measureMonthExtent();
+
+        await Future.delayed(const Duration(milliseconds: 32));
+        if (mounted) {
+          _scrollToToday(animated: true);
+        }
+      });
     });
   }
 
@@ -105,7 +174,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
       await Future.delayed(const Duration(milliseconds: 32));
       _measureMonthExtent();
       await Future.delayed(const Duration(milliseconds: 32));
-      _scrollToToday(animated: false);
+      await _scrollToTodayWhenReady();
       await Future.delayed(const Duration(milliseconds: 120));
       _revealContent();
     });
@@ -169,14 +238,14 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
     final String endName = endH.getLongMonthName();
 
     if (startH.hYear == endH.hYear && startH.hMonth == endH.hMonth) {
-      return '$startName ${startH.hYear} AH';
+      return '$startName';
     }
 
     if (startH.hYear == endH.hYear) {
-      return '$startName–$endName ${startH.hYear} AH';
+      return '$startName – $endName';
     }
 
-    return '$startName ${startH.hYear} AH – $endName ${endH.hYear} AH';
+    return '$startName – $endName';
   }
 
   void _measureMonthExtent() {
@@ -412,110 +481,310 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
         adjustedHijri.hMonth,
       );
 
-      return GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedDate = currentGreg;
-          });
-          if (dayEvents.isNotEmpty || dayReminders.isNotEmpty) {
-            _navigateToCompactCalendar(currentGreg);
+      void _open() {
+        setState(() {
+          _selectedDate = currentGreg;
+        });
+
+        final hasContent = dayEvents.isNotEmpty || dayReminders.isNotEmpty;
+
+        if (_currentEventStyle == EventViewStyle.list) {
+          if (hasContent) {
+            showEventBottomSheet(
+              context,
+              currentGreg,
+              eventController.events,
+              eventController.reminders,
+            );
           } else if (islamicEvent != null) {
             Get.to(() => EventDetailsScreen(
                   hijriEvent: islamicEvent,
                   eventColor: Colors.green,
                 ));
           }
-        },
-        child: Container(
-          padding: const EdgeInsets.all(2),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Row(
+          return;
+        }
+
+        if (hasContent) {
+          _navigateToCompactCalendar(currentGreg);
+        } else if (islamicEvent != null) {
+          Get.to(() => EventDetailsScreen(
+                hijriEvent: islamicEvent,
+                eventColor: Colors.green,
+              ));
+        }
+      }
+
+      Widget badgesRow() {
+        if (dayEvents.isEmpty && dayReminders.isEmpty && islamicEvent == null) {
+          return const SizedBox.shrink();
+        }
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ...dayEvents.map(
+              (event) => Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: _getEventColor(event.eventType ?? "N/A"),
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                  height: 4,
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
+                ),
+              ),
+            ),
+            if (islamicEvent != null)
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Colors.green,
+                  shape: BoxShape.circle,
+                ),
+              ),
+          ],
+        );
+      }
+
+      Widget _datePill() {
+        return Container(
+          decoration: BoxDecoration(
+            color: isToday
+                ? TColors.primary
+                : (isSelected ? TColors.primary.withValues(alpha: 0.10) : null),
+            shape: BoxShape.circle,
+            border: isSelected && !isToday
+                ? Border.all(color: TColors.primary, width: 1.0)
+                : null,
+          ),
+          padding: const EdgeInsets.all(3),
+          child: Text(
+            primaryLabel,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: isToday ? TColors.white : null,
+              fontSize: 14,
+              fontFamily: 'PublicSans',
+              fontWeight:
+                  islamicEvent != null ? FontWeight.bold : FontWeight.normal,
+              height: 1.0,
+            ),
+          ),
+        );
+      }
+
+      Widget compactCell() {
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isToday
-                          ? TColors.primary
-                          : (isSelected
-                              ? TColors.primary.withValues(alpha: 0.10)
-                              : null),
-                      borderRadius: BorderRadius.circular(50),
-                      border: isSelected && !isToday
-                          ? Border.all(color: TColors.primary, width: 1.0)
-                          : null,
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 3.0),
-                    child: Text(
-                      primaryLabel,
-                      style: TextStyle(
-                        color: isToday ? TColors.white : null,
-                        fontSize: 14,
-                        fontFamily: 'PublicSans',
-                        fontWeight: islamicEvent != null
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ),
+                  _datePill(),
                   const SizedBox(width: 2),
                   Text(
                     secondaryLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
                     style: const TextStyle(
                       fontFamily: 'PublicSans',
-                      fontSize: 10,
+                      fontSize: 9,
                       color: Colors.grey,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 2),
-              if (dayEvents.isNotEmpty ||
-                  islamicEvent != null ||
-                  dayReminders.isNotEmpty)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ...dayEvents.map(
-                      (event) => Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: _getEventColor(event.eventType ?? "N/A"),
-                            borderRadius: BorderRadius.circular(50),
-                          ),
-                          height: 5,
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 1,
-                            vertical: 4,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (islamicEvent != null)
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: Colors.green,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                  ],
+            ),
+            const SizedBox(height: 1),
+            SizedBox(height: 6, child: Center(child: badgesRow())),
+            if (dayReminders.isNotEmpty)
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  gradient: _getReminderGradient(),
+                  shape: BoxShape.circle,
                 ),
-              if (dayReminders.isNotEmpty)
-                Container(
+              ),
+          ],
+        );
+      }
+
+      Widget stackedCell() {
+        final visible = dayEvents.take(2).toList();
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                _datePill(),
+                const SizedBox(width: 2),
+                Text(
+                  secondaryLabel,
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                ),
+              ],
+            ),
+            const SizedBox(height: 1),
+            ...visible.map((e) => Container(
+                  height: 5,
+                  margin:
+                      const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: _getEventColor(e.eventType ?? 'N/A'),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                )),
+            if (dayEvents.length > visible.length)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  '+${dayEvents.length - visible.length} more',
+                  style: const TextStyle(fontSize: 9, color: Colors.grey),
+                ),
+              ),
+            if (islamicEvent != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Container(
                   width: 8,
                   height: 8,
-                  decoration: BoxDecoration(
-                    gradient: _getReminderGradient(),
+                  decoration: const BoxDecoration(
+                    color: Colors.green,
                     shape: BoxShape.circle,
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
+        );
+      }
+
+      Widget detailedCell() {
+        final cellH = _cellMainExtent(context);
+        const headerH = 18.0;
+        const lineH = 12.0;
+        const bottomPad = 4.0;
+
+        final int maxRows =
+            ((cellH - headerH - bottomPad) ~/ lineH).clamp(0, 2);
+
+        final visible = dayEvents.take(maxRows).toList();
+        final remaining = dayEvents.length - visible.length;
+
+        final bool canShowMoreLine =
+            (headerH + bottomPad + (visible.length + 1) * lineH) <= cellH;
+        final bool showPlusMore = remaining > 0 && canShowMoreLine;
+
+        final bool showIslamicTitle =
+            islamicEvent != null && !showPlusMore && canShowMoreLine;
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                _datePill(),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    secondaryLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 10, color: Colors.grey, height: 1.0),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            ...visible.map((e) => Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 1.0, vertical: 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: _getEventColor(e.eventType ?? 'N/A'),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        constraints: const BoxConstraints(minWidth: 0),
+                        child: Text(
+                          (e.title ?? 'Event'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 10, height: 1.0, color: Colors.white),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                  ),
+                )),
+            if (showPlusMore)
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Text(
+                  '+$remaining more',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 9, color: Colors.grey, height: 1.0),
+                ),
+              ),
+            if (showIslamicTitle)
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Text(
+                  islamicEvent!.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 9, color: Colors.green, height: 1.0),
+                ),
+              ),
+          ],
+        );
+      }
+
+      Widget listCell() {
+        return compactCell();
+      }
+
+      Widget inner;
+      switch (_currentEventStyle) {
+        case EventViewStyle.stacked:
+          inner = stackedCell();
+          break;
+        case EventViewStyle.detailed:
+          inner = detailedCell();
+          break;
+        case EventViewStyle.list:
+          inner = listCell();
+          break;
+        case EventViewStyle.compact:
+          inner = compactCell();
+      }
+
+      return GestureDetector(
+        onTap: _open,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+          child: inner,
         ),
       );
     });
@@ -611,7 +880,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
         showLeading: true,
         showSearch: true,
         onLeadingTap: () {
-          viewTypeController.setViewType('');
+          viewTypeController.setViewType('Year');
           Get.back();
         },
         onViewTypeTap: () {
@@ -639,7 +908,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                           Expanded(
                             child: ListView.builder(
                               controller: _scrollController,
-                              padding: const EdgeInsets.only(bottom: 40),
+                              padding: const EdgeInsets.only(bottom: 24),
                               itemCount: controller.monthList.length,
                               itemBuilder: (context, monthIndex) {
                                 final gregorianMonth =
@@ -721,10 +990,15 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                       _adjustedHijri(firstGregorianDate);
                                 }
 
+                                final int leadingSlots =
+                                    firstGregorianDate.weekday % 7;
+                                final int totalCells =
+                                    leadingSlots + daysInMonthForStructure;
+
                                 return Padding(
                                   key: monthIndex == 0 ? _firstMonthKey : null,
                                   padding:
-                                      const EdgeInsets.symmetric(vertical: 10),
+                                      const EdgeInsets.symmetric(vertical: 6),
                                   child: Column(
                                     children: [
                                       Padding(
@@ -742,12 +1016,6 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                                     });
                                                     displayService
                                                         .setIslamicPrimary();
-                                                    WidgetsBinding.instance
-                                                        .addPostFrameCallback(
-                                                            (_) {
-                                                      _scrollToToday(
-                                                          animated: true);
-                                                    });
                                                   },
                                                   child: Container(
                                                     decoration: BoxDecoration(
@@ -772,28 +1040,31 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                                           ? 8
                                                           : 0,
                                                     ),
-                                                    child: Text(
-                                                      displayService
-                                                              .isIslamicPrimary
-                                                          ? originalMonthKeyForHeader
-                                                              .getLongMonthName()
-                                                          : _hijriSpanLabel(
-                                                              firstGregorianDate,
-                                                              daysInMonthForStructure),
-                                                      maxLines: 1,
-                                                      softWrap: false,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: TextStyle(
-                                                        fontSize: displayService
+                                                    child: FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      alignment:
+                                                          Alignment.centerLeft,
+                                                      child: Text(
+                                                        displayService
                                                                 .isIslamicPrimary
-                                                            ? 18
-                                                            : 12,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        color: TColors.primary,
+                                                            ? '${originalMonthKeyForHeader.getLongMonthName()}'
+                                                            : _hijriSpanLabel(
+                                                                firstGregorianDate,
+                                                                daysInMonthForStructure),
+                                                        maxLines: 1,
+                                                        softWrap: false,
+                                                        overflow: TextOverflow
+                                                            .visible,
+                                                        style: TextStyle(
+                                                          fontSize: 14,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              TColors.primary,
+                                                        ),
+                                                        textAlign:
+                                                            TextAlign.left,
                                                       ),
-                                                      textAlign: TextAlign.left,
                                                     ),
                                                   ),
                                                 ),
@@ -828,12 +1099,6 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                                     });
                                                     displayService
                                                         .setGregorianPrimary();
-                                                    WidgetsBinding.instance
-                                                        .addPostFrameCallback(
-                                                            (_) {
-                                                      _scrollToToday(
-                                                          animated: true);
-                                                    });
                                                   },
                                                   child: Container(
                                                     decoration: BoxDecoration(
@@ -858,32 +1123,34 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                                           ? 8
                                                           : 0,
                                                     ),
-                                                    child: Text(
-                                                      displayService
-                                                              .isGregorianPrimary
-                                                          ? DateFormat(
-                                                                  'MMM yyyy')
-                                                              .format(
-                                                                  gregorianMonth)
-                                                          : _gregorianSpanLabel(
-                                                              firstGregorianDate,
-                                                              daysInMonthForStructure,
-                                                            ),
-                                                      maxLines: 1,
-                                                      softWrap: false,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: TextStyle(
-                                                        fontSize: displayService
+                                                    child: FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      alignment:
+                                                          Alignment.centerRight,
+                                                      child: Text(
+                                                        displayService
                                                                 .isGregorianPrimary
-                                                            ? 16
-                                                            : 12,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        color: TColors.primary,
+                                                            ? '${DateFormat('MMM yyyy').format(gregorianMonth)}'
+                                                            : _gregorianSpanLabel(
+                                                                firstGregorianDate,
+                                                                daysInMonthForStructure),
+                                                        maxLines: 1,
+                                                        softWrap: false,
+                                                        overflow: TextOverflow
+                                                            .visible,
+                                                        style: TextStyle(
+                                                          fontSize: displayService
+                                                                  .isGregorianPrimary
+                                                              ? 16
+                                                              : 12,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              TColors.primary,
+                                                        ),
+                                                        textAlign:
+                                                            TextAlign.right,
                                                       ),
-                                                      textAlign:
-                                                          TextAlign.right,
                                                     ),
                                                   ),
                                                 ),
@@ -892,7 +1159,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: 6),
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceAround,
@@ -925,94 +1192,110 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                                       ),
                                       const SizedBox(height: 6),
                                       const CustomGradientLine(),
-                                      const SizedBox(height: 10),
-                                      GridView.builder(
-                                        physics:
-                                            const NeverScrollableScrollPhysics(),
-                                        shrinkWrap: true,
-                                        gridDelegate:
-                                            const SliverGridDelegateWithFixedCrossAxisCount(
-                                          crossAxisCount: 7,
-                                          mainAxisSpacing: 6,
-                                          crossAxisSpacing: 6,
-                                          childAspectRatio: 1.2,
+                                      const SizedBox(height: 6),
+                                      AnimatedSize(
+                                        duration:
+                                            const Duration(milliseconds: 220),
+                                        curve: Curves.easeInOut,
+                                        alignment: Alignment.topCenter,
+                                        child: AnimatedSwitcher(
+                                          duration:
+                                              const Duration(milliseconds: 180),
+                                          switchInCurve: Curves.easeOut,
+                                          switchOutCurve: Curves.easeIn,
+                                          transitionBuilder: (child, anim) =>
+                                              FadeTransition(
+                                                  opacity: anim, child: child),
+                                          child: GridView.builder(
+                                            key: ValueKey(
+                                                '${_currentEventStyle}_${hijriAdjustmentController.offset}'),
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            shrinkWrap: true,
+                                            gridDelegate:
+                                                SliverGridDelegateWithFixedCrossAxisCount(
+                                              crossAxisCount: 7,
+                                              mainAxisSpacing: 6,
+                                              crossAxisSpacing: 6,
+                                              mainAxisExtent:
+                                                  _cellMainExtent(context),
+                                            ),
+                                            itemCount: totalCells,
+                                            itemBuilder: (context, cellIndex) {
+                                              if (cellIndex < leadingSlots) {
+                                                return const SizedBox.shrink();
+                                              }
+
+                                              final int dayNumber =
+                                                  cellIndex - leadingSlots + 1;
+
+                                              if (displayService
+                                                  .isIslamicPrimary) {
+                                                final DateTime currentGreg =
+                                                    DateTime(
+                                                  firstGregorianDate.year,
+                                                  firstGregorianDate.month,
+                                                  firstGregorianDate.day +
+                                                      (dayNumber - 1),
+                                                );
+
+                                                final adjusted =
+                                                    _adjustedHijri(currentGreg);
+                                                final bool isToday =
+                                                    DateUtils.isSameDay(
+                                                        currentGreg,
+                                                        DateTime.now());
+                                                final bool isSelected =
+                                                    DateUtils.isSameDay(
+                                                        currentGreg,
+                                                        _selectedDate);
+
+                                                return _buildDayCell(
+                                                  currentGreg: currentGreg,
+                                                  isToday: isToday,
+                                                  isSelected: isSelected,
+                                                  primaryLabel:
+                                                      '${adjusted.hDay}',
+                                                  secondaryLabel:
+                                                      '${currentGreg.day}',
+                                                  useHijriForEvents: true,
+                                                  adjustedHijri: adjusted,
+                                                );
+                                              } else {
+                                                final DateTime currentGreg =
+                                                    DateTime(
+                                                  firstGregorianDate.year,
+                                                  firstGregorianDate.month,
+                                                  dayNumber,
+                                                );
+
+                                                final bool isToday =
+                                                    DateUtils.isSameDay(
+                                                        currentGreg,
+                                                        DateTime.now());
+                                                final bool isSelected =
+                                                    DateUtils.isSameDay(
+                                                        currentGreg,
+                                                        _selectedDate);
+                                                final hijriAdjusted =
+                                                    _adjustedHijri(currentGreg);
+                                                final hijriOriginal =
+                                                    _originalHijri(currentGreg);
+
+                                                return _buildDayCell(
+                                                  currentGreg: currentGreg,
+                                                  isToday: isToday,
+                                                  isSelected: isSelected,
+                                                  primaryLabel: '$dayNumber',
+                                                  secondaryLabel:
+                                                      '${hijriOriginal.hDay}',
+                                                  useHijriForEvents: false,
+                                                  adjustedHijri: hijriAdjusted,
+                                                );
+                                              }
+                                            },
+                                          ),
                                         ),
-                                        itemCount: 42,
-                                        itemBuilder: (context, cellIndex) {
-                                          final int sundayIndex =
-                                              firstGregorianDate.weekday % 7;
-                                          final DateTime firstGridCell =
-                                              firstGregorianDate.subtract(
-                                                  Duration(days: sundayIndex));
-                                          final DateTime currentGreg =
-                                              firstGridCell.add(
-                                                  Duration(days: cellIndex));
-
-                                          if (displayService.isIslamicPrimary) {
-                                            final adjusted =
-                                                _adjustedHijri(currentGreg);
-                                            final bool inMonth = adjusted
-                                                        .hMonth ==
-                                                    originalMonthKeyForHeader
-                                                        .hMonth &&
-                                                adjusted.hYear ==
-                                                    originalMonthKeyForHeader
-                                                        .hYear;
-
-                                            if (!inMonth)
-                                              return const SizedBox.shrink();
-
-                                            final bool isToday =
-                                                DateUtils.isSameDay(currentGreg,
-                                                    DateTime.now());
-                                            final bool isSelected =
-                                                DateUtils.isSameDay(
-                                                    currentGreg, _selectedDate);
-
-                                            return _buildDayCell(
-                                              currentGreg: currentGreg,
-                                              isToday: isToday,
-                                              isSelected: isSelected,
-                                              primaryLabel: '${adjusted.hDay}',
-                                              secondaryLabel:
-                                                  '${currentGreg.day}',
-                                              useHijriForEvents: true,
-                                              adjustedHijri: adjusted,
-                                            );
-                                          } else {
-                                            final bool inMonth = currentGreg
-                                                        .month ==
-                                                    firstGregorianDate.month &&
-                                                currentGreg.year ==
-                                                    firstGregorianDate.year;
-
-                                            if (!inMonth)
-                                              return const SizedBox.shrink();
-
-                                            final bool isToday =
-                                                DateUtils.isSameDay(currentGreg,
-                                                    DateTime.now());
-                                            final bool isSelected =
-                                                DateUtils.isSameDay(
-                                                    currentGreg, _selectedDate);
-                                            final hijriAdjusted =
-                                                _adjustedHijri(currentGreg);
-                                            final hijriOriginal =
-                                                _originalHijri(currentGreg);
-
-                                            return _buildDayCell(
-                                              currentGreg: currentGreg,
-                                              isToday: isToday,
-                                              isSelected: isSelected,
-                                              primaryLabel:
-                                                  '${currentGreg.day}',
-                                              secondaryLabel:
-                                                  '${hijriOriginal.hDay}',
-                                              useHijriForEvents: false,
-                                              adjustedHijri: hijriAdjusted,
-                                            );
-                                          }
-                                        },
                                       ),
                                     ],
                                   ),
