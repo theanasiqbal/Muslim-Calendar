@@ -13,6 +13,7 @@ import 'package:muslim_calendar/views/features/More/change_password_screen.dart'
 import 'package:muslim_calendar/views/features/More/edit_profile_screem.dart';
 
 import '../../../common/widgets/more/moreMenuTile.dart';
+import '../../../common/widgets/customSnackbar.dart';
 import '../../../controllers/features/more/moreController.dart';
 
 class MoreScreen extends StatefulWidget {
@@ -57,8 +58,14 @@ class _MoreScreenState extends State<MoreScreen> {
                   if (moreController.isLogIn.value) {
                     Get.to(() => const EditProfileScreen());
                   } else {
-                    Get.toNamed(AppRoutes.loginScreen);
+                    CustomSnackBar.showMessage(
+                      message:
+                          "You need to log in or sign up to update your profile.",
+                    );
                   }
+                },
+                onLoginRegister: () {
+                  Get.toNamed(AppRoutes.loginScreen);
                 },
               ),
 
@@ -66,17 +73,6 @@ class _MoreScreenState extends State<MoreScreen> {
               Expanded(
                 child: ListView(
                   children: [
-                    // MoreMenuTile(
-                    //   icon: TIconSvg.buildSvgPicture(src: TImages.password),
-                    //   title: "Change password",
-                    //   onTap: () {
-                    //     if (moreController.isLogIn.value) {
-                    //       Get.to(() => const ChangePasswordScreen());
-                    //     } else {
-                    //       Get.toNamed(AppRoutes.loginScreen);
-                    //     }
-                    //   },
-                    // ),
                     moreController.isLogIn.value
                         ? MoreMenuTile(
                             icon:
@@ -87,7 +83,6 @@ class _MoreScreenState extends State<MoreScreen> {
                             },
                           )
                         : const SizedBox.shrink(),
-
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16.0, vertical: 10),
@@ -169,13 +164,6 @@ class _MoreScreenState extends State<MoreScreen> {
                             },
                           )
                         : const SizedBox.shrink(),
-                    // MoreMenuTile(
-                    //     icon: const Icon(Icons.login),
-                    //     title: "Sign In",
-                    //     onTap: () {
-                    //       Get.toNamed(AppRoutes.loginScreen);
-                    //     },
-                    //   ),
                   ],
                 ),
               ),
@@ -187,16 +175,19 @@ class _MoreScreenState extends State<MoreScreen> {
   }
 }
 
+// New Login Prompt Dialog Widget
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String imageUrl;
   final VoidCallback onEdit;
+  final VoidCallback onLoginRegister;
 
   const ProfileHeader({
     super.key,
     required this.name,
     required this.imageUrl,
     required this.onEdit,
+    required this.onLoginRegister,
   });
 
   ImageProvider _getImageProvider() {
@@ -221,6 +212,8 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isGuest = name == "Guest User";
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
@@ -228,25 +221,31 @@ class ProfileHeader extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircleAvatar(
-            radius: 52,
-            backgroundImage: _getImageProvider(),
-            onBackgroundImageError: (exception, stackTrace) {
-              // Handle image loading error silently
-              print("Error loading avatar: $exception");
-            },
+          GestureDetector(
+            onTap: isGuest ? onEdit : null,
+            child: CircleAvatar(
+              radius: 52,
+              backgroundImage: _getImageProvider(),
+              onBackgroundImageError: (exception, stackTrace) {
+                // Handle image loading error silently
+                print("Error loading avatar: $exception");
+              },
+            ),
           ),
           const SizedBox(height: 12),
-          Text(
-            name,
-            style: Theme.of(context)
-                .textTheme
-                .bodyLarge!
-                .copyWith(color: TColors.white, fontSize: 16),
+          GestureDetector(
+            onTap: isGuest ? onEdit : null,
+            child: Text(
+              name,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyLarge!
+                  .copyWith(color: TColors.white, fontSize: 16),
+            ),
           ),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: onEdit,
+            onTap: isGuest ? onLoginRegister : onEdit,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
               decoration: BoxDecoration(

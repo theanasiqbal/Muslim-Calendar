@@ -16,7 +16,8 @@ class CustomSnackBar {
       icon: Icon(icon, color: TColors.white, size: 32),
       titleText: Text(
         title,
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        style:
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       ),
       messageText: Text(
         message,
@@ -63,6 +64,46 @@ class CustomSnackBar {
       message: message,
       icon: Icons.info_outline_rounded,
       backgroundColor: TColors.primary,
+    );
+  }
+
+  static void showMessage({
+    required String message,
+    IconData icon = Icons.lock_outline_rounded,
+    Color iconColor = TColors.primary,
+  }) {
+    Get.closeAllSnackbars();
+    Get.rawSnackbar(
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: Colors.white,
+      borderRadius: 12,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      messageText: Row(
+        children: [
+          Icon(icon, color: iconColor, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
+      duration: const Duration(seconds: 3),
+      boxShadows: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.05),
+          blurRadius: 8,
+          offset: const Offset(0, 3),
+        ),
+      ],
     );
   }
 

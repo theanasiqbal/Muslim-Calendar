@@ -7,23 +7,19 @@ import '../../../../utils/constants/image_strings.dart';
 import '../../utils/helpers/user_preference.dart';
 
 class SplashController extends GetxController {
+  // Keep only green background - no animation
   final backgroundColor = TColors.primary.obs;
   final logoImage = TImages.darkAppLogo.obs;
 
   @override
   void onInit() {
     super.onInit();
-    _startAnimationAndNavigation();
+    _startNavigation();
   }
 
-  void _startAnimationAndNavigation() {
-    Timer(const Duration(seconds: 2), () {
-      backgroundColor.value = Colors.white;
-      logoImage.value = TImages.lightAppLogo;
-    });
-
-    Timer(const Duration(seconds: 4), () async {
-      // Check if onboarding is completed
+  void _startNavigation() {
+    // Navigate after 2 seconds
+    Timer(const Duration(milliseconds: 1500), () async {
       if (UserPreferencesUtils.isOnboardingCompleted) {
         Get.offNamed(AppRoutes.navViews);
       } else {

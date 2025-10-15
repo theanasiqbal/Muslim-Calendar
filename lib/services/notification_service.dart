@@ -89,6 +89,7 @@ class NotificationService {
             channelDescription: 'Notifications for daily prayer times',
             importance: Importance.max,
             priority: Priority.high,
+            icon: 'ic_notification',
             playSound: true,
             enableVibration: true,
           ),

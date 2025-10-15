@@ -204,6 +204,25 @@ class PrayerController extends GetxController {
     return adjustments;
   }
 
+  String _cleanDiacritics(String text) {
+    return text
+        .replaceAll('ā', 'a')
+        .replaceAll('ī', 'i')
+        .replaceAll('ū', 'u')
+        .replaceAll('ḍ', 'd')
+        .replaceAll('ḥ', 'h')
+        .replaceAll('Ḍ', 'D')
+        .replaceAll('Ḥ', 'H')
+        .replaceAll('Ṣ', 'S')
+        .replaceAll('ṣ', 's')
+        .replaceAll('Ṭ', 'T')
+        .replaceAll('ṭ', 't')
+        .replaceAll('Ẓ', 'Z')
+        .replaceAll('ẓ', 'z')
+        .replaceAll('ʿ', '\'')
+        .replaceAll('ʾ', '\'');
+  }
+
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
@@ -343,8 +362,8 @@ class PrayerController extends GetxController {
         final data = PrayerTimingsResponse.fromJson(response.data);
 
         // ✅ Update dates
-        hijriDate.value =
-            "${data.data.date.hijri.day} ${data.data.date.hijri.month.en}, ${data.data.date.hijri.year} AH";
+        hijriDate.value = _cleanDiacritics(
+            "${data.data.date.hijri.day} ${data.data.date.hijri.month.en}, ${data.data.date.hijri.year} AH");
         gregorianDate.value =
             "${data.data.date.gregorian.day} ${data.data.date.gregorian.month.en}, ${data.data.date.gregorian.year}";
 
