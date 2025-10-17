@@ -238,7 +238,7 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                         ),
                         if (isIslamicPrimary && hijriYear == hijriNow.hYear)
                           Text(
-                            "${hijriNow.hDay}${_getOrdinalSuffix(hijriNow.hDay)} Day of ${hijriNow.getLongMonthName()}",
+                            "${hijriNow.hDay}${_getOrdinalSuffix(hijriNow.hDay)} ${"dayOrdinal".tr} ${hijriNow.getLongMonthName()}",
                             style: const TextStyle(
                                 fontFamily: 'Pontano Sans',
                                 fontSize: 8,
@@ -326,7 +326,7 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                               year == gregorianNow.year) ...[
                             const SizedBox(width: 8),
                             Text(
-                              "${hijriNow.hDay}${_getOrdinalSuffix(hijriNow.hDay)} Day of ${hijriNow.getLongMonthName()}",
+                              "${hijriNow.hDay}${_getOrdinalSuffix(hijriNow.hDay)} ${"dayOrdinal".tr} ${hijriNow.getLongMonthName()}",
                               style: const TextStyle(
                                 fontFamily: 'Pontano Sans',
                                 fontSize: 8,

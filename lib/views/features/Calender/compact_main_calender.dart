@@ -724,7 +724,7 @@ class _ComapactMainCalendarState extends State<CompactMainCalendar>
                         ),
                         constraints: const BoxConstraints(minWidth: 0),
                         child: Text(
-                          (e.title ?? 'Event'),
+                          (e.title ?? "eventTab".tr),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

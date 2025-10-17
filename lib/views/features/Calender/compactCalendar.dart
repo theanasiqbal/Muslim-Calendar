@@ -546,8 +546,8 @@ class _CompactCalendarState extends State<CompactCalendar> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          const Text(
-            'all-day',
+          Text(
+            "allDay".tr,
             style: TextStyle(color: TColors.black, fontSize: 12),
           ),
           const SizedBox(width: 8),
@@ -562,8 +562,8 @@ class _CompactCalendarState extends State<CompactCalendar> {
                       borderRadius: BorderRadius.circular(50),
                       border: Border.all(color: TColors.grey.withOpacity(0.3)),
                     ),
-                    child: const Text(
-                      'No all-day events or reminders',
+                    child: Text(
+                      "noAllDayEvents".tr,
                       style: TextStyle(
                         fontFamily: "PublicSans",
                         color: TColors.grey,
@@ -599,7 +599,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        event.title ?? "Untitled Event",
+                                        event.title ?? "untitledEvent".tr,
                                         style: const TextStyle(
                                           color: TColors.darkGrey,
                                           fontSize: 9,
@@ -642,7 +642,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        "${reminder.title ?? "Untitled Reminder"} (Reminder)",
+                                        "${reminder.title ?? "untitledReminder".tr} ${'reminderSuffix'.tr}",
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 9,
@@ -798,7 +798,7 @@ class _CompactCalendarState extends State<CompactCalendar> {
                                             children: [
                                               Expanded(
                                                 child: Text(
-                                                  title ?? "Untitled",
+                                                  title ?? "untitled".tr,
                                                   style: const TextStyle(
                                                     color: TColors.darkGrey,
                                                     fontSize: 9,

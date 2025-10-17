@@ -1151,7 +1151,7 @@ class _DetailedCalendarState extends State<DetailedCalendar>
         child: Text(
           (title != null && title.isNotEmpty)
               ? (title.length > 9 ? '${title.substring(0, 9)}...' : title)
-              : "Reminder",
+              : "reminderTab".tr,
           style: const TextStyle(
             fontSize: 6,
             color: Colors.white,

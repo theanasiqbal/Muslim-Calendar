@@ -45,7 +45,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
     // Check if new password is same as old password
     if (value != null && value == oldPasswordController.text) {
-      return 'New password must be different from old password';
+      return 'newPasswordSameError'.tr;
     }
 
     return null;
@@ -83,7 +83,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         enabled: !moreController.isLoading.value,
                         validator: _validateOldPassword,
                         decoration: InputDecoration(
-                          labelText: "Current Password",
+                          labelText: 'currentPassword'.tr,
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -116,7 +116,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           }
                         },
                         decoration: InputDecoration(
-                          labelText: "New Password",
+                          labelText: 'newPassword'.tr,
                           prefixIcon: const Icon(Icons.lock),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -131,8 +131,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             },
                           ),
                           border: const OutlineInputBorder(),
-                          helperText:
-                              "At least 8 characters with uppercase, lowercase & number",
+                          helperText: 'passwordHelperText'.tr,
                           helperMaxLines: 2,
                         ),
                       ),
@@ -146,7 +145,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         enabled: !moreController.isLoading.value,
                         validator: _validateConfirmPassword,
                         decoration: InputDecoration(
-                          labelText: "Confirm New Password",
+                          labelText: 'confirmNewPassword'.tr,
                           prefixIcon: const Icon(Icons.lock_reset),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -193,8 +192,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                         Colors.white),
                                   ),
                                 )
-                              : const Text(
-                                  "Change Password",
+                              : Text(
+                                  'changePasswordButton'.tr,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -225,7 +224,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                "After changing your password, you will be redirected to the login screen to sign in with your new password.",
+                                'changePasswordInfo'.tr,
                                 style: TextStyle(
                                   color: Colors.blue.shade700,
                                   fontSize: 13,

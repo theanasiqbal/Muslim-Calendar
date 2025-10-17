@@ -66,6 +66,7 @@ class SettingsController extends GetxController {
   // ✅ NEW: Load saved convention
   Future<void> _loadConvention() async {
     final storedId = UserPreferencesUtils.conventionId;
+    print('conventionId $storedId');
     if (storedId != null && storedId.isNotEmpty) {
       final id = int.parse(storedId);
       final selected = conventions.firstWhere(

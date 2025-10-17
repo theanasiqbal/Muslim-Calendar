@@ -138,7 +138,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-          title: "1447",
+          title: "createEventYear".tr,
           showLeading: false,
           showOtherIcons: false,
           onViewTypeTap: () {
@@ -170,8 +170,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 _buildSectionHeader(),
                 const SizedBox(height: TSizes.spaceBtwInputFields),
                 Text(_controller.isRemainder.value
-                    ? "Event Title"
-                    : "Reminder Title"),
+                    ? "eventTitle".tr
+                    : "reminderTitle".tr),
                 const SizedBox(
                   height: 6,
                 ),
@@ -188,13 +188,14 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   //     : 'e.g Bring Coffee',
                   keyboardType: TextInputType.text,
                   validator: (value) => _validationUtils.validateTitle(value,
-                      contextTitle:
-                          _controller.isRemainder.value ? "Event" : "Reminder"),
+                      contextTitle: _controller.isRemainder.value
+                          ? "eventTab".tr
+                          : "reminderTab".tr),
                 ),
                 const SizedBox(height: TSizes.spaceBtwInputFields),
                 Text(_controller.isRemainder.value
-                    ? "Event Type"
-                    : "Reminder Type"),
+                    ? "eventType".tr
+                    : "reminderType".tr),
                 const SizedBox(
                   height: 6,
                 ),
@@ -209,7 +210,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       : _controller
                           .selectedReminderType, // You'll need this in your controller
                   items: _controller.eventTypeOptions,
-                  hintText: 'tSelect'.tr,
+                  hintText: "tSelect".tr,
                   onChanged: (value) {
                     if (value != null) {
                       if (_controller.isRemainder.value) {
@@ -225,8 +226,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return _controller.isRemainder.value
-                          ? "Please select an event type"
-                          : "Please select an Reminder type";
+                          ? "pleaseSelectEventType".tr
+                          : "pleaseSelectReminderType".tr;
                     }
                     return null;
                   },
@@ -242,13 +243,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         children: [
                           Text(
                             _controller.isRemainder.value
-                                ? "Event Date"
-                                : "Reminder Date",
+                                ? "eventDate".tr
+                                : "reminderDate".tr,
                           ),
                           FormField<String>(
                             validator: (value) {
                               if (_controller.selectedEventDate.value.isEmpty) {
-                                return 'Please select a date';
+                                return "pleaseSelectDate".tr;
                               }
                               return null;
                             },
@@ -302,7 +303,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                             Text(
                                               _controller.selectedEventDate
                                                       .value.isEmpty
-                                                  ? "Select date"
+                                                  ? "selectDate".tr
                                                   : _controller
                                                       .selectedEventDate.value,
                                             ),
@@ -338,13 +339,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       children: [
                         Text(
                           _controller.isRemainder.value
-                              ? "Event Time"
-                              : "Reminder Time",
+                              ? "eventTime".tr
+                              : "reminderTime".tr,
                         ),
                         FormField<String>(
                           validator: (value) {
                             if (_controller.displayEventTime.value.isEmpty) {
-                              return 'Please select a time';
+                              return "pleaseSelectTime".tr;
                             }
                             return null;
                           },
@@ -387,7 +388,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                           Text(
                                             _controller.displayEventTime.value
                                                     .isEmpty
-                                                ? "Select time"
+                                                ? "selectTime".tr
                                                 : _controller.displayEventTime
                                                     .value, // 👈 12-hr format
                                           ),
@@ -422,13 +423,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         // spacing: 10,
                         children: [
                           const SizedBox(height: TSizes.spaceBtwInputFields),
-                          const Text("Event Location"),
+                          Text("eventLocation".tr),
                           const SizedBox(
                             height: 5,
                           ),
                           CustomFormField(
                             controller: _eventLocation, // Add controller
-                            labelText: 'Video Conference or Location',
+                            labelText: "eventLocationHint".tr,
                             keyboardType: TextInputType.text,
                             validator: _validationUtils.validateLocation,
                           ),
@@ -443,7 +444,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           Row(
                             spacing: 10,
                             children: [
-                              const Text("Repeat"),
+                              Text("repeat".tr),
                               Transform.scale(
                                 scale: .5,
                                 alignment: Alignment.centerRight,
@@ -460,7 +461,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           Row(
                             spacing: 10,
                             children: [
-                              const Text("All Day"),
+                              Text("allDay".tr),
                               Transform.scale(
                                 scale: .5,
                                 alignment: Alignment.centerRight,
@@ -503,7 +504,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                         },
                                         validator: (value) {
                                           if (value == null || value.isEmpty) {
-                                            return 'Select Repeat Type';
+                                            return "selectRepeatType".tr;
                                           }
                                           return null;
                                         },
@@ -524,7 +525,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                   .selectedEventRecurringEndDate
                                                   .value
                                                   .isEmpty) {
-                                                return 'Please select recurring end date';
+                                                return "pleaseSelectRecurringEndDate"
+                                                    .tr;
                                               }
                                               return null;
                                             },
@@ -595,7 +597,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                                       .selectedEventRecurringEndDate
                                                                       .value
                                                                       .isEmpty
-                                                                  ? 'End Recurring'
+                                                                  ? "endRecurring"
+                                                                      .tr
                                                                   : _controller
                                                                       .selectedEventRecurringEndDate
                                                                       .value,
@@ -657,7 +660,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                         validator: (value) {
                                           if (_controller.selectedEventStartDate
                                               .value.isEmpty) {
-                                            return 'Please select a Start date';
+                                            return "pleaseSelectStartDate".tr;
                                           }
                                           return null;
                                         },
@@ -725,7 +728,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                                   .selectedEventStartDate
                                                                   .value
                                                                   .isEmpty
-                                                              ? 'Start Date'
+                                                              ? "startDate".tr
                                                               : _controller
                                                                   .selectedEventStartDate
                                                                   .value,
@@ -768,7 +771,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                         validator: (value) {
                                           if (_controller.selectedEventEndDate
                                               .value.isEmpty) {
-                                            return 'Please Select a End date';
+                                            return "pleaseSelectEndDate".tr;
                                           }
                                           return null;
                                         },
@@ -836,7 +839,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                                   .selectedEventEndDate
                                                                   .value
                                                                   .isEmpty
-                                                              ? 'End Date'
+                                                              ? "endDate".tr
                                                               : _controller
                                                                   .selectedEventEndDate
                                                                   .value,
@@ -891,7 +894,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                     Row(
                                       spacing: 10,
                                       children: [
-                                        const Text("Repeat"),
+                                        Text("repeat".tr),
                                         Transform.scale(
                                           scale: .5,
                                           alignment: Alignment.centerLeft,
@@ -932,7 +935,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                   validator: (value) {
                                                     if (value == null ||
                                                         value.isEmpty) {
-                                                      return 'Select Repeat Type';
+                                                      return "selectRepeatType"
+                                                          .tr;
                                                     }
                                                     return null;
                                                   },
@@ -952,7 +956,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                             .selectedReminderEndDate
                                                             .value
                                                             .isEmpty) {
-                                                          return 'Please select end date';
+                                                          return "pleaseSelectEndDateReminder"
+                                                              .tr;
                                                         }
                                                         return null;
                                                       },
@@ -1032,7 +1037,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                                                               'assets/icons/solar-calendar.svg'),
                                                                       Text(
                                                                         _controller.selectedReminderEndDate.value.isEmpty
-                                                                            ? "End Recurring"
+                                                                            ? "endRecurring".tr
                                                                             : _controller.selectedReminderEndDate.value,
                                                                         style:
                                                                             TextStyle(
@@ -1090,7 +1095,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: TSizes.spaceBtwInputFields),
-                          const Text("Alert"),
+                          Text("alert".tr),
                           const SizedBox(
                             height: 5,
                           ),
@@ -1098,7 +1103,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                             color: TColors.white,
                             selectedValue: _controller.selectedAlertType,
                             items: _controller.alertTypeOptions,
-                            hintText: 'Select',
+                            hintText: 'tSelect'.tr,
                             onChanged: (value) {
                               if (value != null) {
                                 _controller.selectedAlertType.value = value;
@@ -1113,7 +1118,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: TSizes.spaceBtwInputFields),
-                          const Text("Tag"),
+                          Text("tag".tr),
                           const SizedBox(
                             height: 6,
                           ),
@@ -1128,7 +1133,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       )
                     : const SizedBox.shrink(),
                 const SizedBox(height: TSizes.spaceBtwInputFields),
-                const Text("Notes"),
+                Text("notes".tr),
                 const SizedBox(
                   height: 6,
                 ),
@@ -1151,7 +1156,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     : ActionButtonWidget(
                         backgroundColor: TColors.primary,
                         textColor: TColors.white,
-                        title: 'Add',
+                        title: "addButton".tr,
                         // onPressed: () async {
                         //   // FIXED: Corrected the form key selection logic
                         //   final currentFormKey = _controller.isRemainder.value
@@ -1187,37 +1192,37 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           if (_controller.isRemainder.value) {
                             // Event validation
                             if (_eventTitle.text.trim().isEmpty) {
-                              errorMessage = 'Please enter event title';
+                              errorMessage = "pleaseEnterEventTitle".tr;
                               isValid = false;
                             } else if (_controller
                                 .selectedEventType.value.isEmpty) {
-                              errorMessage = 'Please select event type';
+                              errorMessage = "pleaseSelectEventType".tr;
                               isValid = false;
                             } else if (_controller
                                 .selectedEventDate.value.isEmpty) {
-                              errorMessage = 'Please select event date';
+                              errorMessage = "pleaseSelectDate".tr;
                               isValid = false;
                             } else if (_controller
                                 .displayEventTime.value.isEmpty) {
-                              errorMessage = 'Please select event time';
+                              errorMessage = "pleaseSelectTime".tr;
                               isValid = false;
                             }
                           } else {
                             // Reminder validation
                             if (_reminderTitle.text.trim().isEmpty) {
-                              errorMessage = 'Please enter reminder title';
+                              errorMessage = "pleaseEnterReminderTitle".tr;
                               isValid = false;
                             } else if (_controller
                                 .selectedReminderType.value.isEmpty) {
-                              errorMessage = 'Please select reminder type';
+                              errorMessage = "pleaseSelectReminderType".tr;
                               isValid = false;
                             } else if (_controller
                                 .selectedEventDate.value.isEmpty) {
-                              errorMessage = 'Please select reminder date';
+                              errorMessage = "pleaseSelectDate".tr;
                               isValid = false;
                             } else if (_controller
                                 .displayEventTime.value.isEmpty) {
-                              errorMessage = 'Please select reminder time';
+                              errorMessage = "pleaseSelectTime".tr;
                               isValid = false;
                             }
                           }
@@ -1256,14 +1261,14 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         children: [
           Expanded(
             child: _buildTab(
-              text: "Event",
+              text: "eventTab".tr,
               isSelected: _controller.isRemainder.value,
               onTap: () => _controller.isRemainder.value = true,
             ),
           ),
           Expanded(
             child: _buildTab(
-              text: "Reminder",
+              text: "reminderTab".tr,
               isSelected: !_controller.isRemainder.value,
               onTap: () => _controller.isRemainder.value = false,
             ),
@@ -1323,13 +1328,13 @@ class showLoginBanner extends StatelessWidget {
               TImages.lightAppLogo,
               height: 60,
             ),
-            const Text(
-              "To save your events and sync them across devices, you’ll need to sign up.",
+            Text(
+              "loginBannerMessage".tr,
               textAlign: TextAlign.center,
             ),
             ActionButtonWidget(
               backgroundColor: TColors.primary,
-              title: 'Bismillah, let’s begin',
+              title: "loginBannerButton".tr,
               onPressed: () async {
                 Get.offNamed(AppRoutes.loginScreen);
               },

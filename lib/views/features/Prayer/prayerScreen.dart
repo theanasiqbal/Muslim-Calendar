@@ -13,6 +13,18 @@ import '../../../utils/helpers/user_preference.dart';
 class PrayerScreen extends StatelessWidget {
   const PrayerScreen({super.key});
 
+  // Helper method to get responsive font size
+  double _getResponsiveFontSize(BuildContext context, double baseSize) {
+    // Pixel 6a width: 412.0 logical pixels (use this as baseline)
+    const double baseWidth = 412.0;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double scaleFactor = screenWidth / baseWidth;
+
+    // Clamp scale factor between 0.85 and 1.15 to avoid extreme sizes
+    final double clampedScale = scaleFactor.clamp(0.85, 1.15);
+    return baseSize * clampedScale;
+  }
+
   @override
   Widget build(BuildContext context) {
     final PrayerController controller = Get.put(PrayerController());
@@ -73,11 +85,11 @@ class PrayerScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         const Expanded(child: SizedBox.shrink()),
-                        const Text(
+                        Text(
                           'Prayer Times',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 16,
+                            fontSize: _getResponsiveFontSize(context, 16),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -149,9 +161,10 @@ class PrayerScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.remainingTime.value,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 18,
+                                    fontSize:
+                                        _getResponsiveFontSize(context, 18),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -159,18 +172,22 @@ class PrayerScreen extends StatelessWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.location_on,
                                       color: Colors.white,
-                                      size: 20,
+                                      size: _getResponsiveFontSize(context, 20),
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      controller.locationName.value,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
+                                    Flexible(
+                                      child: Text(
+                                        controller.locationName.value,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: _getResponsiveFontSize(
+                                              context, 16),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ],
@@ -193,8 +210,12 @@ class PrayerScreen extends StatelessWidget {
                                       '${selectedConvention["name"]}',
                                       style: TextStyle(
                                         color: Colors.white.withOpacity(0.8),
-                                        fontSize: 12,
+                                        fontSize:
+                                            _getResponsiveFontSize(context, 12),
                                       ),
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 2,
                                     );
                                   },
                                 ),
@@ -215,8 +236,11 @@ class PrayerScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.chevron_left,
-                          color: TColors.primary, size: 32),
+                      icon: Icon(
+                        Icons.chevron_left,
+                        color: TColors.primary,
+                        size: _getResponsiveFontSize(context, 32),
+                      ),
                       onPressed: () => controller.changeDate(-1),
                     ),
                     Expanded(
@@ -225,9 +249,9 @@ class PrayerScreen extends StatelessWidget {
                           Obx(() => Text(
                                 controller.hijriDate.value,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.black,
-                                  fontSize: 16,
+                                  fontSize: _getResponsiveFontSize(context, 16),
                                   fontWeight: FontWeight.w600,
                                 ),
                               )),
@@ -237,15 +261,18 @@ class PrayerScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Colors.grey[600],
-                              fontSize: 14,
+                              fontSize: _getResponsiveFontSize(context, 14),
                             ),
                           )
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.chevron_right,
-                          color: TColors.primary, size: 32),
+                      icon: Icon(
+                        Icons.chevron_right,
+                        color: TColors.primary,
+                        size: _getResponsiveFontSize(context, 32),
+                      ),
                       onPressed: () => controller.changeDate(1),
                     ),
                   ],
@@ -282,7 +309,8 @@ class PrayerScreen extends StatelessWidget {
                                       prayer['name']!,
                                       style: TextStyle(
                                         color: Colors.grey[800],
-                                        fontSize: 15,
+                                        fontSize:
+                                            _getResponsiveFontSize(context, 15),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -290,8 +318,10 @@ class PrayerScreen extends StatelessWidget {
                                   if (prayer['adjusted'] == true) ...[
                                     SvgPicture.asset(
                                       'assets/icons/adjustedprayericon.svg',
-                                      height: 16,
-                                      width: 16,
+                                      height:
+                                          _getResponsiveFontSize(context, 16),
+                                      width:
+                                          _getResponsiveFontSize(context, 16),
                                     ),
                                     const SizedBox(width: 12),
                                   ],
@@ -311,8 +341,10 @@ class PrayerScreen extends StatelessWidget {
                                         alarmEnabled.value
                                             ? 'assets/icons/alarm_alert.svg'
                                             : 'assets/icons/alarm_silent.svg',
-                                        height: 20,
-                                        width: 20,
+                                        height:
+                                            _getResponsiveFontSize(context, 20),
+                                        width:
+                                            _getResponsiveFontSize(context, 20),
                                       ),
                                     );
                                   }),
@@ -323,7 +355,8 @@ class PrayerScreen extends StatelessWidget {
                                       prayer['time']!,
                                       style: TextStyle(
                                         color: Colors.grey[800],
-                                        fontSize: 15,
+                                        fontSize:
+                                            _getResponsiveFontSize(context, 15),
                                         fontWeight: FontWeight.w500,
                                       ),
                                       textAlign: TextAlign.right,

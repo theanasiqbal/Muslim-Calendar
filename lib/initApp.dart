@@ -5,10 +5,13 @@ import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import 'package:muslim_calendar/services/notification_service.dart';
-import 'package:muslim_calendar/utils/helpers/app_initialization_helper.dart'; // ✅ Add this import
+import 'package:muslim_calendar/utils/helpers/method_helper.dart';
 
 Future<void> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final latitude = UserPreferencesUtils.latitude;
+  final longitude = UserPreferencesUtils.longitude;
+  var conventionId = UserPreferencesUtils.conventionId;
 
   // ✅ Initialize timezone data
   tz.initializeTimeZones();
@@ -34,6 +37,21 @@ Future<void> initApp() async {
   print("✅ FCM Token saved: $fcmToken");
   print("✅ App Version saved: $appVersion");
   print("✅ OS Version saved: $osVersion");
+
+  // ✅ Set conventionId if missing and coordinates are available
+  if ((conventionId == null || conventionId.isEmpty) &&
+      latitude != null &&
+      longitude != null) {
+    final methodService = MethodService();
+    try {
+      conventionId =
+          await methodService.getNearestMethodId(latitude, longitude);
+      await UserPreferencesUtils.storeConventionId(conventionId);
+      print("✅ Convention ID updated: $conventionId");
+    } catch (e) {
+      print("⚠️ Failed to get nearest convention: $e");
+    }
+  }
 
   // ✅ Check if user has completed onboarding and refresh cache if needed
   // This will only run for returning users who already granted permissions

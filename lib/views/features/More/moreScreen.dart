@@ -11,7 +11,7 @@ import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/constants/image_strings.dart';
 import 'package:muslim_calendar/views/features/More/change_password_screen.dart';
 import 'package:muslim_calendar/views/features/More/edit_profile_screem.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 import '../../../common/widgets/more/moreMenuTile.dart';
 import '../../../common/widgets/customSnackbar.dart';
 import '../../../controllers/features/more/moreController.dart';
@@ -59,8 +59,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     Get.to(() => const EditProfileScreen());
                   } else {
                     CustomSnackBar.showMessage(
-                      message:
-                          "You need to log in or sign up to update your profile.",
+                      message: 'loginRequiredMessage'.tr,
                     );
                   }
                 },
@@ -77,7 +76,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         ? MoreMenuTile(
                             icon:
                                 TIconSvg.buildSvgPicture(src: TImages.password),
-                            title: "Change password",
+                            title: 'changePassword'.tr,
                             onTap: () {
                               Get.to(() => const ChangePasswordScreen());
                             },
@@ -91,7 +90,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         spacing: 20,
                         children: [
                           TIconSvg.buildSvgPicture(src: TImages.notification),
-                          Text("Notifications",
+                          Text('notifications'.tr,
                               style: Theme.of(context)
                                   .textTheme
                                   .labelLarge!
@@ -122,30 +121,72 @@ class _MoreScreenState extends State<MoreScreen> {
                     MoreMenuTile(
                       icon: TIconSvg.buildSvgPicture(
                           src: TImages.termsConditions),
-                      title: "Terms & conditions",
-                      onTap: () {},
+                      title: 'blogs'.tr,
+                      onTap: () async {
+                        final url =
+                            Uri.parse('https://muslimcalendar.app/blog/');
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url,
+                              mode: LaunchMode.externalApplication);
+                        } else {
+                          // Handle the error if URL can't be launched
+                          print("Could not launch $url");
+                        }
+                      },
                     ),
                     MoreMenuTile(
                       icon:
                           TIconSvg.buildSvgPicture(src: TImages.privacyPolicy),
-                      title: "Privacy policy",
-                      onTap: () {},
+                      title: 'privacyPolicy'.tr,
+                      onTap: () async {
+                        final url = Uri.parse(
+                            'https://www.termsfeed.com/live/b400c53e-4fe1-43cd-89cb-9b61101c22ea');
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url,
+                              mode: LaunchMode.externalApplication);
+                        } else {
+                          // Handle the error if URL can't be launched
+                          print("Could not launch $url");
+                        }
+                      },
                     ),
                     MoreMenuTile(
                       icon: TIconSvg.buildSvgPicture(src: TImages.about),
-                      title: "About",
-                      onTap: () {},
+                      title: 'about'.tr,
+                      onTap: () async {
+                        final url = Uri.parse('https://muslimcalendar.app/');
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url,
+                              mode: LaunchMode.externalApplication);
+                        } else {
+                          // Handle the error if URL can't be launched
+                          print("Could not launch $url");
+                        }
+                      },
                     ),
                     MoreMenuTile(
                       icon: TIconSvg.buildSvgPicture(src: TImages.feedback),
-                      title: "Feedback & Suggestions",
-                      onTap: () {},
+                      title: 'feedbackSuggestions'.tr,
+                      onTap: () async {
+                        final Uri emailUri = Uri(
+                          scheme: 'mailto',
+                          path: 'hello@muslimcalendar.app',
+                          // optional: you can add subject and body
+                          // query: 'subject=Feedback&body=Hello',
+                        );
+
+                        if (await canLaunchUrl(emailUri)) {
+                          await launchUrl(emailUri);
+                        } else {
+                          print("Could not open mail app");
+                        }
+                      },
                     ),
                     moreController.isLogIn.value
                         ? MoreMenuTile(
                             icon: TIconSvg.buildSvgPicture(
                                 src: TImages.deleteAccount),
-                            title: "Delete Account",
+                            title: 'deleteAccount'.tr,
                             onTap: () {
                               Get.dialog(
                                 const DeleteAccountDialog(),
@@ -157,7 +198,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     moreController.isLogIn.value
                         ? MoreMenuTile(
                             icon: const Icon(Icons.logout, color: Colors.red),
-                            title: "Sign out",
+                            title: 'signOut'.tr,
                             isDestructive: true,
                             onTap: () {
                               moreController.signOut();
@@ -212,7 +253,7 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isGuest = name == "Guest User";
+    final bool isGuest = name == 'guestUser'.tr;
 
     return Container(
       width: double.infinity,
@@ -256,9 +297,9 @@ class ProfileHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    name.isNotEmpty && name != "Guest User"
-                        ? 'Edit Profile'
-                        : 'Login / Register',
+                    name.isNotEmpty && name != 'guestUser'.tr
+                        ? 'editProfile'.tr
+                        : 'loginRegister'.tr,
                     style: const TextStyle(color: TColors.white),
                   ),
                   const Icon(Icons.keyboard_arrow_right, color: TColors.white),
