@@ -54,18 +54,17 @@ class SearchResultsScreen extends StatelessWidget {
         if (searchController.searchQuery.value.isEmpty) {
           return _buildEmptyState(
             icon: Icons.search,
-            title: "Search for events",
-            subtitle:
-                "Type in the search bar to find your events, reminders, and more",
+            title: "searchTitle".tr,
+            subtitle: "searchSubtitle".tr,
           );
         }
 
         if (searchController.searchResults.isEmpty) {
           return _buildEmptyState(
             icon: Icons.search_off,
-            title: "No results found",
+            title: "noResultsTitle".tr,
             subtitle:
-                'No events or reminders match "${searchController.searchQuery.value}"',
+                '${"noResultsSubtitle".tr} "${searchController.searchQuery.value}"',
           );
         }
 

@@ -20,6 +20,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import '../../services/notification_service.dart';
 import '../../services/prayer_background_service.dart';
+import 'package:muslim_calendar/utils/helpers/method_helper.dart';
 
 class LocationPermissionController extends GetxController
     with WidgetsBindingObserver {
@@ -29,6 +30,7 @@ class LocationPermissionController extends GetxController
   bool hasCancelled = false;
   bool _hasCalledHijriApi = false;
   bool _isProcessingPermission = false; // ✅ Prevent race conditions
+  final methodService = MethodService();
 
   @override
   void onInit() {
@@ -223,6 +225,8 @@ class LocationPermissionController extends GetxController
         position.latitude,
         position.longitude,
       );
+      final conventionId = await methodService.getNearestMethodId(
+          position.latitude, position.longitude);
 
       await UserPreferencesUtils.storeLocationData(
         latitude: position.latitude,
@@ -230,6 +234,7 @@ class LocationPermissionController extends GetxController
         cityName: city,
         countryName: country,
       );
+      await UserPreferencesUtils.storeConventionId(conventionId);
 
       await _initializeNotifications();
 

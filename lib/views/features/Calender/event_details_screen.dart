@@ -55,7 +55,7 @@ class EventDetailsScreen extends StatelessWidget {
 
                 // Title
                 Text(
-                  isReminder ? 'Delete Reminder' : 'Delete Event',
+                  isReminder ? "deleteReminderTitle".tr : "deleteEventTitle".tr,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: TColors.primary,
@@ -67,8 +67,8 @@ class EventDetailsScreen extends StatelessWidget {
                 // Warning Message
                 Text(
                   isReminder
-                      ? 'Are you sure you want to delete this reminder? This action cannot be undone.'
-                      : 'Are you sure you want to delete this event? This action cannot be undone.',
+                      ? "deleteReminderMessage".tr
+                      : "deleteEventMessage".tr,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 14,
@@ -100,7 +100,7 @@ class EventDetailsScreen extends StatelessWidget {
                               MaterialStateProperty.all(Colors.white),
                         ),
                         onPressed: () => Get.back(),
-                        child: const Text("Cancel"),
+                        child: Text("cancel".tr),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -135,7 +135,7 @@ class EventDetailsScreen extends StatelessWidget {
                           }
                         },
                         child: Text(
-                          isReminder ? "Yes, Delete " : "Yes, Delete ",
+                          isReminder ? "confirmDelete".tr : "confirmDelete".tr,
                         ),
                       ),
                     ),
@@ -217,8 +217,8 @@ class EventDetailsScreen extends StatelessWidget {
             Center(
               child: Text(
                 isReminder
-                    ? 'Reminder Details'
-                    : 'Event Details', // ✅ Dynamic heading
+                    ? "reminderDetails".tr
+                    : "eventDetails".tr, // ✅ Dynamic heading
                 style: const TextStyle(
                   fontFamily: 'Pontano Sans',
                   fontWeight: FontWeight.w500,
@@ -265,15 +265,15 @@ class EventDetailsScreen extends StatelessWidget {
                       itemBuilder: (BuildContext context) => [
                             // Edit is only available for events
                             if (event != null || reminder != null)
-                              const PopupMenuItem<String>(
-                                value: 'edit',
+                              PopupMenuItem<String>(
+                                value: "edit",
                                 child: Row(
                                   children: [
                                     Icon(Icons.edit,
                                         color: TColors.primary, size: 20),
                                     SizedBox(width: 12),
                                     Text(
-                                      'Edit',
+                                      "edit".tr,
                                       style: TextStyle(
                                         fontFamily: 'PublicSans',
                                         fontSize: 15,
@@ -287,7 +287,7 @@ class EventDetailsScreen extends StatelessWidget {
                             // Replace the current share PopupMenuItem with this:
                             if (event !=
                                 null) // Only show share for events, not reminders
-                              const PopupMenuItem<String>(
+                              PopupMenuItem<String>(
                                 value: 'share',
                                 child: Row(
                                   children: [
@@ -295,7 +295,7 @@ class EventDetailsScreen extends StatelessWidget {
                                         color: TColors.primary, size: 20),
                                     SizedBox(width: 12),
                                     Text(
-                                      'Share',
+                                      "share".tr,
                                       style: TextStyle(
                                         fontFamily: 'PublicSans',
                                         fontSize: 15,
@@ -306,7 +306,7 @@ class EventDetailsScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                            const PopupMenuItem<String>(
+                            PopupMenuItem<String>(
                               value: 'delete',
                               child: Row(
                                 children: [
@@ -314,7 +314,7 @@ class EventDetailsScreen extends StatelessWidget {
                                       color: Colors.red, size: 20),
                                   SizedBox(width: 12),
                                   Text(
-                                    'Delete',
+                                    "delete".tr,
                                     style: TextStyle(
                                       fontFamily: 'PublicSans',
                                       fontSize: 15,
@@ -385,7 +385,7 @@ class EventDetailsScreen extends StatelessWidget {
             // Time or all-day
             Text(
               isAllDay
-                  ? 'All day'
+                  ? "allDay".tr
                   : isReminder
                       ? TimeUtils.getTimeDisplay(
                           reminder,
@@ -393,7 +393,7 @@ class EventDetailsScreen extends StatelessWidget {
                           isReminderEvent: true,
                         )
                       : (isHijri
-                          ? 'Hijri based event'
+                          ? "hijriBasedEvent".tr
                           : TimeUtils.getTimeDisplay(
                               event,
                               isAllDay: false,
@@ -413,10 +413,10 @@ class EventDetailsScreen extends StatelessWidget {
             // Type
             Text(
               isReminder
-                  ? (reminder!.type ?? "General Reminder")
+                  ? (reminder!.type ?? "generalReminder".tr)
                   : isHijri
-                      ? (hijriEvent!.eventType ?? "Islamic Event")
-                      : (event!.eventType ?? "General Event"),
+                      ? (hijriEvent!.eventType ?? "islamicEvent".tr)
+                      : (event!.eventType ?? "generalEvent".tr),
               style: const TextStyle(
                 fontFamily: 'PublicSans',
                 fontSize: 15,
@@ -435,8 +435,8 @@ class EventDetailsScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Calendar',
+                Text(
+                  "calendarTitle".tr,
                   style: TextStyle(
                     fontFamily: 'PublicSans',
                     fontSize: 18,
@@ -457,10 +457,10 @@ class EventDetailsScreen extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       isReminder
-                          ? 'Islamic Calendar'
+                          ? "islamicCalendar".tr
                           : isHijri
-                              ? 'Islamic Calendar'
-                              : 'Islamic Calendar',
+                              ? "islamicCalendar".tr
+                              : "islamicCalendar".tr,
                       style: const TextStyle(
                         fontFamily: 'PublicSans',
                         fontSize: 15,

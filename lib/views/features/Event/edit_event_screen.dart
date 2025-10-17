@@ -94,7 +94,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: widget.isReminder ? "Edit Reminder" : "Edit Event",
+        title: widget.isReminder ? "editReminder".tr : "editEvent".tr,
         showLeading: true,
         showOtherIcons: false,
         onLeadingTap: () => Get.back(),
@@ -113,8 +113,9 @@ class _EditEventScreenState extends State<EditEventScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Title
-                      Text(
-                          widget.isReminder ? "Reminder Title" : "Event Title"),
+                      Text(widget.isReminder
+                          ? "reminderTitle".tr
+                          : "eventTitle".tr),
                       const SizedBox(height: 6),
                       CustomFormField(
                         color: TColors.primary.withValues(alpha: .2),
@@ -123,19 +124,22 @@ class _EditEventScreenState extends State<EditEventScreen> {
                         keyboardType: TextInputType.text,
                         validator: (value) => _validationUtils.validateTitle(
                             value,
-                            contextTitle:
-                                widget.isReminder ? "Reminder" : "Event"),
+                            contextTitle: widget.isReminder
+                                ? "reminderTab".tr
+                                : "eventTab".tr),
                       ),
                       const SizedBox(height: TSizes.spaceBtwInputFields),
 
                       // Type
-                      Text(widget.isReminder ? "Reminder Type" : "Event Type"),
+                      Text(widget.isReminder
+                          ? "reminderType".tr
+                          : "eventType".tr),
                       const SizedBox(height: 6),
                       CustomDropdownWithImage(
                         color: TColors.white,
                         selectedValue: _controller.selectedEventType,
                         items: _controller.eventTypeOptions,
-                        hintText: 'Select Type',
+                        hintText: "selectType".tr,
                         onChanged: (value) {
                           if (value != null) {
                             _controller.selectedEventType.value = value;
@@ -143,7 +147,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                         },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return "Please select a ${widget.isReminder ? 'reminder' : 'event'} type";
+                            return "Please select a ${widget.isReminder ? "reminderTab".tr : "eventTab".tr} type";
                           }
                           return null;
                         },
@@ -159,14 +163,14 @@ class _EditEventScreenState extends State<EditEventScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(widget.isReminder
-                                    ? "Reminder Date"
-                                    : "Event Date"),
+                                    ? "reminderDate".tr
+                                    : "eventDate".tr),
                                 const SizedBox(height: 6),
                                 FormField<String>(
                                   validator: (value) {
                                     if (_controller
                                         .selectedEventDate.value.isEmpty) {
-                                      return 'Please select a date';
+                                      return "pleaseSelectDate".tr;
                                     }
                                     return null;
                                   },
@@ -226,7 +230,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                                                             .selectedEventDate
                                                             .value
                                                             .isEmpty
-                                                        ? "Select date"
+                                                        ? "selectDate".tr
                                                         : _controller
                                                             .selectedEventDate
                                                             .value,
@@ -265,14 +269,14 @@ class _EditEventScreenState extends State<EditEventScreen> {
                             children: [
                               Text(
                                 _controller.isRemainder.value
-                                    ? "Event Time"
-                                    : "Reminder Time",
+                                    ? "eventTime".tr
+                                    : "reminderTime".tr,
                               ),
                               FormField<String>(
                                 validator: (value) {
                                   if (_controller
                                       .displayEventTime.value.isEmpty) {
-                                    return 'Please select a time';
+                                    return "pleaseSelectTime".tr;
                                   }
                                   return null;
                                 },
@@ -317,7 +321,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                                                 Text(
                                                   _controller.displayEventTime
                                                           .value.isEmpty
-                                                      ? "Select time"
+                                                      ? "selectTime".tr
                                                       : _controller
                                                           .displayEventTime
                                                           .value, // 👈 12-hr format
@@ -351,11 +355,11 @@ class _EditEventScreenState extends State<EditEventScreen> {
 
                       // Location (only for events)
                       if (!widget.isReminder) ...[
-                        const Text("Event Location"),
+                        Text("eventLocation".tr),
                         const SizedBox(height: 6),
                         CustomFormField(
                           controller: _eventLocation,
-                          labelText: 'Video Conference or Location',
+                          labelText: "eventLocationHint".tr,
                           keyboardType: TextInputType.text,
                           validator: _validationUtils.validateLocation,
                         ),
@@ -364,7 +368,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                         // All Day toggle (only for events)
                         Row(
                           children: [
-                            const Text("All Day"),
+                            Text("allDay".tr),
                             Transform.scale(
                               scale: .5,
                               alignment: Alignment.centerRight,
@@ -381,13 +385,13 @@ class _EditEventScreenState extends State<EditEventScreen> {
                         const SizedBox(height: TSizes.spaceBtwInputFields),
 
                         // Alert (only for events)
-                        const Text("Alert"),
+                        Text("alert".tr),
                         const SizedBox(height: 6),
                         CustomDropdownWithImage(
                           color: TColors.white,
                           selectedValue: _controller.selectedAlertType,
                           items: _controller.alertTypeOptions,
-                          hintText: 'Select Alert Type',
+                          hintText: "selectAlertType".tr,
                           onChanged: (value) {
                             if (value != null) {
                               _controller.selectedAlertType.value = value;
@@ -400,7 +404,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                       // Repeat section
                       Row(
                         children: [
-                          const Text("Repeat"),
+                          Text("repeat".tr),
                           Transform.scale(
                             scale: .5,
                             alignment: Alignment.centerRight,
@@ -431,7 +435,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                           color: TColors.primary.withValues(alpha: .2),
                           selectedValue: _controller.selectedRepeatType,
                           items: _controller.repeatTypeOptions,
-                          hintText: 'Select Repeat Type',
+                          hintText: "selectRepeatType".tr,
                           onChanged: (value) {
                             if (value != null) {
                               _controller.selectedRepeatType.value = value;
@@ -443,7 +447,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
 
                       // Tag (only for events)
                       if (!widget.isReminder) ...[
-                        const Text("Tag"),
+                        Text("tag".tr),
                         const SizedBox(height: 6),
                         CustomFormField(
                           color: TColors.primary.withValues(alpha: .2),
@@ -456,7 +460,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
                       ],
 
                       // Notes
-                      const Text("Notes"),
+                      Text("notes".tr),
                       const SizedBox(height: 6),
                       CustomFormField(
                         controller: _eventNotes,
@@ -528,7 +532,9 @@ class _EditEventScreenState extends State<EditEventScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                       child: Text(
-                        widget.isReminder ? 'Update Reminder' : 'Update Event',
+                        widget.isReminder
+                            ? "updateReminder".tr
+                            : "updateEvent".tr,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 16,

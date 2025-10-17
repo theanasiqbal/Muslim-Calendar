@@ -42,7 +42,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text("Choose from Gallery"),
+              title: Text('chooseFromGallery'.tr),
               onTap: () async {
                 Navigator.pop(context);
                 await _pickImage(ImageSource.gallery);
@@ -50,7 +50,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text("Take Photo"),
+              title: Text('takePhoto'.tr),
               onTap: () async {
                 Navigator.pop(context);
                 await _pickImage(ImageSource.camera);
@@ -65,8 +65,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _saveProfile() {
     if (nameController.text.trim().isEmpty) {
       Get.snackbar(
-        "Validation Error",
-        "Name cannot be empty",
+        'validationErrorTitle'.tr,
+        'nameEmptyError'.tr,
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -114,7 +114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: "Edit Profile",
+        title: 'editProfileTitle'.tr,
         showLeading: true,
         showOtherIcons: false,
         onLeadingTap: () => Get.back(),
@@ -162,8 +162,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     TextField(
                       controller: nameController,
                       enabled: !moreController.isLoading.value,
-                      decoration: const InputDecoration(
-                        labelText: "Name",
+                      decoration: InputDecoration(
+                        labelText: 'nameLabel'.tr,
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -196,8 +196,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       TColors.primary),
                                 ),
                               )
-                            : const Text(
-                                "Save",
+                            : Text(
+                                'saveButton'.tr,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

@@ -308,8 +308,8 @@ class _MonthCalendarPopupState extends State<MonthCalendarPopup> {
     if (selectedDateOnly.isBefore(currentDate)) {
       // Show a snackbar or toast message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cannot select past dates'),
+        SnackBar(
+          content: Text('cannotSelectPastDates'.tr),
           backgroundColor: TColors.error,
           duration: Duration(seconds: 1),
         ),
@@ -524,8 +524,8 @@ class _MonthCalendarPopupState extends State<MonthCalendarPopup> {
               onTap: () {
                 Navigator.of(context).pop(selectedDate);
               },
-              child: const Text(
-                "OK",
+              child: Text(
+                'ok'.tr,
                 style: TextStyle(
                   color: TColors.primary,
                   fontWeight: FontWeight.w600,

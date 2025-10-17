@@ -122,9 +122,9 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           /// Calendar Title
-          const Center(
+          Center(
             child: Text(
-              'Calendar',
+              "calendarTitle".tr,
               style: TextStyle(
                 fontFamily: 'Pontano Sans',
                 fontWeight: FontWeight.w500,
@@ -174,7 +174,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
                     text: TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Sign in ',
+                          text: "signInPrompt".tr,
                           style: const TextStyle(
                             fontFamily: 'Pontano Sans',
                             fontWeight: FontWeight.w700,
@@ -186,8 +186,8 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
                               Get.toNamed(AppRoutes.loginScreen);
                             },
                         ),
-                        const TextSpan(
-                          text: '(to sync your Calendar Settings)',
+                        TextSpan(
+                          text: "syncCalendarSettingsHint".tr,
                           style: TextStyle(
                             fontFamily: 'Pontano Sans',
                             fontWeight: FontWeight.w400,
@@ -208,7 +208,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
           const SizedBox(height: 15),
 
           /// Calendar Preferences Section
-          _buildSectionHeader("Calendar Preferences"),
+          _buildSectionHeader("calendarPreferences".tr),
           // _buildSettingRow(
           //   iconPath: "assets/icons/muslimHolidays.svg",
           //   label: "Muslim Holidays",
@@ -244,7 +244,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
 
           _buildSettingRow(
             iconPath: "assets/icons/muslimHolidays.svg",
-            label: "Muslim Holidays",
+            label: "muslimHolidays".tr,
             trailing: CustomToggleButton(
               value: true, // always ON
               onChanged: (_) {}, // disabled
@@ -252,7 +252,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
           ),
           _buildSettingRow(
             iconPath: "assets/icons/awareness.svg",
-            label: "Awareness & Spiritual",
+            label: "awarenessSpiritual".tr,
             trailing: CustomToggleButton(
               value: false, // always OFF
               onChanged: (_) {}, // disabled
@@ -260,7 +260,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
           ),
           _buildSettingRow(
             iconPath: "assets/icons/community-meeting.svg",
-            label: "Community & Cultural Observance",
+            label: "communityCulturalObservance".tr,
             trailing: CustomToggleButton(
               value: false, // always OFF
               onChanged: (_) {}, // disabled
@@ -268,7 +268,7 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
           ),
           _buildSettingRow(
             iconPath: "assets/icons/saint-basil-cathedral.svg",
-            label: "Urs / Local Saints’ Commemorations",
+            label: "ursLocalSaintsCommemorations".tr,
             trailing: CustomToggleButton(
               value: false, // always OFF
               onChanged: (_) {}, // disabled
@@ -276,10 +276,10 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
           ),
 
           /// Calendar Settings Section
-          _buildSectionHeader("Calendar Settings"),
+          _buildSectionHeader("calendarSettings".tr),
           _buildSettingRow(
             iconPath: "assets/icons/edit-alt.svg",
-            label: "Calendar Correction",
+            label: "calendarCorrection".tr,
             trailing: Obx(
               () => Container(
                 padding:

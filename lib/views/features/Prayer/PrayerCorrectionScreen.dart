@@ -12,7 +12,14 @@ import 'package:muslim_calendar/views/features/Prayer/prayerSettingScreen.dart';
 
 class PrayerTimeController extends GetxController {
   final _storage = GetStorage();
-  final List<String> prayerNames = ['Fair', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha\'a'];
+  final List<String> prayerNames = [
+    'Fair',
+    'Sunrise',
+    'Dhuhr',
+    'Asr',
+    'Maghrib',
+    'Isha\'a'
+  ];
   var prayerTimeAdjustments = [0, 0, 0, 0, 0, 0].obs;
 
   @override
@@ -22,9 +29,11 @@ class PrayerTimeController extends GetxController {
   }
 
   void loadAdjustments() {
-    final savedAdjustments = _storage.read<List<dynamic>>('prayer_time_adjustments');
+    final savedAdjustments =
+        _storage.read<List<dynamic>>('prayer_time_adjustments');
 
-    if (savedAdjustments != null && savedAdjustments.length == prayerNames.length) {
+    if (savedAdjustments != null &&
+        savedAdjustments.length == prayerNames.length) {
       prayerTimeAdjustments.value = List<int>.from(savedAdjustments);
     } else if (savedAdjustments != null && savedAdjustments.length == 5) {
       // Handle migration from old format (5 prayers) to new format (6 prayers)
@@ -47,9 +56,9 @@ class PrayerTimeController extends GetxController {
   }
 
   String getFormattedAdjustments() {
-    return prayerTimeAdjustments.map((adj) =>
-    adj == 0 ? '0' : '${adj > 0 ? '+' : ''}$adj'
-    ).join(', ');
+    return prayerTimeAdjustments
+        .map((adj) => adj == 0 ? '0' : '${adj > 0 ? '+' : ''}$adj')
+        .join(', ');
   }
 }
 
@@ -84,15 +93,15 @@ class _PrayerTimeCorrectionsScreenState
           ),
           Expanded(
             child: Obx(() => ListView(
-              children: [
-                _buildPrayerTimeItem('Fair', 0),
-                _buildPrayerTimeItem('Sunrise', 1),
-                _buildPrayerTimeItem('Dhuhr', 2),
-                _buildPrayerTimeItem('Asr', 3),
-                _buildPrayerTimeItem('Maghrib', 4),
-                _buildPrayerTimeItem('Isha\'a', 5),
-              ],
-            )),
+                  children: [
+                    _buildPrayerTimeItem('Fajr', 0),
+                    _buildPrayerTimeItem('Sunrise', 1),
+                    _buildPrayerTimeItem('Dhuhr', 2),
+                    _buildPrayerTimeItem('Asr', 3),
+                    _buildPrayerTimeItem('Maghrib', 4),
+                    _buildPrayerTimeItem('Isha\'a', 5),
+                  ],
+                )),
           ),
         ],
       ),
@@ -128,7 +137,8 @@ class _PrayerTimeCorrectionsScreenState
     );
   }
 
-  void _showAdjustmentPicker(BuildContext context, String prayerName, int index) {
+  void _showAdjustmentPicker(
+      BuildContext context, String prayerName, int index) {
     final currentValue = controller.prayerTimeAdjustments[index];
     final initialIndex = currentValue + 60; // Convert to 0-120 index
 
@@ -185,7 +195,7 @@ class _PrayerTimeCorrectionsScreenState
                   controller.prayerTimeAdjustments[index] = newValue;
                 },
                 scrollController:
-                FixedExtentScrollController(initialItem: initialIndex),
+                    FixedExtentScrollController(initialItem: initialIndex),
                 children: List.generate(121, (index) {
                   final value = index - 60;
                   final displayText = value == 0

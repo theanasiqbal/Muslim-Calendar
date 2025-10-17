@@ -13,9 +13,10 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return SizedBox(
-      height: 90 + bottomPadding, // Add padding to total height
+      height: 70 + bottomPadding,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -26,19 +27,35 @@ class CustomBottomNavBar extends StatelessWidget {
             bottom: 0,
             child: Container(
               padding: EdgeInsets.only(bottom: bottomPadding),
-              height: 90 + bottomPadding,
+              height: 70 + bottomPadding,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black12)],
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildNavItem('solar-calendar.svg', 'Calendar', 0),
-                  _buildNavItem('prayer-times.svg', 'Prayers', 1),
-                  const SizedBox(width: 60), // space for floating button
-                  _buildNavItem('kaaba.svg', 'Qibla', 3),
-                  _buildNavItem('clipboard-more.svg', 'More', 4),
+                  // Left side icons
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildNavItem('solar-calendar.svg', 'Calendar', 0),
+                        _buildNavItem('prayer-times.svg', 'Prayers', 1),
+                      ],
+                    ),
+                  ),
+                  // Center space for floating button
+                  const SizedBox(width: 80),
+                  // Right side icons
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildNavItem('kaaba.svg', 'Qibla', 3),
+                        _buildNavItem('clipboard-more.svg', 'More', 4),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -47,7 +64,7 @@ class CustomBottomNavBar extends StatelessWidget {
           // Floating center '+' button
           Positioned(
             top: -25,
-            left: MediaQuery.of(context).size.width / 2 - 40,
+            left: screenWidth / 2 - 40,
             child: InkWell(
               borderRadius: BorderRadius.circular(40),
               onTap: () => controller.changeTab(2),

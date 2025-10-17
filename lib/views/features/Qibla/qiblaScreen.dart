@@ -4,7 +4,6 @@ import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 
-import '../../../common/widgets/TIconSvg.dart';
 import 'qiblaCompass.dart';
 import '../../../controllers/features/qiblaController.dart';
 
@@ -26,7 +25,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   @override
   void dispose() {
-    Get.delete<QiblaController>(); // dispose controller when leaving screen
+    Get.delete<QiblaController>();
     super.dispose();
   }
 
@@ -34,9 +33,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        backgroundColor: TColors.white,
         appBar: CustomAppBar(
-          title: '1446',
+          title: "",
+          showLeading: true,
           showOtherIcons: false,
+          showViewTypeIcon: false,
+          showSearch: false,
+          bgColor: Colors.white,
+          onLeadingTap: () => Get.back(),
         ),
         body: Obx(() {
           if (controller.loading.value) {
@@ -44,89 +49,134 @@ class _QiblaScreenState extends State<QiblaScreen> {
           }
 
           return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                width: TDeviceUtils.getScreenWidth(context) * 0.77,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: TColors.primary, width: 1.5),
-                  color: TColors.primary.withOpacity(0.15),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.location_on,
-                        color: TColors.primary, size: 16),
-                    const SizedBox(width: 8),
-                    Obx(() {
-                      if (controller.city.value.isEmpty) {
-                        return const Text("Fetching location...");
-                      }
+              // Title
+              Text(
+                'Qibla',
+                style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                      color: TColors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+              ),
 
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          controller.isAligned.value
-                              ? const SizedBox.shrink()
-                              : Text(
-                                  "${controller.position.latitude.toStringAsFixed(6)}, ${controller.position.longitude.toStringAsFixed(6)},",
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall!
-                                      .copyWith(color: TColors.primary),
-                                ),
-                          Text(
-                            controller.city.value,
+              const SizedBox(height: 30),
+
+              // Location container
+              Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  width: TDeviceUtils.getScreenWidth(context) * 0.85,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: TColors.primary, width: 1.5),
+                    color: TColors.primary.withOpacity(0.1),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.location_on,
+                          color: TColors.primary, size: 20),
+                      const SizedBox(width: 6),
+                      Obx(() {
+                        if (controller.city.value.isEmpty) {
+                          return Text(
+                            "Fetching location...",
                             style: Theme.of(context)
                                 .textTheme
-                                .bodySmall!
-                                .copyWith(color: TColors.primary),
-                          ),
-                        ],
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                controller.isAligned.value ? "May your Salah be accepted!" : "",
-                style: const TextStyle(
-                  color: TColors.black,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 20),
-              TIconSvg.buildSvgPicture(
-                src: 'assets/icons/kaaba_compass.svg',
-                height: 40,
-              ),
-              QiblaCompass(
-                qiblaDirection: controller.qiblaDirection.value,
-                currentHeading: controller.currentHeading.value,
-                isAligned: controller.isAligned.value,
-              ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                child: Text(
-                  textAlign: TextAlign.center,
-                  controller.isAligned.value
-                      ? "Qibla direction locked.\nyou can begin your prayer now."
-                      : "Align your device, direction not locked yet.",
-                  style: TextStyle(
-                    color: controller.isAligned.value
-                        ? TColors.primary
-                        : Colors.grey,
-                    fontWeight: FontWeight.w500,
+                                .bodyMedium!
+                                .copyWith(
+                                  color: TColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          );
+                        }
+                        return Text(
+                          controller.city.value,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium!.copyWith(
+                                    color: TColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+
+              // Always reserve space, but fade the text in/out smoothly
+              AnimatedOpacity(
+                opacity: controller.isAligned.value ? 1 : 0,
+                duration: const Duration(milliseconds: 300),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    "May your Salah be accepted!",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+
+              // Compass section slightly above center
+              const SizedBox(height: 40),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  // Compass
+                  QiblaCompass(
+                    qiblaDirection: controller.qiblaDirection.value,
+                    currentHeading: controller.currentHeading.value,
+                    isAligned: controller.isAligned.value,
+                  ),
+
+                  const SizedBox(height: 35),
+
+                  // Instruction text (just below compass)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      controller.isAligned.value
+                          ? "Qibla direction locked, you can begin your prayer now."
+                          : "Align your device, direction not locked yet.",
+                      style: TextStyle(
+                        color: controller.isAligned.value
+                            ? TColors.primary
+                            : Colors.grey.shade600,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 25),
+
+              // Hiding ad placeholder
+              // Container(
+              //   margin: const EdgeInsets.symmetric(horizontal: 20),
+              //   height: 50,
+              //   decoration: BoxDecoration(
+              //     color: Colors.grey.shade200,
+              //     borderRadius: BorderRadius.circular(8),
+              //     border: Border.all(color: Colors.grey.shade300),
+              //   ),
+              //   alignment: Alignment.center,
+              //   child: const Text("your ad here"),
+              // ),
+
+              const SizedBox(height: 25),
             ],
           );
         }),
