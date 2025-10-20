@@ -11,8 +11,6 @@ import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_c
 import '../../models/prayers/prayerTimingsResponse.dart';
 import '../../utils/helpers/location_Helper.dart';
 import '../../utils/helpers/user_preference.dart';
-import '../../services/notification_service.dart';
-import '../../services/prayer_background_service.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class PrayerController extends GetxController {
@@ -24,7 +22,6 @@ class PrayerController extends GetxController {
 
   final Dio _dio = Dio();
   final _storage = GetStorage();
-  final _prayerService = PrayerBackgroundService();
 
   /// Store next prayer info
   final RxString nextPrayerName = ''.obs;
@@ -59,84 +56,6 @@ class PrayerController extends GetxController {
   void onClose() {
     _timer?.cancel();
     super.onClose();
-  }
-
-  /// Initialize alarm states from storage when prayer times are loaded
-  void _initializeAlarmStates() {
-    for (var prayer in prayerTimes) {
-      final prayerName = prayer['name'] as String;
-      final isEnabled = _prayerService.isAlarmEnabled(prayerName);
-
-      if (!prayer.containsKey('alarmEnabled')) {
-        prayer['alarmEnabled'] = isEnabled.obs;
-      } else {
-        (prayer['alarmEnabled'] as RxBool).value = isEnabled;
-      }
-    }
-    log("✅ Alarm states initialized from storage");
-  }
-
-  /// Toggle alarm for a specific prayer
-  Future<void> togglePrayerAlarm(String prayerName, bool enabled) async {
-    try {
-      // Get current location
-      final lat = UserPreferencesUtils.latitude;
-      final lng = UserPreferencesUtils.longitude;
-
-      if (lat == null || lng == null) {
-        log("❌ Location not available for toggling alarm");
-        Get.snackbar(
-          'Error',
-          'Location not available. Please refresh prayer times.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-
-      await _prayerService.togglePrayerAlarm(
-        prayerName: prayerName,
-        enabled: enabled,
-        lat: lat,
-        lng: lng,
-      );
-
-      print(
-          "✅ Alarm toggled for $prayerName: ${enabled ? 'ENABLED' : 'DISABLED'}");
-    } catch (e) {
-      log('❌ Error toggling alarm: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to update alarm settings',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    }
-  }
-
-  void _schedulePrayerNotifications() {
-    final now = DateTime.now();
-
-    for (int i = 0; i < prayerTimes.length; i++) {
-      final prayer = prayerTimes[i];
-      final time = _parseTime(prayer['time'] as String);
-
-      // Skip if the prayer time has already passed today
-      if (time.isBefore(now)) {
-        log("⏭️ Skipping ${prayer['name']} - time already passed");
-        continue;
-      }
-
-      // Convert DateTime to TZDateTime using the local timezone
-      final tzTime = tz.TZDateTime.from(time, tz.local);
-
-      log("📅 Scheduling ${prayer['name']} at $tzTime");
-
-      NotificationService.instance.scheduleNotification(
-        id: i,
-        title: "Prayer Time - ${prayer['name']}",
-        body: "It's time for ${prayer['name']} prayer 🕌",
-        scheduledDate: tzTime,
-      );
-    }
   }
 
   // Refresh prayer times when adjustments change
@@ -417,11 +336,6 @@ class PrayerController extends GetxController {
         ];
 
         prayerTimes.assignAll(times);
-
-        // ✅ Initialize alarm states after assigning prayer times
-        _initializeAlarmStates();
-
-        _schedulePrayerNotifications();
 
         // ✅ Find next prayer
         final nowTime = DateTime.now();
