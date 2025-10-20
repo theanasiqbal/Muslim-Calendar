@@ -41,8 +41,8 @@ class ForgotPassword extends StatelessWidget {
                   children: [
                     AuthHeader(),
                     const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-                    const Text(
-                      "Forgot Password?",
+                    Text(
+                      "forgetPassword".tr,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -50,8 +50,8 @@ class ForgotPassword extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     AuthFooterText(
-                      text: 'Already have an account? ',
-                      actionText: 'SIGN IN',
+                      text: "alreadyHaveAnAccount".tr,
+                      actionText: "signInCap".tr,
                       onActionPressed: () => Get.back(),
                     ),
 
@@ -70,7 +70,7 @@ class ForgotPassword extends StatelessWidget {
                     // ),
                     const SizedBox(height: TSizes.spaceBtwInputFields * 1),
                     AuthFormField(
-                      label: "Email",
+                      label: "email".tr,
                       controller: emailController,
                       validator: validationUtils.validateEmail,
                       keyboardType: TextInputType.emailAddress,
@@ -88,7 +88,7 @@ class ForgotPassword extends StatelessWidget {
                         : ActionButtonWidget(
                             backgroundColor: TColors.primary,
                             textColor: TColors.white,
-                            title: 'Send Otp',
+                            title: "sendOtp".tr,
                             onPressed: () async {
                               if (_formKey.currentState!.validate()) {
                                 await forgotController.forgotPassword(

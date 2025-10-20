@@ -86,7 +86,7 @@ class PrayerScreen extends StatelessWidget {
                       children: [
                         const Expanded(child: SizedBox.shrink()),
                         Text(
-                          'Prayer Times',
+                          "prayerTimes".tr,
                           style: TextStyle(
                             color: Colors.black,
                             fontSize: _getResponsiveFontSize(context, 16),

@@ -53,7 +53,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             children: [
               // Title
               Text(
-                'Qibla',
+                'qibla'.tr,
                 style: Theme.of(context).textTheme.titleLarge!.copyWith(
                       color: TColors.black,
                       fontWeight: FontWeight.bold,
@@ -83,7 +83,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       Obx(() {
                         if (controller.city.value.isEmpty) {
                           return Text(
-                            "Fetching location...",
+                            "fetchLocation".tr,
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium!
@@ -115,7 +115,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
-                    "May your Salah be accepted!",
+                    "mayYourSalahBeAccepted".tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.black,
@@ -146,8 +146,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     child: Text(
                       textAlign: TextAlign.center,
                       controller.isAligned.value
-                          ? "Qibla direction locked, you can begin your prayer now."
-                          : "Align your device, direction not locked yet.",
+                          ? "qiblaLockedInstruction".tr
+                          : "qiblaNotLockedInstruction".tr,
                       style: TextStyle(
                         color: controller.isAligned.value
                             ? TColors.primary

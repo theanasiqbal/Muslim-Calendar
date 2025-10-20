@@ -44,30 +44,30 @@ class RegisterScreen extends StatelessWidget {
                 children: [
                   AuthHeader(),
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-                  const Text(
-                    'Create your account',
+                  Text(
+                    "createYourAccount".tr,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   AuthFooterText(
-                    text: 'Already have an account? ',
-                    actionText: 'SIGN IN',
+                    text: "alreadyHaveAnAccount".tr,
+                    actionText: "signInCap".tr,
                     onActionPressed: () => Get.back(),
                   ),
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
                   AuthFormField(
-                    label: "Full Name",
+                    label: "fullName".tr,
                     controller: nameController,
                     validator: validationUtils.validateFullName,
                   ),
                   AuthFormField(
-                    label: "Email",
+                    label: "email".tr,
                     controller: emailController,
                     validator: validationUtils.validateEmail,
                     keyboardType: TextInputType.emailAddress,
                   ),
                   AuthFormField(
-                    label: "Password",
+                    label: "password".tr,
                     controller: passwordController,
                     validator: validationUtils.validatePassword,
                     isPassword: true,
@@ -91,7 +91,7 @@ class RegisterScreen extends StatelessWidget {
                       : ActionButtonWidget(
                           backgroundColor: TColors.primary,
                           textColor: TColors.white,
-                          title: 'Register',
+                          title: "register".tr,
                           onPressed: () async {
                             if (_formKey.currentState!.validate()) {
                               await registerController.register(

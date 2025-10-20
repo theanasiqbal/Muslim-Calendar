@@ -39,8 +39,8 @@ class CustomBottomNavBar extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _buildNavItem('solar-calendar.svg', 'Calendar', 0),
-                        _buildNavItem('prayer-times.svg', 'Prayers', 1),
+                        _buildNavItem('solar-calendar.svg', "calendarTitle", 0),
+                        _buildNavItem('prayer-times.svg', "prayers", 1),
                       ],
                     ),
                   ),
@@ -51,8 +51,8 @@ class CustomBottomNavBar extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _buildNavItem('kaaba.svg', 'Qibla', 3),
-                        _buildNavItem('clipboard-more.svg', 'More', 4),
+                        _buildNavItem('kaaba.svg', "qibla", 3),
+                        _buildNavItem('clipboard-more.svg', "more", 4),
                       ],
                     ),
                   ),
@@ -120,7 +120,7 @@ class CustomBottomNavBar extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                label,
+                label.tr,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,

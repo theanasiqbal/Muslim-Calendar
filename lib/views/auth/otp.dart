@@ -207,8 +207,8 @@ class OtpScreen extends StatelessWidget {
                   const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
                   Text(
                     verifyOtpController.isResetPass
-                        ? "Verify it's your"
-                        : 'Verify your account',
+                        ? "verifyItsYour".tr
+                        : "verifyYourAccount".tr,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -217,7 +217,7 @@ class OtpScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text.rich(
                     TextSpan(
-                      text: "We've sent a verification code to your email ",
+                      text: "verificationCodeSent".tr,
                       style:
                           const TextStyle(fontSize: 14, color: Colors.black87),
                       children: [
@@ -302,8 +302,8 @@ class OtpScreen extends StatelessWidget {
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text(
-                          'Resend OTP',
+                        child: Text(
+                          "resendOtp".tr,
                           style: TextStyle(
                             fontSize: 14,
                             color: TColors.primary,
@@ -313,7 +313,7 @@ class OtpScreen extends StatelessWidget {
                       );
                     } else {
                       return Text(
-                        'Resend OTP in ${verifyOtpController.formattedTime}',
+                        '${"resendOtpIn".tr} ${verifyOtpController.formattedTime}',
                         style: const TextStyle(
                           fontSize: 14,
                           color: TColors.mildGrey,
@@ -335,7 +335,7 @@ class OtpScreen extends StatelessWidget {
                       : ActionButtonWidget(
                           backgroundColor: TColors.primary,
                           textColor: TColors.white,
-                          title: 'Verify OTP',
+                          title: "verifyOtp".tr,
                           onPressed: verifyOtpController.validateOtp,
                           controller: buttonController1,
                         ),

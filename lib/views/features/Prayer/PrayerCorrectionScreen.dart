@@ -76,7 +76,7 @@ class _PrayerTimeCorrectionsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manual Corrections'),
+        title: Text("manualCorrections".tr),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
@@ -87,19 +87,19 @@ class _PrayerTimeCorrectionsScreenState
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Text(
-              'Adjust if your prayer times are incorrect due to an unsupported location or to align with your local mosque\'s prayer times.',
+              "adjustIfIncorrect".tr,
               style: TextStyle(fontSize: 16, color: Colors.grey[600]),
             ),
           ),
           Expanded(
             child: Obx(() => ListView(
                   children: [
-                    _buildPrayerTimeItem('Fajr', 0),
-                    _buildPrayerTimeItem('Sunrise', 1),
-                    _buildPrayerTimeItem('Dhuhr', 2),
-                    _buildPrayerTimeItem('Asr', 3),
-                    _buildPrayerTimeItem('Maghrib', 4),
-                    _buildPrayerTimeItem('Isha\'a', 5),
+                    _buildPrayerTimeItem("fajr".tr, 0),
+                    _buildPrayerTimeItem('sunrise'.tr, 1),
+                    _buildPrayerTimeItem('dhuhr'.tr, 2),
+                    _buildPrayerTimeItem('asr'.tr, 3),
+                    _buildPrayerTimeItem('maghrib'.tr, 4),
+                    _buildPrayerTimeItem('isha'.tr, 5),
                   ],
                 )),
           ),
@@ -158,14 +158,14 @@ class _PrayerTimeCorrectionsScreenState
                 children: [
                   InkWell(
                     onTap: () => Get.back(),
-                    child: const Text(
-                      "Cancel",
+                    child: Text(
+                      "cancel".tr,
                       style: TextStyle(
                           color: TColors.primary, fontWeight: FontWeight.w600),
                     ),
                   ),
                   Text(
-                    'Adjust $prayerName',
+                    '${"adjust".tr} $prayerName',
                     style: const TextStyle(
                       color: TColors.black,
                       fontSize: 16,
@@ -178,8 +178,8 @@ class _PrayerTimeCorrectionsScreenState
                       controller.saveAdjustments();
                       Get.back();
                     },
-                    child: const Text(
-                      "Done",
+                    child: Text(
+                      "done".tr,
                       style: TextStyle(
                           color: TColors.primary, fontWeight: FontWeight.w600),
                     ),

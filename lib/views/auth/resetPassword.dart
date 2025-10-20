@@ -43,25 +43,25 @@ class ResetPassword extends StatelessWidget {
               children: [
                 AuthHeader(),
                 const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-                const Text(
-                  'Set New Password',
+                Text(
+                  "setNewPassword".tr,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 AuthFooterText(
-                  text: 'Already have an account? ',
-                  actionText: 'SIGN IN',
+                  text: "alreadyHaveAnAccount".tr,
+                  actionText: "signInCap".tr,
                   onActionPressed: () => Get.back(),
                 ),
                 const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
                 AuthFormField(
-                  label: "Password",
+                  label: "password".tr,
                   controller: passwordController,
                   validator: validationUtils.validatePassword,
                   isPassword: true,
                 ),
                 AuthFormField(
-                  label: "Confirm Password",
+                  label: "confirmPassword".tr,
                   controller: confirmPasswordController,
                   validator: (value) => validationUtils.validateConfirmPassword(
                       value, passwordController.text),
@@ -83,7 +83,7 @@ class ResetPassword extends StatelessWidget {
                       : ActionButtonWidget(
                           backgroundColor: TColors.primary,
                           textColor: TColors.white,
-                          title: 'Reset password',
+                          title: "resetPassword".tr,
                           onPressed: () async {
                             if (_formKey.currentState!.validate()) {
                               // ✅ Fix: Add null safety for arguments
@@ -92,8 +92,7 @@ class ResetPassword extends StatelessWidget {
 
                               if (arguments == null) {
                                 CustomSnackBar.showError(
-                                    message:
-                                        "Invalid session. Please try again.");
+                                    message: "invalidSession".tr);
                                 Get.back();
                                 return;
                               }
@@ -103,8 +102,7 @@ class ResetPassword extends StatelessWidget {
 
                               if (otp == null || email == null) {
                                 CustomSnackBar.showError(
-                                    message:
-                                        "Missing required information. Please try again.");
+                                    message: "missingRequiredInformation".tr);
                                 Get.back();
                                 return;
                               }

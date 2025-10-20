@@ -37,27 +37,27 @@ class LoginScreen extends StatelessWidget {
                     children: [
                       AuthHeader(),
                       const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
-                      const Text(
-                        'Your spiritual planner awaits, Sign In to continue.',
+                      Text(
+                        "yourSpiritualPlannerAwaits".tr,
                         style: TextStyle(
                             fontSize: 14, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 10),
                       AuthFooterText(
-                        text: 'New on Muslim Calendar app? ',
-                        actionText: 'SIGN UP',
+                        text: "newOnMuslimCalendarApp".tr,
+                        actionText: "signUp".tr,
                         onActionPressed: () =>
                             Get.toNamed(AppRoutes.registerScreen),
                       ),
                       const SizedBox(height: TSizes.spaceBtwInputFields * 1.5),
                       AuthFormField(
-                        label: "Email",
+                        label: "email".tr,
                         controller: emailController,
                         validator: validationUtils.validateEmail,
                         keyboardType: TextInputType.emailAddress,
                       ),
                       AuthFormField(
-                        label: "Password",
+                        label: "password".tr,
                         controller: passwordController,
                         validator: validationUtils.validatePassword,
                         isPassword: true,
@@ -66,9 +66,9 @@ class LoginScreen extends StatelessWidget {
                         onTap: () {
                           Get.toNamed(AppRoutes.forgotPasswordScreen);
                         },
-                        child: const Align(
+                        child: Align(
                             alignment: Alignment.centerRight,
-                            child: Text("Forgot Password?")),
+                            child: Text("forgetPassword".tr)),
                       ),
                       const SizedBox(height: TSizes.spaceBtwInputFields * 2),
                       loginController.isLoading.value
@@ -81,7 +81,7 @@ class LoginScreen extends StatelessWidget {
                           : ActionButtonWidget(
                               backgroundColor: TColors.primary,
                               textColor: TColors.white,
-                              title: 'Sign In',
+                              title: "signIn".tr,
                               onPressed: () async {
                                 if (_formKey.currentState!.validate()) {
                                   await loginController.login(
@@ -94,10 +94,10 @@ class LoginScreen extends StatelessWidget {
                             ),
                       const SizedBox(height: 20),
                       //AuthSocialButtons(
-                       // title: 'Sign In',
-                        //onGooglePressed: _handleGoogleLogin,
-                        //onApplePressed: _handleAppleLogin,
-                     //),
+                      // title: 'Sign In',
+                      //onGooglePressed: _handleGoogleLogin,
+                      //onApplePressed: _handleAppleLogin,
+                      //),
                     ],
                   ),
                 ),
