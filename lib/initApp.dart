@@ -4,7 +4,6 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
-import 'package:muslim_calendar/services/notification_service.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
 
 Future<void> initApp() async {
@@ -16,11 +15,6 @@ Future<void> initApp() async {
   // ✅ Initialize timezone data
   tz.initializeTimeZones();
   print("✅ Timezone data initialized");
-
-  // ✅ Initialize local notifications WITHOUT requesting permissions
-  // Permissions will be requested AFTER location permission in onboarding
-  await NotificationService.instance.init(requestPermissionsOnInit: false);
-  print("✅ Notification service initialized (without permissions)");
 
   // ✅ Save device info
   final deviceId = await TDeviceUtils.getDeviceId();
@@ -52,9 +46,5 @@ Future<void> initApp() async {
       print("⚠️ Failed to get nearest convention: $e");
     }
   }
-
-  // ✅ Check if user has completed onboarding and refresh cache if needed
-  // This will only run for returning users who already granted permissions
-  // await AppInitializationHelper.initialize();
   print("✅ App initialization complete");
 }

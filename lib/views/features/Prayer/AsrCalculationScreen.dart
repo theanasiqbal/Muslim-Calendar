@@ -37,14 +37,14 @@ class AsrCalculationController extends GetxController {
 
 class AsrCalculationScreen extends StatelessWidget {
   final AsrCalculationController controller =
-  Get.put(AsrCalculationController());
+      Get.put(AsrCalculationController());
 
   AsrCalculationScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:  CustomAppBar(
+      appBar: CustomAppBar(
         title: "",
         showLeading: true,
         showOtherIcons: false,
@@ -55,36 +55,31 @@ class AsrCalculationScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Obx(
-                  () => _buildOption(
-                title: "Shafi’i, Maliki & Hanbali",
-                subtitle: "Earlier Asr timing",
-                description:
-                "Commonly practiced in: Brunei, Indonesia, Jordan, Kuwait, Malaysia, North and West Africa, Palestine, Jordan, Qatar, Saudi Arabia, Singapore, Somalia, Southern Egypt, United Arab Emirates, Yemen, etc.",
+              () => _buildOption(
+                title: "shafiMalikiHanbali".tr,
+                subtitle: "earlierAsrTiming".tr,
+                description: "earlierAsrTimingPracticedIn".tr,
                 isSelected: controller.selectedMethod.value == 0,
-                    onTap: () {
-                      controller.selectMethod(0);
-                      Get.find<SettingsController>().updateAsrMethod(0);
-                      Get.find<PrayerController>().updateSchoolAndRefresh(0);
-
-                    },
-
-                  ),
+                onTap: () {
+                  controller.selectMethod(0);
+                  Get.find<SettingsController>().updateAsrMethod(0);
+                  Get.find<PrayerController>().updateSchoolAndRefresh(0);
+                },
+              ),
             ),
             const SizedBox(height: 16),
             Obx(
-                  () => _buildOption(
-                title: "Hanafi",
-                subtitle: "Later Asr timing",
-                description:
-                "Commonly practiced in: Afghanistan, Balkans, Bangladesh, Central Asia, China, India, Iraq, Levant, Pakistan, Russia, Syria, Turkey etc.",
+              () => _buildOption(
+                title: "hanafi".tr,
+                subtitle: "laterAsrTiming".tr,
+                description: "laterAsrTimingPracticedIn".tr,
                 isSelected: controller.selectedMethod.value == 1,
-                    onTap: () {
-                      controller.selectMethod(1);
-                      Get.find<SettingsController>().updateAsrMethod(1);
-                      Get.find<PrayerController>().updateSchoolAndRefresh(1);
-                    },
-
-                  ),
+                onTap: () {
+                  controller.selectMethod(1);
+                  Get.find<SettingsController>().updateAsrMethod(1);
+                  Get.find<PrayerController>().updateSchoolAndRefresh(1);
+                },
+              ),
             ),
           ],
         ),
@@ -129,11 +124,11 @@ class AsrCalculationScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(subtitle,
                       style:
-                      const TextStyle(color: TColors.black, fontSize: 14)),
+                          const TextStyle(color: TColors.black, fontSize: 14)),
                   const SizedBox(height: 12),
                   Text(description,
                       style:
-                      const TextStyle(color: TColors.black, fontSize: 13)),
+                          const TextStyle(color: TColors.black, fontSize: 13)),
                 ],
               ),
             ),

@@ -17,9 +17,6 @@ import '../../views/onBoarding/location_denied_dialog.dart';
 import '../commonControllers/hijri_adjustment_controller.dart';
 import '../features/calendar_settings_controller.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:muslim_calendar/utils/device/device_utility.dart';
-import '../../services/notification_service.dart';
-import '../../services/prayer_background_service.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
 
 class LocationPermissionController extends GetxController
@@ -99,70 +96,6 @@ class LocationPermissionController extends GetxController
     }
   }
 
-  Future<bool> _requestNotificationPermissions() async {
-    try {
-      print("🔔 Requesting notification permissions...");
-
-      if (Platform.isAndroid) {
-        PermissionStatus notificationStatus =
-            await Permission.notification.request();
-        print("📢 Notification permission: $notificationStatus");
-
-        PermissionStatus alarmStatus =
-            await Permission.scheduleExactAlarm.request();
-        print("⏰ Exact alarm permission: $alarmStatus");
-
-        if (notificationStatus.isGranted || notificationStatus.isLimited) {
-          print("✅ Notification permissions granted");
-          return true;
-        } else {
-          print("⚠️ Notification permissions denied");
-          return false;
-        }
-      } else if (Platform.isIOS) {
-        PermissionStatus notificationStatus =
-            await Permission.notification.request();
-        print("📢 iOS Notification permission: $notificationStatus");
-
-        if (notificationStatus.isGranted || notificationStatus.isLimited) {
-          print("✅ iOS notification permissions granted");
-          return true;
-        } else {
-          print("⚠️ iOS notification permissions denied");
-          return false;
-        }
-      }
-
-      return false;
-    } catch (e) {
-      print("❌ Error requesting notification permissions: $e");
-      return false;
-    }
-  }
-
-  Future<void> _initializeNotifications() async {
-    try {
-      print("🔔 Initializing notification service...");
-
-      await NotificationService.instance.init(requestPermissionsOnInit: false);
-
-      final permissionsGranted = await _requestNotificationPermissions();
-
-      if (permissionsGranted) {
-        await NotificationService.instance.init(requestPermissionsOnInit: true);
-        await NotificationService.instance.createNotificationChannel();
-        print("✅ Notification service initialized with permissions");
-      } else {
-        print(
-            "⚠️ Notification permissions not granted, notifications may not work");
-        await NotificationService.instance
-            .init(requestPermissionsOnInit: false);
-      }
-    } catch (e) {
-      print("❌ Failed to initialize notifications: $e");
-    }
-  }
-
   Future<void> requestLocationPermission() async {
     // ✅ Prevent multiple simultaneous requests
     if (_isProcessingPermission) {
@@ -235,15 +168,6 @@ class LocationPermissionController extends GetxController
         countryName: country,
       );
       await UserPreferencesUtils.storeConventionId(conventionId);
-
-      await _initializeNotifications();
-
-      print("🕌 Fetching 2 weeks of prayer times...");
-      await PrayerBackgroundService().cacheTwoWeeksPrayerTimes(
-        lat: position.latitude,
-        lng: position.longitude,
-      );
-      print("✅ 2 weeks of prayer times cached and notifications scheduled");
 
       print("✅ Location data stored → checking Hijri adjustment...");
       await _checkHijriAdjustmentAndProceed();
@@ -375,7 +299,6 @@ class LocationPermissionController extends GetxController
 
   skipForNow() async {
     print("Skipping...");
-    await _initializeNotifications();
     await UserPreferencesUtils.setOnboardingCompleted(true);
     print("onBoarding saved successfully");
     Get.offAllNamed(AppRoutes.navViews);

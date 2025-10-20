@@ -138,7 +138,7 @@ class PrayerSettingScreen extends StatelessWidget {
               ListTile(
                 leading: TIconSvg.buildSvgPicture(
                     src: 'assets/icons/map_marker.svg', height: 24, width: 24),
-                title: const Text("Location"),
+                title: Text("location".tr),
                 subtitle: Obx(() => Text(controller.location.value)),
                 onTap: () async {
                   // Show Material loader dialog
@@ -164,7 +164,7 @@ class PrayerSettingScreen extends StatelessWidget {
               ListTile(
                 leading: TIconSvg.buildSvgPicture(
                     src: 'assets/icons/prayerTimeConventions.svg'),
-                title: const Text("Prayer Time Conventions"),
+                title: Text("prayerTimeConventions".tr),
                 subtitle: Text(controller.selectedConventionName.value),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 onTap: () async {
@@ -180,11 +180,11 @@ class PrayerSettingScreen extends StatelessWidget {
                     src: 'assets/icons/asr_calculation.svg',
                     height: 24,
                     width: 24),
-                title: const Text("Asr Calculation - Juristic Method"),
+                title: Text("asrCalculationJuristicMethod".tr),
                 subtitle: Obx(() => Text(
                       controller.asrMethod.value == 0
-                          ? "Standard (Shafi, Maliki, Hanbali)"
-                          : "Hanafi",
+                          ? "standardShafiMalikiHanbali".tr
+                          : "hanafi".tr,
                     )),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 onTap: () async {
@@ -198,7 +198,7 @@ class PrayerSettingScreen extends StatelessWidget {
                   color: TColors.lightDarkGrey,
                   size: 24,
                 ),
-                title: const Text("Prayer Manual Correction's"),
+                title: Text("prayerManualCorrections".tr),
                 subtitle: Obx(() => Text(
                       "[ ${prayerTimeController.getFormattedAdjustments()} ]",
                       style: const TextStyle(

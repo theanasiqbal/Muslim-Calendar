@@ -86,7 +86,7 @@ class PrayerScreen extends StatelessWidget {
                       children: [
                         const Expanded(child: SizedBox.shrink()),
                         Text(
-                          'Prayer Times',
+                          "prayerTimes".tr,
                           style: TextStyle(
                             color: Colors.black,
                             fontSize: _getResponsiveFontSize(context, 16),
@@ -289,10 +289,6 @@ class PrayerScreen extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final prayer = controller.prayerTimes[index];
 
-                        if (!prayer.containsKey('alarmEnabled')) {
-                          prayer['alarmEnabled'] = true.obs;
-                        }
-
                         return Column(
                           children: [
                             Padding(
@@ -325,29 +321,6 @@ class PrayerScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 12),
                                   ],
-                                  Obx(() {
-                                    final alarmEnabled =
-                                        prayer['alarmEnabled'] as RxBool;
-                                    return InkWell(
-                                      onTap: () async {
-                                        final newValue = !alarmEnabled.value;
-                                        alarmEnabled.value = newValue;
-                                        await controller.togglePrayerAlarm(
-                                          prayer['name']!,
-                                          newValue,
-                                        );
-                                      },
-                                      child: SvgPicture.asset(
-                                        alarmEnabled.value
-                                            ? 'assets/icons/alarm_alert.svg'
-                                            : 'assets/icons/alarm_silent.svg',
-                                        height:
-                                            _getResponsiveFontSize(context, 20),
-                                        width:
-                                            _getResponsiveFontSize(context, 20),
-                                      ),
-                                    );
-                                  }),
                                   const SizedBox(width: 12),
                                   SizedBox(
                                     width: 70,
