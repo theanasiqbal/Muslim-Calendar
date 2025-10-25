@@ -29,7 +29,7 @@ class LoginController extends GetxController {
           password: password,
         ),
         deviceDetails: DeviceDetails(
-          deviceId: deviceID,
+          deviceId: deviceID ?? 'unknown-device',
           fcmId: fcmToken,
           appVersion: appVersion,
           osVersion: osVersion,

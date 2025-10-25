@@ -19,16 +19,18 @@ class LoginScreen extends StatelessWidget {
   final ValidationUtils validationUtils = ValidationUtils();
   final buttonController1 = Get.put(ActionButtonController(), tag: 'loginBtn');
   final loginController = Get.put(LoginController());
+  final RxBool _submitted = false.obs;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Obx(
-            () {
-              return Form(
+          child: Obx(() => Form(
                 key: _formKey,
+                autovalidateMode: _submitted.value
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
@@ -53,13 +55,17 @@ class LoginScreen extends StatelessWidget {
                       AuthFormField(
                         label: "email".tr,
                         controller: emailController,
-                        validator: validationUtils.validateEmail,
+                        validator: _submitted.value
+                            ? validationUtils.validateEmail
+                            : (_) => null,
                         keyboardType: TextInputType.emailAddress,
                       ),
                       AuthFormField(
                         label: "password".tr,
                         controller: passwordController,
-                        validator: validationUtils.validatePassword,
+                        validator: _submitted.value
+                            ? validationUtils.validatePassword
+                            : (_) => null,
                         isPassword: true,
                       ),
                       GestureDetector(
@@ -83,6 +89,11 @@ class LoginScreen extends StatelessWidget {
                               textColor: TColors.white,
                               title: "signIn".tr,
                               onPressed: () async {
+                                _submitted.value = true;
+                                // Wait for form to rebuild with new autovalidateMode
+                                await Future.delayed(
+                                    Duration(milliseconds: 50));
+
                                 if (_formKey.currentState!.validate()) {
                                   await loginController.login(
                                     email: emailController.text,
@@ -101,9 +112,7 @@ class LoginScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              );
-            },
-          ),
+              )),
         ),
       ),
     );

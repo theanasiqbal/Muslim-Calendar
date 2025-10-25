@@ -14,7 +14,7 @@ class NavController extends GetxController {
   }
 
   void changeTab(int index) {
-    print("Tab Changed");
+    print("Tab Changed $index");
     selectedIndex.value = index;
 
     // Log Firebase screen view for each tab
@@ -38,5 +38,10 @@ class NavController extends GetxController {
       default:
         break;
     }
+  }
+
+  void resetIndex() {
+    selectedIndex.value = 0;
+    print("Tab Changed ${selectedIndex.value}");
   }
 }

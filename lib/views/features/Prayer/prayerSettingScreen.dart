@@ -262,29 +262,30 @@ class ConventionSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-        title: "",
-        showLeading: true,
-        showOtherIcons: false,
-      ),
-      body: ListView.builder(
-        itemCount: controller.conventions.length,
-        itemBuilder: (context, index) {
-          final convention = controller.conventions[index];
-          return Obx(() => RadioListTile<int>(
-                value: convention["id"],
-                groupValue: controller.selectedConventionId.value,
-                activeColor: TColors.primary,
-                title: Text(convention["name"]),
-                onChanged: (val) {
-                  if (val != null) {
-                    controller.selectConvention(val);
-                    Get.back(result: val);
-                  }
-                },
-              ));
-        },
-      ),
-    );
+        appBar: CustomAppBar(
+          title: "",
+          showLeading: true,
+          showOtherIcons: false,
+        ),
+        body: SafeArea(
+          child: ListView.builder(
+            itemCount: controller.conventions.length,
+            itemBuilder: (context, index) {
+              final convention = controller.conventions[index];
+              return Obx(() => RadioListTile<int>(
+                    value: convention["id"],
+                    groupValue: controller.selectedConventionId.value,
+                    activeColor: TColors.primary,
+                    title: Text(convention["name"]),
+                    onChanged: (val) {
+                      if (val != null) {
+                        controller.selectConvention(val);
+                        Get.back(result: val);
+                      }
+                    },
+                  ));
+            },
+          ),
+        ));
   }
 }

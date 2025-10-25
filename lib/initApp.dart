@@ -1,16 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:muslim_calendar/controllers/onBoardingControllers/language_controller.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
-
+import 'package:get/get.dart';
 import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
+import 'controllers/features/more/moreController.dart';
 
-Future<void> initApp() async {
+Future<Locale> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final LanguageController controller = Get.put(LanguageController());
   final latitude = UserPreferencesUtils.latitude;
   final longitude = UserPreferencesUtils.longitude;
   var conventionId = UserPreferencesUtils.conventionId;
+  final savedLanguage = UserPreferencesUtils.getLanguage;
+  Locale startLocale;
+  switch (savedLanguage) {
+    case 'Malaysian':
+      startLocale = const Locale('ms', 'MY');
+      break;
+    case 'Indonesian':
+      startLocale = const Locale('id', 'ID');
+      break;
+    default:
+      startLocale = const Locale('en', 'US');
+  }
 
   // ✅ Initialize timezone data
   tz.initializeTimeZones();
@@ -47,4 +62,5 @@ Future<void> initApp() async {
     }
   }
   print("✅ App initialization complete");
+  return startLocale;
 }

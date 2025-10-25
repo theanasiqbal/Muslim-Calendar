@@ -9,7 +9,8 @@ import 'package:muslim_calendar/utils/theme/theme.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  final Locale initialLocale;
+  const App({super.key, required this.initialLocale});
 
   // Create Firebase Analytics instance
   static FirebaseAnalytics analytics = FirebaseAnalytics.instance;
@@ -20,7 +21,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       translations: AppTranslation(),
-      locale: const Locale('en', 'US'),
+      locale: initialLocale,
       fallbackLocale: const Locale('en', 'US'),
       supportedLocales: const [
         Locale('en', 'US'),

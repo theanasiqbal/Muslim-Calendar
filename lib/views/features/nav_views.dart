@@ -13,12 +13,20 @@ import 'Event/createEventScreen.dart';
 class NavViews extends StatelessWidget {
   final NavController controller = Get.put(NavController());
 
-  final List<Widget> screens = [
-    CalenderViewsMainScreen(),
-    const PrayerScreen(),
-    const CreateEventScreen(),
-    const QiblaScreen(),
-    MoreScreen()
+  // Screens we want to keep alive
+  final List<Widget> persistentScreens = [
+    CalenderViewsMainScreen(), // 0
+    const PrayerScreen(), // 1
+    const QiblaScreen(), // 2
+  ];
+
+  // All screens in order
+  final List<Widget> allScreens = [
+    CalenderViewsMainScreen(), // 0
+    const PrayerScreen(), // 1
+    const CreateEventScreen(), // 2
+    const QiblaScreen(), // 3
+    MoreScreen(), // 4
   ];
 
   @override
@@ -26,9 +34,26 @@ class NavViews extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Obx(() => screens[controller.selectedIndex.value]),
+        child: Obx(() {
+          final index = controller.selectedIndex.value;
+
+          if (index == 0 || index == 1 || index == 3) {
+            int stackIndex = index == 0 ? 0 : (index == 1 ? 1 : 2);
+            return IndexedStack(
+              index: stackIndex,
+              children: persistentScreens,
+            );
+          }
+
+          // Otherwise, rebuild normally
+          return allScreens[index];
+        }),
       ),
-      bottomNavigationBar: CustomBottomNavBar(),
+      bottomNavigationBar: Obx(() {
+        return controller.selectedIndex.value == 0
+            ? CustomBottomNavBar()
+            : const SizedBox.shrink();
+      }),
     );
   }
 }

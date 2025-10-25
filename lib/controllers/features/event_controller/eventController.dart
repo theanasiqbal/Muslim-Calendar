@@ -305,7 +305,7 @@ class EventController {
       }
 
       final requestModel = GetEventRequestModel(
-        deviceId: deviceID,
+        deviceId: deviceID ?? 'unknown-device',
       );
 
       // API call using generic helper
@@ -506,7 +506,8 @@ class EventController {
         return;
       }
 
-      final requestModel = GetEventRequestModel(deviceId: deviceID);
+      final requestModel =
+          GetEventRequestModel(deviceId: deviceID ?? 'unknown-device');
 
       // API call using generic helper
       final responseModel = await THttpHelper.post<GetReminderResponseModel>(

@@ -49,6 +49,9 @@ class _EditEventScreenState extends State<EditEventScreen> {
   final TextEditingController _eventTag = TextEditingController();
   final TextEditingController _eventNotes = TextEditingController();
 
+  // Add AutovalidateMode state
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
+
   @override
   void initState() {
     super.initState();
@@ -105,7 +108,7 @@ class _EditEventScreenState extends State<EditEventScreen> {
           Expanded(
             child: Form(
               key: _controller.formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
+              autovalidateMode: _autovalidateMode,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
                 child: Obx(() {
@@ -143,6 +146,10 @@ class _EditEventScreenState extends State<EditEventScreen> {
                         onChanged: (value) {
                           if (value != null) {
                             _controller.selectedEventType.value = value;
+                            // Trigger validation update when field changes
+                            if (_autovalidateMode == AutovalidateMode.always) {
+                              _controller.formKey.currentState?.validate();
+                            }
                           }
                         },
                         validator: (value) {
@@ -167,6 +174,8 @@ class _EditEventScreenState extends State<EditEventScreen> {
                                     : "eventDate".tr),
                                 const SizedBox(height: 6),
                                 FormField<String>(
+                                  initialValue:
+                                      _controller.selectedEventDate.value,
                                   validator: (value) {
                                     if (_controller
                                         .selectedEventDate.value.isEmpty) {
@@ -261,7 +270,6 @@ class _EditEventScreenState extends State<EditEventScreen> {
                           const SizedBox(width: TSizes.spaceBtwInputFields),
 
                           // Time
-
                           Expanded(
                               child: Column(
                             spacing: 6,
@@ -273,6 +281,8 @@ class _EditEventScreenState extends State<EditEventScreen> {
                                     : "reminderTime".tr,
                               ),
                               FormField<String>(
+                                initialValue:
+                                    _controller.selectedEventTime.value,
                                 validator: (value) {
                                   if (_controller
                                       .displayEventTime.value.isEmpty) {
@@ -503,6 +513,13 @@ class _EditEventScreenState extends State<EditEventScreen> {
                     )
                   : ElevatedButton(
                       onPressed: () async {
+                        // Enable validation mode on first submit attempt
+                        if (_autovalidateMode == AutovalidateMode.disabled) {
+                          setState(() {
+                            _autovalidateMode = AutovalidateMode.always;
+                          });
+                        }
+
                         if (_controller.formKey.currentState!.validate()) {
                           if (widget.isReminder && widget.reminder != null) {
                             await _controller.updateReminder(

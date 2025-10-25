@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:muslim_calendar/controllers/features/more/moreController.dart';
+import 'package:muslim_calendar/routes/app_routes.dart';
+import 'package:muslim_calendar/utils/device/device_utility.dart';
+import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 
 class THelperFunctions {
@@ -39,7 +43,6 @@ class THelperFunctions {
       return null;
     }
   }
-
 
   static void showSnackBar(String message) {
     ScaffoldMessenger.of(Get.context!).showSnackBar(
@@ -113,5 +116,20 @@ class THelperFunctions {
       wrappedList.add(Row(children: rowChildren));
     }
     return wrappedList;
+  }
+
+  static Future<void> handleUnauthorizedAccess() async {
+    // Clear user data
+    await UserPreferencesUtils.clearAllData();
+    final deviceId = await TDeviceUtils.getDeviceId();
+    final fcmToken = await TCloudHelperFunctions.getFcmToken();
+    final appVersion = await TDeviceUtils.getAppVersion();
+    final osVersion = await TDeviceUtils.getOsVersion();
+
+    await UserPreferencesUtils.saveDeviceId(deviceId);
+    await UserPreferencesUtils.saveFcmToken(fcmToken);
+    await UserPreferencesUtils.saveAppVersion(appVersion);
+    await UserPreferencesUtils.saveOsVersion(osVersion);
+    Get.offAllNamed(AppRoutes.languageSelection);
   }
 }

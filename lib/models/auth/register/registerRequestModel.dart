@@ -53,6 +53,9 @@ class UserDetails {
   String password;
   double latitude;
   double longitude;
+  String language;
+  String schoolOfThought;
+  String country;
 
   UserDetails({
     required this.email,
@@ -60,6 +63,9 @@ class UserDetails {
     required this.password,
     required this.latitude,
     required this.longitude,
+    required this.language,
+    required this.schoolOfThought,
+    required this.country,
   });
 
   factory UserDetails.fromJson(Map<String, dynamic> json) => UserDetails(
@@ -68,6 +74,9 @@ class UserDetails {
         password: json["password"],
         latitude: (json["latitude"] ?? 0).toDouble(),
         longitude: (json["longitude"] ?? 0).toDouble(),
+        language: json["language"] ?? "",
+        schoolOfThought: json["school_of_thought"] ?? "",
+        country: json["country"] ?? "",
       );
 
   Map<String, dynamic> toJson() => {
@@ -76,5 +85,8 @@ class UserDetails {
         "password": password,
         "latitude": latitude,
         "longitude": longitude,
+        "language": language,
+        "school_of_thought": schoolOfThought,
+        "country": country,
       };
 }

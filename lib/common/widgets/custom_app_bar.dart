@@ -15,6 +15,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final bool showDarkLogo;
   final Color bgColor;
+  final bool whiteArrow;
   final VoidCallback? onViewTypeTap;
   final VoidCallback? onLeadingTap;
   final VoidCallback? onInfoTap;
@@ -29,6 +30,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showViewTypeIcon = true, // Add this with default true
 
     this.bgColor = TColors.transparent,
+    this.whiteArrow = false,
     this.onViewTypeTap,
     this.onLeadingTap,
     this.onInfoTap,
@@ -122,9 +124,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: showLeading
                 ? InkWell(
                     onTap: onLeadingTap ?? Get.back,
-                    child: const Icon(
+                    child: Icon(
                       Icons.arrow_back_outlined,
-                      color: TColors.primary,
+                      color: whiteArrow ? TColors.white : TColors.primary,
                     ),
                   )
                 : const SizedBox(width: 24),

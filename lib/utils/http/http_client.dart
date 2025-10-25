@@ -1,24 +1,37 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:muslim_calendar/common/widgets/customSnackbar.dart';
-
-import '../helpers/user_preference.dart';
-import '../local_storage/storage_utility.dart';
+import 'package:muslim_calendar/utils/helpers/user_preference.dart';
+import 'package:muslim_calendar/utils/local_storage/storage_utility.dart';
+import 'package:muslim_calendar/utils/helpers/helper_functions.dart'; // 👈 where your _handleUnauthorizedAccess() lives
 
 class THttpHelper {
+  // 🧩 Helper to detect 401 or "unauthorized" and trigger signout
+  static Future<void> _checkUnauthorized(http.Response response) async {
+    try {
+      final Map<String, dynamic>? data =
+          response.body.isNotEmpty ? jsonDecode(response.body) : null;
+
+      final message = data?['message']?.toString().toLowerCase() ?? '';
+
+      if (response.statusCode == 401 || message.contains('unauthorized')) {
+        CustomSnackBar.showError(message: "Let's set things up once more");
+        await THelperFunctions.handleUnauthorizedAccess();
+      }
+    } catch (e) {
+      print("⚠️ Unauthorized check error: $e");
+    }
+  }
+
   // Generic GET request
   static Future<T> get<T>({
     required String endpoint,
     required T Function(Map<String, dynamic>) fromJson,
     Map<String, String>? headers,
   }) async {
-    final response = await http.get(
-      Uri.parse(endpoint),
-      // headers: {
-      //   'Content-Type': 'application/json',
-      //   ...?headers,
-      // },
-    );
+    final response = await http.get(Uri.parse(endpoint));
+
+    await _checkUnauthorized(response);
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body) as Map<String, dynamic>;
@@ -38,6 +51,7 @@ class THttpHelper {
     final accessToken = UserPreferencesUtils.getAccessToken;
     print(endpoint);
     print("Inside Post Method Request Data $requestData");
+
     final response = await http.post(
       Uri.parse(endpoint),
       body: jsonEncode(requestData),
@@ -47,6 +61,8 @@ class THttpHelper {
         'Authorization': 'Bearer $accessToken',
       },
     );
+
+    // await _checkUnauthorized(response);
 
     final Map<String, dynamic> responseData = jsonDecode(response.body);
     print(response.statusCode);
@@ -83,6 +99,8 @@ class THttpHelper {
         },
       );
 
+      await _checkUnauthorized(response);
+
       final Map<String, dynamic> responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
@@ -98,11 +116,10 @@ class THttpHelper {
   }
 
   // Generic DELETE request
-// Generic DELETE request
   static Future<T> delete<T>({
     required String endpoint,
     required T Function(Map<String, dynamic>) fromJson,
-    Map<String, dynamic>? requestData, // Add this parameter for the body
+    Map<String, dynamic>? requestData,
     Map<String, String>? headers,
   }) async {
     try {
@@ -117,6 +134,8 @@ class THttpHelper {
           ...?headers,
         },
       );
+
+      await _checkUnauthorized(response);
 
       final Map<String, dynamic> responseData = jsonDecode(response.body);
 

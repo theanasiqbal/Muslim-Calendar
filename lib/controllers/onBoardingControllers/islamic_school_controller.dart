@@ -13,13 +13,26 @@ class IslamicSchoolController extends GetxController {
   var selectedPracticeIndex = (-1).obs; // 0-4 practices
 
   final List<DropdownItemModel> practices = [
-    DropdownItemModel(value: '1', label: 'Hanafi'.tr, imagePath: ''),
-    DropdownItemModel(value: '0', label: 'shafi'.tr, imagePath: ''),
-    DropdownItemModel(value: '0', label: 'maliki'.tr, imagePath: ''),
-    DropdownItemModel(value: '0', label: 'hanbali'.tr, imagePath: ''),
+    DropdownItemModel(value: '1', label: 'Hanafi', imagePath: ''),
+    DropdownItemModel(value: '0', label: 'shafi', imagePath: ''),
+    DropdownItemModel(value: '0', label: 'maliki', imagePath: ''),
+    DropdownItemModel(value: '0', label: 'hanbali', imagePath: ''),
     DropdownItemModel(value: '0', label: 'Jaffari', imagePath: ''),
-    DropdownItemModel(value: '1', label: 'preferNotToSay'.tr, imagePath: ''),
+    DropdownItemModel(value: '1', label: 'preferNotToSay', imagePath: ''),
   ];
+
+  @override
+  void onInit() {
+    super.onInit();
+    final savedPracticeIndex =
+        int.tryParse(UserPreferencesUtils.getPractice ?? '-1') ?? -1;
+    selectedPracticeIndex.value = savedPracticeIndex;
+    if (savedPracticeIndex != -1) {
+      selectedPractice.value = practices[savedPracticeIndex].label;
+      UserPreferencesUtils.storePracticeLabel(
+          practices[savedPracticeIndex].label);
+    }
+  }
 
   void selectSchool(String school, int index) {
     // selectedSchool.value = school;
@@ -39,8 +52,7 @@ class IslamicSchoolController extends GetxController {
       // ✅ Store both as 0–4 (practice) and 0–1 (school)
       final schoolIndex = selectedSchoolIndex.value.toString();
       final practiceIndex = selectedPracticeIndex.value.toString();
-
-      print("Attempting to save data:");
+      final practiceLabel = selectedPractice.value.toString();
       // print("School index: $schoolIndex");
       print("Practice index: $practiceIndex");
 
@@ -50,7 +62,7 @@ class IslamicSchoolController extends GetxController {
 
         await UserPreferencesUtils.storePractice(practiceIndex);
         print("✅ Practice saved successfully");
-
+        await UserPreferencesUtils.storePracticeLabel(practiceLabel);
         await UserPreferencesUtils.setOnboardingCompleted(true);
         print("✅ onBoarding saved successfully");
 

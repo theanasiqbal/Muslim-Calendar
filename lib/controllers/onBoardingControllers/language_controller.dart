@@ -1,7 +1,5 @@
 import 'dart:ui';
-
 import 'package:get/get.dart';
-
 import '../../../common/widgets/customSnackbar.dart';
 import '../../../models/custom_DropDownItemModel.dart';
 import '../../../routes/app_routes.dart';
@@ -9,6 +7,7 @@ import '../../../utils/constants/image_strings.dart';
 import '../../utils/helpers/user_preference.dart';
 
 class LanguageController extends GetxController {
+  // Reactive selected language
   var selectedLanguage = ''.obs;
 
   final List<DropdownItemModel> languages = [
@@ -17,10 +16,25 @@ class LanguageController extends GetxController {
     DropdownItemModel(label: 'Indonesian', imagePath: TImages.indonesian),
   ];
 
+  @override
+  void onInit() {
+    super.onInit();
+    // Load saved language on init
+    final savedLanguage = UserPreferencesUtils.getLanguage;
+    if (savedLanguage != null && savedLanguage.isNotEmpty) {
+      selectedLanguage.value = savedLanguage;
+      _updateLocale(savedLanguage);
+    }
+  }
+
   void setLanguage({required String value}) {
     selectedLanguage.value = value;
-    print(value);
-    switch (value) {
+    UserPreferencesUtils.setLanguage(value);
+    _updateLocale(value);
+  }
+
+  void _updateLocale(String language) {
+    switch (language) {
       case 'Malaysian':
         Get.updateLocale(const Locale('ms', 'MY'));
         break;

@@ -13,7 +13,6 @@ import '../../../utils/http/http_client.dart';
 class ForgotPasswordController extends GetxController {
   var isLoading = false.obs;
   ForgotPasswordResponseModel? forgotPasswordResponseModel;
-  final deviceID = UserPreferencesUtils.getDeviceId;
 
   Future<void> forgotPassword({
     required String email,
@@ -25,7 +24,7 @@ class ForgotPasswordController extends GetxController {
       // Build request model
       final requestModel = ForgotPasswordRequestModel(
         email: email,
-        deviceId: deviceID,
+        deviceId: deviceID ?? 'unknown-device',
       );
 
       // Make API call using generic helper

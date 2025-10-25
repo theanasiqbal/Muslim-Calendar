@@ -206,18 +206,18 @@ class LocationPermissionController extends GetxController
         return;
       }
 
-      if (deviceId.isEmpty || fcmToken.isEmpty) {
-        CustomSnackBar.showError(message: 'Device information not available');
-        isLoading.value = false;
-        return;
-      }
+      // if (deviceId.isEmpty || fcmToken.isEmpty) {
+      //   CustomSnackBar.showError(message: 'Device information not available');
+      //   isLoading.value = false;
+      //   return;
+      // }
 
       final locationData = LocationData(
         coordinates: [latitude, longitude],
       );
 
       final requestModel = HijriAdjustmentRequestModel(
-        deviceId: deviceId,
+        deviceId: deviceId ?? 'unknown-device',
         osVersion: osVersion,
         appVersion: appVersion,
         fcmId: fcmToken,

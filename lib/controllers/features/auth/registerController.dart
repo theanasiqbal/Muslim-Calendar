@@ -25,7 +25,17 @@ class RegisterController extends GetxController {
       final fcmToken = UserPreferencesUtils.getFcmToken;
       final osVersion = UserPreferencesUtils.getOsVersion;
       final appVersion = UserPreferencesUtils.getAppVersion;
+      final schoolOfThought = UserPreferencesUtils.getPracticeLabel;
+      final language = UserPreferencesUtils.getLanguage;
+      final country = await UserPreferencesUtils.getcountry;
 
+      print('📱 Device ID: $deviceID');
+      print('🔔 FCM Token: $fcmToken');
+      print('📲 OS Version: $osVersion');
+      print('🆚 App Version: $appVersion');
+      print('🕌 School of Thought: $schoolOfThought');
+      print('🌐 Language: $language');
+      print('🏳️ Country: $country');
       // Build request model
       final requestModel = RegisterRequestModel(
         userDetails: UserDetails(
@@ -34,9 +44,12 @@ class RegisterController extends GetxController {
           password: password,
           latitude: latitude ?? 0.0,
           longitude: longitude ?? 0.0,
+          language: language ?? '',
+          schoolOfThought: schoolOfThought ?? '',
+          country: country ?? '',
         ),
         deviceDetails: DeviceDetails(
-          deviceId: deviceID,
+          deviceId: deviceID ?? 'unknown-device',
           fcmId: fcmToken,
           appVersion: appVersion,
           osVersion: osVersion,
