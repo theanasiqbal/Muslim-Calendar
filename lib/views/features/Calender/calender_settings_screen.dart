@@ -277,51 +277,161 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
 
           /// Calendar Settings Section
           _buildSectionHeader("calendarSettings".tr),
-          _buildSettingRow(
-            iconPath: "assets/icons/edit-alt.svg",
-            label: "calendarCorrection".tr,
-            trailing: Obx(
-              () => Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  border: Border.all(color: TColors.primary.withOpacity(0.3)),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<int>(
-                    value: controller.selectedOffset.value,
-                    isDense: true,
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down,
-                      color: TColors.primary,
-                      size: 20,
-                    ),
-                    style: const TextStyle(
-                      fontFamily: 'Pontano Sans',
-                      fontWeight: FontWeight.w500,
-                      fontSize: 12,
-                      color: Colors.black,
-                    ),
-                    items: controller.offsetOptions.map((int offset) {
-                      return DropdownMenuItem<int>(
-                        value: offset,
-                        child: Text(controller.getOffsetDisplayText(offset)),
-                      );
-                    }).toList(),
-                    onChanged: controller.isLoading.value
-                        ? null
-                        : (int? newValue) {
-                            if (newValue != null &&
-                                newValue != controller.selectedOffset.value) {
-                              controller.updateCalendarCorrection(newValue);
+          // Replace the calendar correction section with this
+          Obx(() {
+            final controller = Get.find<CalendarSettingsController>();
+            final isAuto = controller.correctionMode.value == 'auto';
+
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Calendar Correction Label with Icon
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 23,
+                        height: 25,
+                        child: Center(
+                          child: SvgPicture.asset(
+                            "assets/icons/edit-alt.svg",
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        "calendarCorrection".tr,
+                        style: const TextStyle(
+                          fontFamily: 'Pontano Sans',
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                          height: 1.2,
+                          letterSpacing: -0.02,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Auto Radio Button
+                  Padding(
+                    padding: const EdgeInsets.only(left: 35),
+                    child: Row(
+                      children: [
+                        Radio<String>(
+                          value: 'auto',
+                          groupValue: controller.correctionMode.value,
+                          onChanged: (value) {
+                            if (value != null) {
+                              controller.updateCorrectionMode(value);
                             }
                           },
+                          activeColor: TColors.primary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity:
+                              const VisualDensity(horizontal: -3, vertical: -3),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          "Auto",
+                          style: TextStyle(
+                            fontFamily: 'Pontano Sans',
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+
+                  const SizedBox(height: 12),
+                  // Manual Radio Button with Dropdown
+                  Padding(
+                    padding: const EdgeInsets.only(left: 35),
+                    child: Row(
+                      children: [
+                        Radio<String>(
+                          value: 'manual',
+                          groupValue: controller.correctionMode.value,
+                          onChanged: (value) {
+                            if (value != null) {
+                              controller.updateCorrectionMode(value);
+                            }
+                          },
+                          activeColor: TColors.primary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity:
+                              const VisualDensity(horizontal: -3, vertical: -3),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          "Manual",
+                          style: TextStyle(
+                            fontFamily: 'Pontano Sans',
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                        const SizedBox(width: 105),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: isAuto
+                                    ? Colors.grey.withOpacity(0.3)
+                                    : TColors.primary.withOpacity(0.3)),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<int>(
+                              value: controller.manualOffset.value,
+                              isDense: true,
+                              icon: Icon(
+                                Icons.keyboard_arrow_down,
+                                color: isAuto ? Colors.grey : TColors.primary,
+                                size: 20,
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'Pontano Sans',
+                                fontWeight: FontWeight.w500,
+                                fontSize: 12,
+                                color: isAuto ? Colors.grey : Colors.black,
+                              ),
+                              items: controller.offsetOptions.map((int offset) {
+                                return DropdownMenuItem<int>(
+                                  value: offset,
+                                  child: Text(
+                                      controller.getOffsetDisplayText(offset)),
+                                );
+                              }).toList(),
+                              onChanged: isAuto || controller.isLoading.value
+                                  ? null
+                                  : (int? newValue) {
+                                      if (newValue != null &&
+                                          newValue !=
+                                              controller.selectedOffset.value) {
+                                        controller.updateManualOffset(newValue);
+                                      }
+                                    },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
+            );
+          }),
 
           Obx(() => controller.isLoading.value
               ? const Padding(

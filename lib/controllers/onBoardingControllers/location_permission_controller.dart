@@ -194,7 +194,6 @@ class LocationPermissionController extends GetxController
       final latitude = UserPreferencesUtils.latitude;
       final longitude = UserPreferencesUtils.longitude;
       final city = UserPreferencesUtils.city;
-      final country = UserPreferencesUtils.country;
       final deviceId = UserPreferencesUtils.getDeviceId;
       final fcmToken = UserPreferencesUtils.getFcmToken;
       final osVersion = UserPreferencesUtils.getOsVersion;
@@ -235,11 +234,13 @@ class LocationPermissionController extends GetxController
       print("📥 Offset received: ${response.data.offset}");
       print("📥 Default value: ${response.data.defaultValue}");
 
+      await UserPreferencesUtils.storeAutoHijriOffset(response.data.offset);
       await UserPreferencesUtils.storeHijriOffset(response.data.offset);
 
       try {
         final hijriController = Get.find<HijriAdjustmentController>();
         await hijriController.setOffset(response.data.offset);
+        await UserPreferencesUtils.setMigrationCompleted();
         print("✅ Hijri controller updated");
       } catch (e) {
         print("⚠️ HijriAdjustmentController not found");
@@ -247,18 +248,27 @@ class LocationPermissionController extends GetxController
 
       if (response.data.defaultValue == true) {
         print("📱 Showing Hijri adjustment dialog");
-        // ✅ Add delay before showing dialog on iOS
         if (Platform.isIOS) {
           await Future.delayed(Duration(milliseconds: 500));
         }
         await _showHijriDateDialog();
       } else {
-        print("✅ Navigating directly");
+        print("✅ Auto offset found, setting as auto mode");
+        // Mark as auto since offset was automatically determined
+        await UserPreferencesUtils.setCalendarCorrectionMode('auto');
+        try {
+          final calendarController = Get.find<CalendarSettingsController>();
+          await calendarController.setAutoOffset(response.data.offset);
+          await UserPreferencesUtils.setMigrationCompleted();
+        } catch (e) {
+          print("⚠️ CalendarSettingsController not found");
+        }
         _navigateToNextScreen();
       }
     } catch (e) {
       print("❌ Hijri adjustment API error: $e");
       _hasCalledHijriApi = false;
+      await UserPreferencesUtils.storeAutoHijriOffset(0);
       await UserPreferencesUtils.storeHijriOffset(0);
 
       try {
@@ -308,15 +318,22 @@ class LocationPermissionController extends GetxController
     print("📅 User selected: Continue with Default");
 
     try {
-      final storedOffset = UserPreferencesUtils.hijriOffset ?? 0;
-      print("📥 Using stored offset: $storedOffset");
+      final storedAutoOffset = UserPreferencesUtils.autoHijriOffset ?? 0;
+      print("📥 Using stored auto offset: $storedAutoOffset");
+
+      await UserPreferencesUtils.setCalendarCorrectionMode('auto');
+      await UserPreferencesUtils.storeHijriOffset(storedAutoOffset);
 
       try {
         final hijriController = Get.find<HijriAdjustmentController>();
-        await hijriController.setOffset(storedOffset);
-        print("✅ Hijri controller updated");
+        await hijriController.setOffset(storedAutoOffset);
+
+        final calendarController = Get.find<CalendarSettingsController>();
+        await calendarController.setAutoOffset(storedAutoOffset);
+        await UserPreferencesUtils.setMigrationCompleted();
+        print("✅ Controllers updated");
       } catch (e) {
-        print("⚠️ HijriAdjustmentController not found");
+        print("⚠️ Controller not found");
       }
 
       _navigateToNextScreen();
@@ -332,7 +349,9 @@ class LocationPermissionController extends GetxController
 
     try {
       final calendarController = Get.find<CalendarSettingsController>();
-      await calendarController.updateCalendarCorrection(selectedOffset);
+      await calendarController.updateManualOffset(selectedOffset);
+      await UserPreferencesUtils.setMigrationCompleted();
+
       _navigateToNextScreen();
     } catch (e) {
       print("❌ Calendar correction error: $e");

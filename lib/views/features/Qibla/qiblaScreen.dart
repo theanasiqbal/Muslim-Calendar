@@ -9,7 +9,6 @@ import '../../../routes/app_routes.dart';
 import 'qiblaCompass.dart';
 import '../../../controllers/features/qiblaController.dart';
 import 'package:muslim_calendar/common/widgets/backHandler.dart';
-import 'qibla_finder_widget.dart';
 
 class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
