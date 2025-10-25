@@ -304,6 +304,46 @@ class UserPreferencesUtils {
   }
 
   // Hijri Offset
+  // Auto offset (from API)
+  static Future<void> storeAutoHijriOffset(int offset) async {
+    log("💾 Storing auto hijri offset: $offset");
+    await _storage.saveData('auto_hijri_offset', offset);
+    log("✅ Auto hijri offset stored successfully");
+  }
+
+  static int? get autoHijriOffset {
+    final offset = _storage.readData<int>('auto_hijri_offset');
+    log("🔍 UserPreferencesUtils.autoHijriOffset: $offset");
+    return offset;
+  }
+
+// Manual offset (user selected)
+  static Future<void> storeManualHijriOffset(int offset) async {
+    log("💾 Storing manual hijri offset: $offset");
+    await _storage.saveData('manual_hijri_offset', offset);
+    log("✅ Manual hijri offset stored successfully");
+  }
+
+  static int? get manualHijriOffset {
+    final offset = _storage.readData<int>('manual_hijri_offset');
+    log("🔍 UserPreferencesUtils.manualHijriOffset: $offset");
+    return offset;
+  }
+
+// Calendar correction mode
+  static Future<void> setCalendarCorrectionMode(String mode) async {
+    log("💾 Setting calendar correction mode: $mode");
+    await _storage.saveData('calendar_mode', mode);
+    log("✅ Calendar mode stored successfully");
+  }
+
+  static String get getCalendarCorrectionMode {
+    final mode = _storage.readData<String>('calendar_mode');
+    log("🔍 UserPreferencesUtils.getCalendarCorrectionMode: $mode");
+    return mode ?? 'auto'; // Default to 'auto'
+  }
+
+// Keep existing hijriOffset for active offset
   static int? get hijriOffset {
     final offset = _storage.readData<int>('hijri_offset');
     log("🔍 UserPreferencesUtils.hijriOffset: $offset");
@@ -314,6 +354,16 @@ class UserPreferencesUtils {
     log("💾 Storing hijri offset: $offset");
     await _storage.saveData('hijri_offset', offset);
     log("✅ Hijri offset stored successfully");
+  }
+
+  static Future<void> setMigrationCompleted() async {
+    await _storage.saveData('calendar_migration', true);
+    log("✅ Calendar offset migration completed");
+  }
+
+  static bool get isMigrationCompleted {
+    final completed = _storage.readData<bool>('calendar_migration');
+    return completed ?? false;
   }
 
   static Future<void> clearAllData() async {
