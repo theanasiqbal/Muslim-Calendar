@@ -18,7 +18,6 @@ class CustomDropdownWithImage extends StatelessWidget {
   final void Function(String?) onChanged;
   final String? Function(String?)? validator; // <-- added validator
 
-
   const CustomDropdownWithImage({
     super.key,
     this.id,
@@ -90,7 +89,7 @@ class CustomDropdownWithImage extends StatelessWidget {
                   ],
                   Expanded(
                     child: Text(
-                      item.label,
+                      item.label.tr,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context)
                           .textTheme

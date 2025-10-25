@@ -61,7 +61,7 @@ class MoreController extends GetxController {
 
       // Fields
       request.fields['name'] = name;
-      request.fields['device_id'] = deviceId;
+      request.fields['device_id'] = deviceId ?? 'unknown-device';
 
       // ✅ Attach avatar if provided
       if (avatarFile != null) {
@@ -200,13 +200,16 @@ class MoreController extends GetxController {
     }
   }
 
-  Future<void> signOut() async {
+  Future<void> signOut({String? deviceId}) async {
     try {
       isLoading.value = true;
-      final deviceID = UserPreferencesUtils.getDeviceId;
+
+      // Use provided deviceId or fallback to stored one
+      final deviceID = deviceId ?? await UserPreferencesUtils.getDeviceId;
 
       // Build request model
-      final requestModel = LogOutRequestModel(deviceId: deviceID);
+      final requestModel =
+          LogOutRequestModel(deviceId: deviceID ?? 'unknown-device');
 
       // Make API call using generic helper
       logOutResponseModel = await THttpHelper.post<LogOutResponseModel>(
@@ -217,15 +220,14 @@ class MoreController extends GetxController {
 
       CustomSnackBar.showSuccess(message: logOutResponseModel!.message);
 
-      /// clear storage + reset local vars
-      UserPreferencesUtils.clearAllData();
+      // Clear storage + reset local vars
+      await UserPreferencesUtils.clearAllData();
       isLogIn.value = false;
       userName.value = '';
       userAvatar.value = '';
 
       Get.offAllNamed(AppRoutes.loginScreen);
     } catch (e) {
-      isLoading.value = false;
       CustomSnackBar.showError(message: e.toString());
     } finally {
       isLoading.value = false;

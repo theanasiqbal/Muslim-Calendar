@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/sizes.dart';
 import '../../../utils/device/device_utility.dart';
@@ -17,6 +16,7 @@ class CustomFormField extends StatefulWidget {
   final int? maxLines;
   final int? minLines;
   final Color? color;
+  final void Function(String)? onChanged; // 👈 Added this parameter
 
   const CustomFormField({
     super.key,
@@ -30,6 +30,7 @@ class CustomFormField extends StatefulWidget {
     this.maxLines,
     this.minLines,
     this.color,
+    this.onChanged, // 👈 Added this parameter
   });
 
   @override
@@ -49,6 +50,7 @@ class _CustomFormFieldState extends State<CustomFormField> {
       validator: widget.validator,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
+      onChanged: widget.onChanged, // 👈 Added this line
       decoration: InputDecoration(
         // prefixIcon: Padding(
         //   padding: const EdgeInsets.all(12),

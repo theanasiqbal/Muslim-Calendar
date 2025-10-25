@@ -123,10 +123,42 @@ class UserPreferencesUtils {
     log("✅ School of thought stored successfully");
   }
 
+  static Future<void> setLanguage(String language) async {
+    await _storage.saveData('language', language);
+  }
+
+  static String? get getLanguage {
+    final language = _storage.readData<String>('language'); // must be sync
+    return language;
+  }
+
+  static Future<void> setCountry(String country) async {
+    await _storage.saveData('country', country);
+  }
+
+  static String? get getcountry {
+    final Country = _storage.readData<String>('country');
+    return Country;
+  }
+
   static Future<void> storePractice(String practise) async {
     log("💾 Storing practise of thought: $practise");
     await _storage.saveData('practise', practise);
     log("✅ practise stored successfully");
+  }
+
+  static String? get getPractice {
+    final practice = _storage.readData<String>('practise');
+    return practice;
+  }
+
+  static Future<void> storePracticeLabel(String practise) async {
+    await _storage.saveData('practise_label', practise);
+  }
+
+  static String? get getPracticeLabel {
+    final practice = _storage.readData<String>('practise_label');
+    return practice;
   }
 
   static Future<void> storeCalculationMethod(String method) async {
@@ -180,15 +212,17 @@ class UserPreferencesUtils {
     log("✅ device_id stored successfully");
   }
 
-  static String get getDeviceId {
+  static String? get getDeviceId {
     final deviceId = _storage.readData<String>('device_id');
-    log("🔍 UserPreferencesUtils.deviceID: $deviceId");
-    return deviceId.toString();
+    print("🔍 Raw deviceId from storage: $deviceId");
+    print("🔍 Type of deviceId: ${deviceId.runtimeType}");
+    print("🔍 Is deviceId null? ${deviceId == null}");
+    return deviceId;
   }
 
   static Future<void> saveFcmToken(String fcmToken) async {
     await _storage.saveData('fcm_token', fcmToken);
-    log("✅ FcmToken stored successfully");
+    print("✅ FcmToken stored successfully");
   }
 
   static String get getFcmToken {
@@ -330,5 +364,15 @@ class UserPreferencesUtils {
       'prayerNotifications': prayerNotificationsEnabled,
       'notificationAdvanceTime': notificationAdvanceTime,
     };
+  }
+
+  static bool isUserLoggedIn() {
+    final accessToken = getAccessToken;
+    final userId = getID; // make sure you have a similar getter for user ID
+
+    return accessToken != null &&
+        accessToken.isNotEmpty &&
+        userId != null &&
+        userId.isNotEmpty;
   }
 }

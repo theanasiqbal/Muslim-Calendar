@@ -24,6 +24,7 @@ class ForgotPassword extends StatelessWidget {
   final forgotController = Get.put(ForgotPasswordController());
   final buttonController1 =
       Get.put(ActionButtonController(), tag: 'otpBtn'); // verify button
+  final RxBool _submitted = false.obs;
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +33,11 @@ class ForgotPassword extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-          child: Obx(
-            () {
-              return Form(
+          child: Obx(() => Form(
                 key: _formKey,
+                autovalidateMode: _submitted.value
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -72,7 +74,9 @@ class ForgotPassword extends StatelessWidget {
                     AuthFormField(
                       label: "email".tr,
                       controller: emailController,
-                      validator: validationUtils.validateEmail,
+                      validator: _submitted.value
+                          ? validationUtils.validateEmail
+                          : (_) => null,
                       keyboardType: TextInputType.emailAddress,
                     ),
 
@@ -90,6 +94,10 @@ class ForgotPassword extends StatelessWidget {
                             textColor: TColors.white,
                             title: "sendOtp".tr,
                             onPressed: () async {
+                              _submitted.value = true;
+                              // Wait for form to rebuild with new autovalidateMode
+                              await Future.delayed(Duration(milliseconds: 50));
+
                               if (_formKey.currentState!.validate()) {
                                 await forgotController.forgotPassword(
                                   email: emailController.text,
@@ -100,9 +108,7 @@ class ForgotPassword extends StatelessWidget {
                           ),
                   ],
                 ),
-              );
-            },
-          ),
+              )),
         ),
       ),
     );

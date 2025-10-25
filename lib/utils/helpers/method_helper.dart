@@ -27,13 +27,15 @@ class MethodService {
     final response = await http.get(url);
 
     if (response.statusCode == 200) {
-      final data = json.decode(response.body)['data'] as List;
-      return data.map((method) {
+      final data = json.decode(response.body)['data'] as Map<String, dynamic>;
+
+      return data.values.map((method) {
+        final location = method['location'] ?? {};
         return {
           'id': method['id'],
           'name': method['name'],
-          'latitude': method['location']['latitude'],
-          'longitude': method['location']['longitude'],
+          'latitude': location['latitude'],
+          'longitude': location['longitude'],
         };
       }).toList();
     } else {

@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../utils/helpers/location_Helper.dart';
-import '../../utils/helpers/user_preference.dart'; // Import your UserPreferencesUtils
+import '../../utils/helpers/user_preference.dart';
 
 class QiblaController extends GetxController {
   final qiblaDirection = RxDouble(0.0);
@@ -17,6 +17,7 @@ class QiblaController extends GetxController {
   final loading = true.obs;
 
   var position;
+  Position? get currentPosition => position;
   final city = ''.obs;
 
   bool isQiblahLocked = false;
@@ -63,7 +64,8 @@ class QiblaController extends GetxController {
           city.value = storedCity ?? "Unknown";
 
           log("🎯 Calculating Qibla direction from stored location");
-          final targetDirection = _calculateQiblaDirection(storedLat, storedLng);
+          final targetDirection =
+              _calculateQiblaDirection(storedLat, storedLng);
           _setupQiblahStream(targetDirection);
           return;
         } else {
@@ -94,9 +96,9 @@ class QiblaController extends GetxController {
       log("✅ Qibla city obtained: ${city.value}");
 
       log("🧭 Calculating Qibla direction from fresh location");
-      final targetDirection = _calculateQiblaDirection(position.latitude, position.longitude);
+      final targetDirection =
+          _calculateQiblaDirection(position.latitude, position.longitude);
       _setupQiblahStream(targetDirection);
-
     } catch (e) {
       log("❌ Qibla Init Error: $e");
     } finally {
@@ -139,23 +141,27 @@ class QiblaController extends GetxController {
     });
   }
 
-  double _calculateQiblaDirection(double lat, double lng) {
-    const kaabaLat = 21.4225;
-    const kaabaLng = 39.8262;
+  // FIXED: Using the correct bearing formula from QiblaFinderWidget
+  double _calculateQiblaDirection(double userLat, double userLon) {
+    const double kaabaLat = 21.422487;
+    const double kaabaLon = 39.826206;
 
-    final deltaLng = _toRadians(kaabaLng - lng);
-    final userLatRad = _toRadians(lat);
-    final kaabaLatRad = _toRadians(kaabaLat);
+    final double userLatRad = _toRadians(userLat);
+    final double userLonRad = _toRadians(userLon);
+    final double kaabaLatRad = _toRadians(kaabaLat);
+    final double kaabaLonRad = _toRadians(kaabaLon);
 
-    final x = math.sin(deltaLng);
-    final y = math.cos(userLatRad) * math.tan(kaabaLatRad) -
-        math.sin(userLatRad) * math.cos(deltaLng);
+    final double dLon = kaabaLonRad - userLonRad;
 
-    final direction = math.atan2(x, y);
-    final degrees = (_toDegrees(direction) + 360) % 360;
+    final double y = math.sin(dLon) * math.cos(kaabaLatRad);
+    final double x = math.cos(userLatRad) * math.sin(kaabaLatRad) -
+        math.sin(userLatRad) * math.cos(kaabaLatRad) * math.cos(dLon);
+
+    final double bearing = math.atan2(y, x);
+    final double degrees = (_toDegrees(bearing) + 360) % 360;
 
     log("🕋 Qibla direction calculated: ${degrees.toStringAsFixed(2)}° "
-        "(from Lat: $lat, Lng: $lng)");
+        "(from Lat: $userLat, Lng: $userLon)");
 
     return degrees;
   }

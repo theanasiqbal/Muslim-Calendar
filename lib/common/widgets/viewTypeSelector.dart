@@ -33,6 +33,7 @@ class ViewTypePopup extends StatelessWidget {
           children: controller.viewTypes.map((item) {
             final isSelected =
                 controller.selectedViewType.value == item['label'];
+            final label = (item['label']).toString().toLowerCase();
             return InkWell(
               onTap: () {
                 controller.setViewType(item['label']);
@@ -59,7 +60,7 @@ class ViewTypePopup extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        item['label'],
+                        label.tr,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight:

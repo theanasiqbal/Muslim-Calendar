@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -7,29 +8,49 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../local_storage/storage_utility.dart';
 import 'package:uuid/uuid.dart';
+import '../helpers/user_preference.dart';
+import '../../controllers/features/more/moreController.dart';
 
 class TDeviceUtils {
-  static const _storage = FlutterSecureStorage();
-  static const _key = 'device_id';
+  static final _storage = TLocalStorage();
+
   static Future<String> getDeviceId() async {
     try {
-      // Check if already stored
-      String? deviceId = await _storage.read(key: _key);
-      if (deviceId != null && deviceId.isNotEmpty) {
-        print('deviceId $deviceId');
-        return deviceId;
+      final deviceId = UserPreferencesUtils.getDeviceId; // Now this is String?
+      print('Get deviceId $deviceId');
+
+      // Check if deviceId is null or empty
+      if (deviceId == null || deviceId.isEmpty) {
+        // Generate new ID
+        final newId = const Uuid().v4();
+        await UserPreferencesUtils.saveDeviceId(newId);
+        print("🆕 Generated fresh device ID: $newId");
+        return newId;
       }
 
-      // Generate new UUID if not found
-      final newId = const Uuid().v4();
-      print('deviceId $newId');
-      await _storage.write(key: _key, value: newId);
-      return newId;
+      // Detect old build-style IDs like UP1A.231005.007
+      final oldIdPattern =
+          RegExp(r'^[A-Z]{2}\d[A-Z]\.\d{6}\.\d{3}(?:\.[A-Z]\d)?$');
+
+      if (oldIdPattern.hasMatch(deviceId)) {
+        log("⚠️ Old-format device ID detected: $deviceId");
+        print("🚪 Signing out user due to legacy device ID...");
+        await UserPreferencesUtils.clearAllData();
+
+        // Generate and save new UUID after logout clears prefs
+        final newId = const Uuid().v4();
+        await UserPreferencesUtils.saveDeviceId(newId);
+        log("✅ New UUID generated after legacy sign-out: $newId");
+        return newId;
+      }
+
+      log("✅ Existing valid device ID: $deviceId");
+      return deviceId;
     } catch (e) {
       print("❌ Error generating device ID: $e");
-      return const Uuid().v4(); // Fallback
+      return const Uuid().v4();
     }
   }
 

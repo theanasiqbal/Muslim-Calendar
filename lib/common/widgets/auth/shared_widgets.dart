@@ -8,7 +8,7 @@ import 'package:muslim_calendar/models/custom_DropDownItemModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
 import 'package:muslim_calendar/utils/constants/image_strings.dart';
 import 'package:muslim_calendar/utils/constants/sizes.dart';
-
+import '../../../utils/helpers/user_preference.dart';
 import '../../../controllers/commonControllers/authHeaderController.dart';
 import '../onBoarding/customFormField.dart';
 
@@ -250,7 +250,8 @@ class AuthHeader extends StatelessWidget {
             }).toList(),
             onChanged: (DropdownItemModel? newValue) {
               if (newValue != null) {
-                controller.selectedLanguage.value = newValue.label;
+                UserPreferencesUtils.setLanguage(newValue.label);
+                controller.setLanguage(value: newValue.label);
               }
             },
             isDense: true,
@@ -271,6 +272,7 @@ class AuthFormField extends StatelessWidget {
   final String? Function(String?)? validator;
   final bool isPassword;
   final TextInputType? keyboardType;
+  final void Function(String)? onChanged; // 👈 Added this parameter
 
   const AuthFormField({
     super.key,
@@ -279,6 +281,7 @@ class AuthFormField extends StatelessWidget {
     required this.validator,
     this.isPassword = false,
     this.keyboardType,
+    this.onChanged, // 👈 Added this parameter
   });
 
   @override
@@ -296,6 +299,7 @@ class AuthFormField extends StatelessWidget {
           keyboardType: keyboardType ?? TextInputType.text,
           validator: validator,
           maxLines: 1,
+          onChanged: onChanged, // 👈 Added this line
         ),
         const SizedBox(height: TSizes.spaceBtwInputFields),
       ],
@@ -331,19 +335,19 @@ class AuthSocialButtons extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-            //  _buildSocialButton(
-             //   context: context,
+              //  _buildSocialButton(
+              //   context: context,
               //  iconPath: 'assets/icons/icon_google.svg',
-                //label: 'Google',
-                //onPressed: onGooglePressed,
+              //label: 'Google',
+              //onPressed: onGooglePressed,
               //),
               //const SizedBox(width: TSizes.spaceBtwInputFields),
-             // _buildSocialButton(
+              // _buildSocialButton(
               //  context: context,
               //  iconPath: 'assets/icons/icon_apple.svg',
-               // label: 'Apple',
-               // onPressed: onApplePressed,
-             // ),
+              // label: 'Apple',
+              // onPressed: onApplePressed,
+              // ),
             ],
           ),
         ),

@@ -255,6 +255,54 @@ class AppTranslation extends Translations {
           "invalidSession": "Invalid session. Please try again.",
           "missingRequiredInformation":
               "Missing required information. Please try again.",
+          "languageSettings": "Language settings",
+          "updatePractise": "Update Practice",
+          // --Validation
+          "pleaseEnterYourFullName": "Please enter your full name",
+          "pleaseEnterYourEmail": "Please enter your email",
+          "pleaseEnterYourPassword": "Please enter your password",
+          "otpSentToEmail":
+              "We have sent you an OTP on your registered email address",
+          "otpCannotBeEmpty": "OTP cannot be empty",
+
+          "pleaseEnterValidOtp": "Please enter a valid 4-digit OTP",
+          "otpDigitsOnly": "OTP must contain only digits",
+          "fullNameLettersOnly":
+              "Full name can only contain letters and spaces",
+          "pleaseEnterYourPhoneNumber": "Please enter your phone number",
+          "phoneNumberTenDigits": "Phone number must be 10 digits",
+          "validEmailAddress": "Please enter a valid email address",
+          "enterEndRepeat": "Enter End Repeat",
+          "endRepeatLettersOnly":
+              "End Repeat can only contain letters and spaces",
+          "passwordRequirements":
+              "Password must be at least 8 characters long and include 1 uppercase, 1 lowercase, and 1 number",
+          "pleaseConfirmYourPassword": "Please confirm your password",
+          "passwordsDoNotMatch": "Passwords do not match",
+          "titleIsRequired": "title is required",
+          "titleFormat":
+              "title must be 3-100 characters (letters, numbers, spaces, -_,.)",
+          "locationIsRequired": "Location is required",
+          "validLocation": "Enter a valid location (5-200 characters)",
+          "invalidTag":
+              "Tag can only contain alphanumeric characters, spaces, -_# (max 30)",
+          "notesTooLong": "Notes cannot exceed 1000 characters",
+          "yourPracticeHasBeenUpdatedTo": "Your practice has been updated to",
+          "languageChangedTo": "Language changed to",
+          "compact": "Compact",
+          "stacked": "Stacked",
+          "details": "Details",
+          "list": "List",
+          "year": "Year",
+          "country": "Country",
+          "selectCountry": "Select country",
+          "pleaseSelectCountry": "Please select your country",
+          "search": "Search",
+          "startTypingToSearch": "Start typing to search",
+          "pleaseEnterTag": "Please enter tag",
+          "pleaseSelectStartAndEndDate": "Please select start and end date",
+          "pleaseFillAllRequiredFields": "Please fill all required fields",
+          "pleaseEnterLocation": "Please enter location"
         },
         "ur_PK": {
           // -- GLOBAL Texts
@@ -454,11 +502,11 @@ class AppTranslation extends Translations {
           "deleteAccount": "Hapus Akun",
           "signOut": "Keluar",
           "guestUser": "Pengguna Tamu",
-          "editProfile": "Edit Profil",
+          "editProfile": "Sunting Profil",
           "loginRegister": "Masuk / Daftar",
 
           // --Edit Profile Screen
-          "editProfileTitle": "Edit Profil",
+          "editProfileTitle": "Sunting Profil",
           "chooseFromGallery": "Pilih dari Galeri",
           "takePhoto": "Ambil Foto",
           "validationErrorTitle": "Kesalahan Validasi",
@@ -634,7 +682,58 @@ class AppTranslation extends Translations {
           "resetPassword": "Atur Ulang Kata Sandi",
           "invalidSession": "Sesi tidak valid. Silakan coba lagi.",
           "missingRequiredInformation":
-              "Informasi wajib hilang. Silakan coba lagi."
-        },
+              "Informasi wajib hilang. Silakan coba lagi.",
+          "languageSettings": "Pengaturan bahasa",
+          "updatePractise": "Perbarui Praktik",
+
+          // --Validation
+          "pleaseEnterYourFullName": "Silakan masukkan nama lengkap Anda",
+          "pleaseEnterYourEmail": "Silakan masukkan email Anda",
+          "pleaseEnterYourPassword": "Silakan masukkan kata sandi Anda",
+          "otpSentToEmail":
+              "Kami telah mengirimkan OTP ke alamat email yang terdaftar",
+          "otpCannotBeEmpty": "OTP tidak boleh kosong",
+          "pleaseEnterValidOtp": "Silakan masukkan OTP 4 digit yang valid",
+          "otpDigitsOnly": "OTP hanya boleh berisi angka",
+          "fullNameLettersOnly":
+              "Nama lengkap hanya boleh berisi huruf dan spasi",
+          "pleaseEnterYourPhoneNumber": "Silakan masukkan nomor telepon Anda",
+          "phoneNumberTenDigits": "Nomor telepon harus terdiri dari 10 digit",
+          "validEmailAddress": "Silakan masukkan alamat email yang valid",
+          "enterEndRepeat": "Masukkan Akhir Pengulangan",
+          "endRepeatLettersOnly":
+              "Akhir Pengulangan hanya boleh berisi huruf dan spasi",
+          "passwordRequirements":
+              "Kata sandi harus memiliki minimal 8 karakter dan mencakup 1 huruf besar, 1 huruf kecil, dan 1 angka",
+          "pleaseConfirmYourPassword": "Silakan konfirmasi kata sandi Anda",
+          "passwordsDoNotMatch": "Kata sandi tidak cocok",
+          "titleIsRequired": "Judul wajib diisi",
+          "titleFormat":
+              "Judul harus terdiri dari 3-100 karakter (huruf, angka, spasi, -_,.)",
+          "locationIsRequired": "Lokasi wajib diisi",
+          "validLocation": "Masukkan lokasi yang valid (5-200 karakter)",
+          "invalidTag":
+              "Tag hanya boleh berisi huruf, angka, spasi, -_# (maksimal 30 karakter)",
+          "notesTooLong": "Catatan tidak boleh lebih dari 1000 karakter",
+          "yourPracticeHasBeenUpdatedTo":
+              "Praktik Anda telah diperbarui menjadi",
+          "languageChangedTo": "Bahasa diubah menjadi",
+          "compact": "Ringkas",
+          "stacked": "Bertumpuk",
+          "details": "Rincian",
+          "list": "Daftar",
+          "year": "Tahun",
+          "country": "Negara",
+          "selectCountry": "Pilih negara",
+          "pleaseSelectCountry": "Silakan pilih negara Anda",
+          "search": "Cari",
+          "startTypingToSearch": "Mulai mengetik untuk mencari",
+          "pleaseEnterTag": "Silakan masukkan tag",
+          "pleaseSelectStartAndEndDate":
+              "Silakan pilih tanggal mulai dan berakhir",
+          "pleaseFillAllRequiredFields":
+              "Silakan isi semua kolom yang wajib diisi",
+          "pleaseEnterLocation": "Silakan masukkan lokasi"
+        }
       };
 }

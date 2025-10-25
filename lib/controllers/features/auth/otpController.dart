@@ -185,7 +185,8 @@ class OtpController extends GetxController {
           email: email,
           code: code,
         ),
-        deviceDetails: DeviceDetails(deviceId: deviceID, os: osVersion),
+        deviceDetails: DeviceDetails(
+            deviceId: deviceID ?? 'unknown-device', os: osVersion),
       );
 
       // Make API call using generic helper

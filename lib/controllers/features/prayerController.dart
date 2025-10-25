@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import 'dart:async';
 import 'package:get_storage/get_storage.dart';
 import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_controller.dart';
-
+import 'package:characters/characters.dart';
 import '../../models/prayers/prayerTimingsResponse.dart';
 import '../../utils/helpers/location_Helper.dart';
 import '../../utils/helpers/user_preference.dart';
@@ -124,22 +124,68 @@ class PrayerController extends GetxController {
   }
 
   String _cleanDiacritics(String text) {
-    return text
-        .replaceAll('ā', 'a')
-        .replaceAll('ī', 'i')
-        .replaceAll('ū', 'u')
-        .replaceAll('ḍ', 'd')
-        .replaceAll('ḥ', 'h')
-        .replaceAll('Ḍ', 'D')
-        .replaceAll('Ḥ', 'H')
-        .replaceAll('Ṣ', 'S')
-        .replaceAll('ṣ', 's')
-        .replaceAll('Ṭ', 'T')
-        .replaceAll('ṭ', 't')
-        .replaceAll('Ẓ', 'Z')
-        .replaceAll('ẓ', 'z')
-        .replaceAll('ʿ', '\'')
-        .replaceAll('ʾ', '\'');
+    const diacriticMap = {
+      // --- Basic Arabic transliteration ---
+      'ā': 'a', 'Ā': 'A',
+      'ī': 'i', 'Ī': 'I',
+      'ū': 'u', 'Ū': 'U',
+      'ḍ': 'd', 'Ḍ': 'D',
+      'ḥ': 'h', 'Ḥ': 'H',
+      'ṣ': 's', 'Ṣ': 'S',
+      'ṭ': 't', 'Ṭ': 'T',
+      'ẓ': 'z', 'Ẓ': 'Z',
+      'ʿ': '\'', 'ʾ': '\'',
+      'ḫ': 'kh', 'Ḫ': 'Kh',
+      'ġ': 'gh', 'Ġ': 'Gh',
+      'š': 'sh', 'Š': 'Sh',
+      'č': 'ch', 'Č': 'Ch',
+      'ẗ': 't', 'ẖ': 'h',
+
+      // --- Vowels with accents/macrons ---
+      'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a',
+      'ă': 'a', 'ą': 'a', 'A': 'A', 'Á': 'A', 'À': 'A', 'Â': 'A', 'Ä': 'A',
+      'Ã': 'A', 'Å': 'A', 'Ă': 'A', 'Ą': 'A',
+
+      'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'ē': 'e', 'ĕ': 'e',
+      'ė': 'e', 'ę': 'e', 'ě': 'e',
+      'É': 'E', 'È': 'E', 'Ê': 'E', 'Ë': 'E', 'Ē': 'E', 'Ĕ': 'E',
+      'Ė': 'E', 'Ę': 'E', 'Ě': 'E',
+
+      'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ĩ': 'i', 'i': 'i', 'ĭ': 'i',
+      'İ': 'I', 'Í': 'I', 'Ì': 'I', 'Î': 'I', 'Ï': 'I', 'Ĩ': 'I', 'I': 'I',
+      'Ĭ': 'I',
+
+      'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ō': 'o', 'ŏ': 'o',
+      'ő': 'o',
+      'Ó': 'O', 'Ò': 'O', 'Ô': 'O', 'Ö': 'O', 'Õ': 'O', 'Ō': 'O', 'Ŏ': 'O',
+      'Ő': 'O',
+
+      'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ũ': 'u', 'u': 'u',
+      'ŭ': 'u', 'ů': 'u', 'ű': 'u',
+      'Ú': 'U', 'Ù': 'U', 'Û': 'U', 'Ü': 'U', 'Ũ': 'U', 'U': 'U',
+      'Ŭ': 'U', 'Ů': 'U', 'Ű': 'U',
+
+      // --- Consonants with dots/caron/tail ---
+      'ç': 'c', 'ć': 'c', 'ĉ': 'c', 'ċ': 'c', 'c': 'c',
+      'Ç': 'C', 'Ć': 'C', 'Ĉ': 'C', 'Ċ': 'C', 'C': 'C',
+
+      'ñ': 'n', 'ń': 'n', 'ņ': 'n', 'ň': 'n',
+      'Ñ': 'N', 'Ń': 'N', 'Ņ': 'N', 'Ň': 'N',
+
+      'ř': 'r', 'ŗ': 'r', 'ŕ': 'r',
+      'Ř': 'R', 'Ŗ': 'R', 'Ŕ': 'R',
+
+      'ś': 's', 'ŝ': 's', 'ş': 's', 's': 's',
+      'Ś': 'S', 'Ŝ': 'S', 'Ş': 'S', 'S': 'S',
+
+      'ý': 'y', 'ÿ': 'y', 'ŷ': 'y',
+      'Ý': 'Y', 'Ÿ': 'Y', 'Ŷ': 'Y',
+
+      'ż': 'z', 'ź': 'z', 'ž': 'z',
+      'Ż': 'Z', 'Ź': 'Z', 'Ž': 'Z',
+    };
+
+    return text.split('').map((char) => diacriticMap[char] ?? char).join();
   }
 
   Future<void> initPrayerData() async {

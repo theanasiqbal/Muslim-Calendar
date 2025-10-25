@@ -14,6 +14,6 @@ Future<void> main() async {
   );
 
   await GetStorage.init();
-  await initApp();
-  runApp(const App());
+  final locale = await initApp(); // get locale from init
+  runApp(App(initialLocale: locale));
 }
