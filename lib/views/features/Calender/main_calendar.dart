@@ -1091,8 +1091,6 @@ class MainCalendarState extends State<MainCalendar>
                                                       });
                                                       displayService
                                                           .setGregorianPrimary();
-                                                      _scrollToToday(
-                                                          animated: true);
                                                     },
                                                     child: Container(
                                                       decoration: BoxDecoration(
