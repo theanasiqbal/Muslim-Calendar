@@ -9,7 +9,6 @@ import 'package:muslim_calendar/models/events/delete_response_model.dart';
 import 'package:muslim_calendar/models/events/getEventRequesModel.dart';
 import 'package:muslim_calendar/models/events/getReminderResponseModel.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
-import 'package:muslim_calendar/views/features/Calender/CalenderViewsMainScreen.dart';
 import 'package:muslim_calendar/views/features/nav_views.dart';
 
 import '../../../models/custom_DropDownItemModel.dart';
