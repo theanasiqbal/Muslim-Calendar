@@ -6,11 +6,23 @@ import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
-import 'controllers/features/more/moreController.dart';
+import 'controllers/commonControllers/CalendarDisplayServiceController.dart';
+import 'controllers/view_controller/ViewTypeController.dart';
+import 'controllers/commonControllers/hijri_adjustment_controller.dart';
+import 'controllers/commonControllers/islamic_events_package_controller.dart';
+import 'controllers/features/calenderController.dart';
+import 'controllers/features/event_controller/eventController.dart';
 
 Future<Locale> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final LanguageController controller = Get.put(LanguageController());
+  Get.put(LanguageController(), permanent: true);
+  Get.put(EventController(), permanent: true);
+  Get.put(ViewTypeController());
+  Get.put(IslamicEventsController(), permanent: true);
+  Get.put(EventController(), permanent: true);
+  Get.put(HijriAdjustmentController(), permanent: true);
+  Get.put(HijriCalendarController(), permanent: true);
+  Get.put(CalendarDisplayService(), permanent: true);
   final latitude = UserPreferencesUtils.latitude;
   final longitude = UserPreferencesUtils.longitude;
   var conventionId = UserPreferencesUtils.conventionId;

@@ -3,9 +3,11 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
+import 'package:muslim_calendar/controllers/view_controller/view_type.dart';
+import 'package:muslim_calendar/routes/app_routes.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
-import '../../../controllers/commonControllers/ViewTypeController.dart';
+import '../../../controllers/view_controller/ViewTypeController.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart'; // ADD THIS IMPORT
@@ -22,13 +24,12 @@ class YearlyCalendar extends StatefulWidget {
 
 class _YearlyCalendarState extends State<YearlyCalendar>
     with TickerProviderStateMixin {
-  final HijriCalendarController controller = Get.put(HijriCalendarController());
-  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
-  final CalendarDisplayService displayService =
-      Get.put(CalendarDisplayService());
+  final HijriCalendarController controller = Get.find();
+  final ViewTypeController viewTypeController = Get.find();
+  final CalendarDisplayService displayService = Get.find();
 
   // ADD HIJRI ADJUSTMENT CONTROLLER
-  late final HijriAdjustmentController hijriAdjustmentController;
+  final HijriAdjustmentController hijriAdjustmentController = Get.find();
 
   late ScrollController _scrollController;
   late AnimationController _animationController;
@@ -44,14 +45,6 @@ class _YearlyCalendarState extends State<YearlyCalendar>
   @override
   void initState() {
     super.initState();
-
-    // INITIALIZE HIJRI ADJUSTMENT CONTROLLER
-    try {
-      hijriAdjustmentController = Get.find<HijriAdjustmentController>();
-    } catch (e) {
-      hijriAdjustmentController = Get.put(HijriAdjustmentController());
-    }
-
     // Initialize with better physics for smoother scrolling
     _scrollController = ScrollController();
 
@@ -497,7 +490,7 @@ class _YearlyCalendarState extends State<YearlyCalendar>
         String dayText = '';
         if (isCurrentMonth) {
           dayText = isHijri
-              ? '${_getAdjustedHijriDate(currentDate).hDay}' // USE ADJUSTED DATE
+              ? '${_getAdjustedHijriDate(currentDate).hDay}'
               : '${currentDate.day}';
         }
 
@@ -600,7 +593,8 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                   isHijri: true,
                   onTap: () {
                     controller.setTargetHijriDate(hijri.hYear, hijri.hMonth);
-                    viewTypeController.selectedViewType.value = 'Compact';
+                    viewTypeController.selectedView.value = ViewType.COMPACT;
+                    Get.back();
                   },
                 );
               },
@@ -677,7 +671,8 @@ class _YearlyCalendarState extends State<YearlyCalendar>
                     // USE ADJUSTED HIJRI DATE FOR NAVIGATION
                     final hijri = _getAdjustedHijriDate(gregorianMonth);
                     controller.setTargetHijriDate(hijri.hYear, hijri.hMonth);
-                    viewTypeController.selectedViewType.value = 'Compact';
+                    viewTypeController.selectedView.value = ViewType.COMPACT;
+                    Get.back();
                   },
                 );
               },
@@ -703,7 +698,7 @@ class _YearlyCalendarState extends State<YearlyCalendar>
       // WRAP BODY IN OBX TO MAKE IT REACTIVE TO OFFSET CHANGES
       body: Obx(() {
         // FORCE REBUILD WHEN OFFSET CHANGES
-        final currentOffset = hijriAdjustmentController.offset;
+        hijriAdjustmentController.offset;
 
         if (controller.monthList.isEmpty) {
           return const Center(child: CircularProgressIndicator());

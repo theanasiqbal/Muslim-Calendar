@@ -3,14 +3,13 @@ import 'package:muslim_calendar/views/auth/forgotPassword.dart';
 import 'package:muslim_calendar/views/auth/otp.dart';
 import 'package:muslim_calendar/views/auth/register.dart';
 import 'package:muslim_calendar/views/auth/resetPassword.dart';
-import 'package:muslim_calendar/views/features/Calender/CalenderViewsMainScreen.dart';
+import 'package:muslim_calendar/views/features/Calender/main_calendar.dart';
 import 'package:muslim_calendar/views/features/Calender/yearlyCalender.dart';
 import 'package:muslim_calendar/views/features/Prayer/prayerSettingScreen.dart';
 import 'package:muslim_calendar/views/features/nav_views.dart';
 import 'package:muslim_calendar/views/onBoarding/splash_screen.dart';
 import '../middlewares/analytics_middleware.dart';
 import '../views/auth/login.dart';
-import '../views/features/Calender/StackedCalendar.dart';
 import '../views/features/Calender/search_results_screen.dart';
 import '../views/features/More/moreScreen.dart';
 import '../views/features/Prayer/prayerScreen.dart';
@@ -80,7 +79,7 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.mainCalendarView,
-      page: () => CalenderViewsMainScreen(),
+      page: () => MainCalendar(),
       middlewares: [
         AnalyticsMiddleware(screenClass: 'CalendarViewsMainScreen')
       ],
@@ -89,11 +88,6 @@ class AppPages {
       name: AppRoutes.yearlyCalendar,
       page: () => YearlyCalendar(),
       middlewares: [AnalyticsMiddleware(screenClass: 'YearlyCalendarScreen')],
-    ),
-    GetPage(
-      name: AppRoutes.stackedCalendar,
-      page: () => const StackedCalendar(),
-      middlewares: [AnalyticsMiddleware(screenClass: 'StackedCalendarScreen')],
     ),
     GetPage(
       name: AppRoutes.prayer,

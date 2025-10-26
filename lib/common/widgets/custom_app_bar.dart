@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/controllers/commonControllers/search_controller.dart';
-import '../../controllers/commonControllers/ViewTypeController.dart';
+import '../../controllers/view_controller/ViewTypeController.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/device/device_utility.dart';
 

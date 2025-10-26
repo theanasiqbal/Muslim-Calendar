@@ -9,9 +9,8 @@ import 'package:muslim_calendar/views/features/Calender/calender_settings_screen
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
 import '../../../common/widgets/CustomGraidentLine.dart';
 import '../../../common/widgets/custom_app_bar.dart';
-import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
-import '../../../controllers/commonControllers/ViewTypeController.dart';
+import '../../../controllers/view_controller/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 import '../../../utils/constants/colors.dart';
