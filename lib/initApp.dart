@@ -7,6 +7,7 @@ import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
 import 'controllers/commonControllers/CalendarDisplayServiceController.dart';
+import 'controllers/commonControllers/search_controller.dart';
 import 'controllers/view_controller/ViewTypeController.dart';
 import 'controllers/commonControllers/hijri_adjustment_controller.dart';
 import 'controllers/commonControllers/islamic_events_package_controller.dart';
@@ -23,6 +24,7 @@ Future<Locale> initApp() async {
   Get.put(HijriAdjustmentController(), permanent: true);
   Get.put(HijriCalendarController(), permanent: true);
   Get.put(CalendarDisplayService(), permanent: true);
+  Get.put(SearchControllerForEvents(), permanent: true);
   final latitude = UserPreferencesUtils.latitude;
   final longitude = UserPreferencesUtils.longitude;
   var conventionId = UserPreferencesUtils.conventionId;

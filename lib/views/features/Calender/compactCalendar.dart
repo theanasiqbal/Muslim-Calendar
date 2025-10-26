@@ -34,23 +34,14 @@ class CompactCalendar extends StatefulWidget {
 }
 
 class _CompactCalendarState extends State<CompactCalendar> {
-  final HijriCalendarController controller = Get.put(HijriCalendarController());
-  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
-  final CalendarDisplayService displayService =
-      Get.put(CalendarDisplayService());
-
+  final HijriCalendarController controller = Get.find();
+  final ViewTypeController viewTypeController = Get.find();
+  final CalendarDisplayService displayService = Get.find();
+  final HijriAdjustmentController hijriAdjustmentController = Get.find();
   late DateTime selectedDate;
   late List<Datum> events;
   late List<DatumForRemainders> reminders; // Add this
   late PageController _pageController;
-
-  HijriAdjustmentController get hijriAdjustmentController {
-    try {
-      return Get.find<HijriAdjustmentController>();
-    } catch (e) {
-      return Get.put(HijriAdjustmentController());
-    }
-  }
 
   @override
   void initState() {
