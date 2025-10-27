@@ -6,11 +6,37 @@ import 'package:muslim_calendar/utils/device/device_utility.dart';
 import 'package:muslim_calendar/utils/helpers/cloud_helper_functions.dart';
 import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
-import 'controllers/features/more/moreController.dart';
+import 'controllers/commonControllers/CalendarDisplayServiceController.dart';
+import 'controllers/commonControllers/search_controller.dart';
+import 'controllers/commonControllers/ViewTypeController.dart';
+import 'controllers/commonControllers/hijri_adjustment_controller.dart';
+import 'controllers/commonControllers/islamic_events_package_controller.dart';
+import 'controllers/features/calenderController.dart';
+import 'controllers/features/event_controller/eventController.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'models/prayers/prayer_times_cache.dart';
 
 Future<Locale> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   final LanguageController controller = Get.put(LanguageController());
+  Get.put(LanguageController(), permanent: true);
+  Get.put(EventController(), permanent: true);
+  Get.put(ViewTypeController());
+  Get.put(IslamicEventsController(), permanent: true);
+  Get.put(EventController(), permanent: true);
+  Get.put(HijriAdjustmentController(), permanent: true);
+  Get.put(HijriCalendarController(), permanent: true);
+  Get.put(CalendarDisplayService(), permanent: true);
+  Get.put(SearchControllerForEvents(), permanent: true);
+  // Initialize Hive
+  await Hive.initFlutter();
+
+  // Register Adapters
+  Hive.registerAdapter(PrayerTimesCacheAdapter());
+  Hive.registerAdapter(DayPrayerTimesAdapter());
+
+  // Open boxes
+  await Hive.openBox<PrayerTimesCache>('prayer_times_cache');
   final latitude = UserPreferencesUtils.latitude;
   final longitude = UserPreferencesUtils.longitude;
   var conventionId = UserPreferencesUtils.conventionId;
@@ -22,6 +48,9 @@ Future<Locale> initApp() async {
       break;
     case 'Indonesian':
       startLocale = const Locale('id', 'ID');
+      break;
+    case 'French':
+      startLocale = const Locale('fr', 'FR');
       break;
     default:
       startLocale = const Locale('en', 'US');

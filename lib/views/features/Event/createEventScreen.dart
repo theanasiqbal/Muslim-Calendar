@@ -138,18 +138,19 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 56.0),
           child: Obx(() {
             // Show login banner if needed
-            if (_controller.showSignUpBanner.value) {
-              Future.delayed(Duration.zero, () {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (_controller.showSignUpBanner.value) {
+                _controller.showSignUpBanner.value = false; // prevent retrigger
                 showDialog(
                   barrierDismissible: false,
-                  context: context,
-                  builder: (context) => const PopScope(
+                  context: Get.context!,
+                  builder: (_) => const PopScope(
                     canPop: false,
                     child: ShowLoginBanner(),
                   ),
                 );
-              });
-            }
+              }
+            });
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +291,10 @@ class ShowLoginBanner extends StatelessWidget {
               backgroundColor: TColors.primary,
               title: "loginBannerButton".tr,
               onPressed: () async {
-                Get.offNamed(AppRoutes.loginScreen);
+                final eventController = Get.find<EventController>();
+                eventController.showSignUpBanner.value = false;
+                Get.toNamed(AppRoutes.loginScreen,
+                    arguments: {'fromEvent': true});
               },
               controller: buttonController1,
             ),

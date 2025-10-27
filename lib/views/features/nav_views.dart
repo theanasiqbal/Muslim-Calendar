@@ -13,11 +13,10 @@ import 'Event/createEventScreen.dart';
 class NavViews extends StatelessWidget {
   final NavController controller = Get.put(NavController());
 
-  // Screens we want to keep alive
+  // Only the screens we want to persist
   final List<Widget> persistentScreens = [
     CalenderViewsMainScreen(), // 0
     const PrayerScreen(), // 1
-    const QiblaScreen(), // 2
   ];
 
   // All screens in order
@@ -37,15 +36,15 @@ class NavViews extends StatelessWidget {
         child: Obx(() {
           final index = controller.selectedIndex.value;
 
-          if (index == 0 || index == 1 || index == 3) {
-            int stackIndex = index == 0 ? 0 : (index == 1 ? 1 : 2);
+          // Only keep MainCalendar & PrayerScreen alive
+          if (index == 0 || index == 1) {
             return IndexedStack(
-              index: stackIndex,
+              index: index,
               children: persistentScreens,
             );
           }
 
-          // Otherwise, rebuild normally
+          // Rebuild other screens (Qibla, CreateEvent, More)
           return allScreens[index];
         }),
       ),

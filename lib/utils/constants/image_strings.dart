@@ -17,6 +17,7 @@ class TImages {
   static const String english = "assets/flags/english_flag.svg";
   static const String malaysian = "assets/flags/malaysia_flag.svg";
   static const String indonesian = "assets/flags/indonesia_flag.svg";
+  static const String france = "assets/flags/france_flag.svg";
 
   // -- Category Icons
   static const String noCountry = "assets/on_boarding_images/noCountry.svg";
