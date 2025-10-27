@@ -1,129 +1,177 @@
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:hijri/hijri_calendar.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:hijri/hijri_calendar.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class HijriNotificationService {
   static final FlutterLocalNotificationsPlugin _notifications =
   FlutterLocalNotificationsPlugin();
 
+  // Initialize the notification service
   static Future<void> initialize() async {
-
     tz.initializeTimeZones();
 
+    const AndroidInitializationSettings androidSettings =
+    AndroidInitializationSettings('@mipmap/launcher_icon');
 
-    await Permission.notification.request();
-
-
-    const androidSettings = AndroidInitializationSettings('@mipmap/launcher_icon');
-
-
-    const iosSettings = DarwinInitializationSettings(
+    const DarwinInitializationSettings iosSettings =
+    DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
     );
 
-    const initSettings = InitializationSettings(
+    const InitializationSettings settings = InitializationSettings(
       android: androidSettings,
       iOS: iosSettings,
     );
 
-    await _notifications.initialize(initSettings);
+    await _notifications.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (details) {
+        // Handle notification tap
+      },
+    );
 
+    // Request permissions
+    await _requestPermissions();
 
-    await scheduleDailyNotification();
+    // Create notification channel for Android
+    await _createNotificationChannel();
   }
 
+  static Future<void> _requestPermissions() async {
+    if (await Permission.notification.isDenied) {
+      await Permission.notification.request();
+    }
 
+    // For Android 13+ (API 33+)
+    if (await Permission.scheduleExactAlarm.isDenied) {
+      await Permission.scheduleExactAlarm.request();
+    }
+  }
+
+  static Future<void> _createNotificationChannel() async {
+    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+      'daily_hijri_channel',
+      'Daily Hijri Calendar',
+      description: 'Daily Hijri calendar notifications at 7 AM',
+      importance: Importance.high,
+      playSound: true,
+    );
+
+    await _notifications
+        .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(channel);
+  }
+
+  // Schedule daily notification at 7 AM
   static Future<void> scheduleDailyNotification() async {
-
+    // Cancel any existing notifications first
     await _notifications.cancelAll();
 
-
-    final now = DateTime.now();
-
-
-    var scheduledDate = DateTime(
+    // Get the next 7 AM
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduledDate = tz.TZDateTime(
+      tz.local,
       now.year,
       now.month,
       now.day,
-      7, // 7 AM
-      0, // 0 minutes
-      0, // 0 seconds
+      now.hour, // 7 AM
+      now.minute+1,
+      0,
     );
 
-
+    // If 7 AM has passed today, schedule for tomorrow
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
 
-
-    final tzScheduledDate = tz.TZDateTime.from(scheduledDate, tz.local);
-
-
-    final content = _getNotificationContent();
-
-
-    const androidDetails = AndroidNotificationDetails(
-      'daily_hijri_channel',
-      'Daily Hijri Calendar',
-      channelDescription: 'Daily Hijri date notifications',
-      importance: Importance.high,
-      priority: Priority.high,
-      showWhen: true,
-    );
-
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-    );
-
-    const platformDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
-
+    // Get Hijri date for the scheduled date
+    final hijriDate = HijriCalendar.fromDate(scheduledDate);
+    final notification = _buildNotificationContent(hijriDate);
 
     await _notifications.zonedSchedule(
-      0, // notification id
-      content['title']!,
-      content['body']!,
-      tzScheduledDate,
-      platformDetails,
+      0, // Notification ID
+      notification['title']!,
+      notification['body']!,
+      scheduledDate,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'daily_hijri_channel',
+          'Daily Hijri Calendar',
+          channelDescription: 'Daily Hijri calendar notifications at 7 AM',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/launcher_icon',
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
 
-      matchDateTimeComponents: DateTimeComponents.time, // Repeat daily at same time
+      matchDateTimeComponents: DateTimeComponents.time, // Repeat daily
     );
   }
 
+  // Build notification content based on Hijri date
+  static Map<String, String> _buildNotificationContent(HijriCalendar hijriDate) {
+    final dayOfWeek = DateTime(
+      hijriDate.hYear,
+      hijriDate.hMonth,
+      hijriDate.hDay,
+    ).weekday;
 
-  static Map<String, String> _getNotificationContent() {
-    final now = DateTime.now();
-    final hijriDate = HijriCalendar.now();
-
-
-    final isFriday = now.weekday == DateTime.friday;
-
-    String title;
-    String body;
+    final isFriday = dayOfWeek == DateTime.friday;
+    final hijriMonthName = hijriDate.getLongMonthName();
+    final hijriDay = hijriDate.hDay;
+    final hijriYear = hijriDate.hYear;
 
     if (isFriday) {
-      title = "🕌 It's Jummah";
-      body = "🕌 It's Jummah — ${hijriDate.hDay} ${hijriDate.getLongMonthName()} ${hijriDate.hYear} AH.\nMay your Friday be filled with blessings and barakah.";
+      return {
+        'title': '🕌 It\'s Jummah — $hijriDay $hijriMonthName $hijriYear AH.',
+        'body':
+            'May your Friday be filled with blessings and barakah.',
+      };
     } else {
-      title = "DAILY";
-      body = "🌙 Today is ${hijriDate.hDay} ${hijriDate.getLongMonthName()} ${hijriDate.hYear} AH.\nMay your day begin with peace and barakah.";
+      return {
+        'title': '🌙 Today is $hijriDay $hijriMonthName $hijriYear AH.',
+        'body':
+            'May your day begin with peace and barakah.',
+      };
     }
+  }
 
-    return {
-      'title': title,
-      'body': body,
-    };
+  // Show immediate notification (for testing)
+  static Future<void> showTestNotification() async {
+    final hijriDate = HijriCalendar.now();
+    final notification = _buildNotificationContent(hijriDate);
+
+    await _notifications.show(
+      999, // Test notification ID
+      notification['title']!,
+      notification['body']!,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'daily_hijri_channel',
+          'Daily Hijri Calendar',
+          channelDescription: 'Daily Hijri calendar notifications at 7 AM',
+          importance: Importance.high,
+          icon: '@mipmap/launcher_icon',
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
+    );
   }
 
   // Cancel all notifications
@@ -131,35 +179,10 @@ class HijriNotificationService {
     await _notifications.cancelAll();
   }
 
-  // Show immediate test notification
-  static Future<void> showTestNotification() async {
-    final content = _getNotificationContent();
-
-    const androidDetails = AndroidNotificationDetails(
-      'daily_hijri_channel',
-      'Daily Hijri Calendar',
-      channelDescription: 'Daily Hijri date notifications',
-      importance: Importance.high,
-      priority: Priority.high,
-    );
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-    );
-
-    const platformDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
-
-    await _notifications.show(
-      999,
-      content['title']!,
-      content['body']!,
-      platformDetails,
-    );
+  // Check if notifications are scheduled
+  static Future<bool> areNotificationsScheduled() async {
+    final pendingNotifications =
+    await _notifications.pendingNotificationRequests();
+    return pendingNotifications.isNotEmpty;
   }
 }
-

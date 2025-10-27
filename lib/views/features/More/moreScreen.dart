@@ -151,8 +151,8 @@ class _MoreScreenState extends State<MoreScreen> {
                               src: TImages.changePractise),
                           title: 'updatePractise'.tr,
                           onTap: () async {
-                            await HijriNotificationService.showTestNotification();
-                            // await Get.to(() => PracticeSettingsScreen());
+
+                            await Get.to(() => PracticeSettingsScreen());
                           },
                         ),
                         MoreMenuTile(
