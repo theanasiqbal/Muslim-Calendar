@@ -9,6 +9,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 class TCloudHelperFunctions {
   static Future<String> getFcmToken() async {
+    await Future.delayed(Duration(seconds: 2));
     try {
       final token = await FirebaseMessaging.instance.getToken();
       return token ?? "no_token";
