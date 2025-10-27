@@ -46,10 +46,10 @@ android {
     signingConfigs {
         // Only configure release signing if key.properties exists
         create("release") {
-//            storeFile = file(keystoreProperties["storeFile"] ?: "")
-//            storePassword = keystoreProperties["storePassword"]?.toString() ?: ""
-//            keyAlias = keystoreProperties["keyAlias"]?.toString() ?: ""
-//            keyPassword = keystoreProperties["keyPassword"]?.toString() ?: ""
+            storeFile = file(keystoreProperties["storeFile"] ?: "")
+            storePassword = keystoreProperties["storePassword"]?.toString() ?: ""
+            keyAlias = keystoreProperties["keyAlias"]?.toString() ?: ""
+            keyPassword = keystoreProperties["keyPassword"]?.toString() ?: ""
         }
     }
 
