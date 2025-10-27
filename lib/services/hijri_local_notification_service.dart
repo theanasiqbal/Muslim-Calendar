@@ -79,8 +79,8 @@ class HijriNotificationService {
       now.year,
       now.month,
       now.day,
-      now.hour, // 7 AM
-      now.minute+1,
+      7, // 7 AM
+      0,
       0,
     );
 
