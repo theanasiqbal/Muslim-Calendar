@@ -20,6 +20,8 @@ import '../../../common/widgets/more/practiceSettingsScreen.dart';
 import '../../../controllers/features/more/moreController.dart';
 import 'package:muslim_calendar/common/widgets/backHandler.dart';
 
+import '../../../services/hijri_local_notification_service.dart';
+
 class MoreScreen extends StatefulWidget {
   const MoreScreen({super.key});
 
@@ -149,7 +151,8 @@ class _MoreScreenState extends State<MoreScreen> {
                               src: TImages.changePractise),
                           title: 'updatePractise'.tr,
                           onTap: () async {
-                            await Get.to(() => PracticeSettingsScreen());
+                            await HijriNotificationService.showTestNotification();
+                            // await Get.to(() => PracticeSettingsScreen());
                           },
                         ),
                         MoreMenuTile(
@@ -236,7 +239,8 @@ class _MoreScreenState extends State<MoreScreen> {
                                     const Icon(Icons.logout, color: Colors.red),
                                 title: 'signOut'.tr,
                                 isDestructive: true,
-                                onTap: () {
+                                onTap: () async{
+
                                   moreController.signOut();
                                 },
                               )
