@@ -11,7 +11,7 @@ plugins {
 
 // load key.properties ONCE (outside android {})
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = File(project.rootDir, "key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -34,7 +34,7 @@ android {
 
     defaultConfig {
         applicationId = "com.muslim_calendar_app"
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -44,14 +44,16 @@ android {
     }
 
     signingConfigs {
-        // Only configure release signing if key.properties exists
-        create("release") {
-            storeFile = file(keystoreProperties["storeFile"] ?: "")
+    create("release") {
+        if (keystorePropertiesFile.exists()) {
+            storeFile = file(keystoreProperties["storeFile"]!!)
             storePassword = keystoreProperties["storePassword"]?.toString() ?: ""
             keyAlias = keystoreProperties["keyAlias"]?.toString() ?: ""
             keyPassword = keystoreProperties["keyPassword"]?.toString() ?: ""
         }
     }
+}
+
 
     buildTypes {
         getByName("release") {

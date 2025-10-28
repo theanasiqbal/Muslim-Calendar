@@ -14,6 +14,8 @@ class LanguageController extends GetxController {
     DropdownItemModel(label: 'English', imagePath: TImages.english),
     DropdownItemModel(label: 'Malaysian', imagePath: TImages.malaysian),
     DropdownItemModel(label: 'Indonesian', imagePath: TImages.indonesian),
+    DropdownItemModel(label: 'French', imagePath: TImages.france),
+    DropdownItemModel(label: 'Russian', imagePath: TImages.russia),
   ];
 
   @override
@@ -40,6 +42,12 @@ class LanguageController extends GetxController {
         break;
       case 'Indonesian':
         Get.updateLocale(const Locale('id', 'ID'));
+        break;
+      case 'French':
+        Get.updateLocale(const Locale('fr', 'FR'));
+        break;
+      case 'Russian':
+        Get.updateLocale(const Locale('ru', 'RU'));
         break;
       default:
         Get.updateLocale(const Locale('en', 'US'));

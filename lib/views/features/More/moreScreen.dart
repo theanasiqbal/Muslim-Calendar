@@ -161,7 +161,6 @@ class _MoreScreenState extends State<MoreScreen> {
                               src: TImages.changePractise),
                           title: 'updatePractise'.tr,
                           onTap: () async {
-
                             await Get.to(() => PracticeSettingsScreen());
                           },
                         ),
@@ -249,8 +248,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                     const Icon(Icons.logout, color: Colors.red),
                                 title: 'signOut'.tr,
                                 isDestructive: true,
-                                onTap: () async{
-
+                                onTap: () async {
                                   moreController.signOut();
                                 },
                               )

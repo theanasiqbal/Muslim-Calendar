@@ -34,25 +34,24 @@ class NotificationSettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(0.0, 2.0, 0.0, 18.0),
             child: Center(
               child: Text(
-                'Notification settings'.tr,
+                'notificationSettings'.tr,
                 style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  color: TColors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
+                      color: TColors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 16.0, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               spacing: 20,
               children: [
                 TIconSvg.buildSvgPicture(src: TImages.notification),
                 Text(
-                  'Daily hijri'.tr,
+                  'dailyHijri'.tr,
                   style: Theme.of(context)
                       .textTheme
                       .labelLarge!
@@ -61,7 +60,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                 const Spacer(),
                 // Only ONE Obx wrapping the switch
                 Obx(
-                      () => Transform.scale(
+                  () => Transform.scale(
                     scale: 0.7,
                     alignment: Alignment.centerRight,
                     child: CupertinoSwitch(
@@ -69,12 +68,13 @@ class NotificationSettingsScreen extends StatelessWidget {
                       onChanged: (newValue) async{
 
                         moreController.notificationsEnabled.value = newValue;
-                        if(newValue==true){
-                          await HijriNotificationService.scheduleDailyNotification();
-                        }else{
-                          await HijriNotificationService.cancelAllNotifications();
+                        if (newValue == true) {
+                          await HijriNotificationService
+                              .scheduleDailyNotification();
+                        } else {
+                          await HijriNotificationService
+                              .cancelAllNotifications();
                         }
-
                       },
                       activeTrackColor: TColors.primary,
                     ),

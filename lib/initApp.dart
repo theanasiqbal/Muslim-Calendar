@@ -13,6 +13,8 @@ import 'controllers/commonControllers/hijri_adjustment_controller.dart';
 import 'controllers/commonControllers/islamic_events_package_controller.dart';
 import 'controllers/features/calenderController.dart';
 import 'controllers/features/event_controller/eventController.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'models/prayers/prayer_times_cache.dart';
 
 Future<Locale> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +27,15 @@ Future<Locale> initApp() async {
   Get.put(HijriCalendarController(), permanent: true);
   Get.put(CalendarDisplayService(), permanent: true);
   Get.put(SearchControllerForEvents(), permanent: true);
+  // Initialize Hive
+  await Hive.initFlutter();
+
+  // Register Adapters
+  Hive.registerAdapter(PrayerTimesCacheAdapter());
+  Hive.registerAdapter(DayPrayerTimesAdapter());
+
+  // Open boxes
+  await Hive.openBox<PrayerTimesCache>('prayer_times_cache');
   final latitude = UserPreferencesUtils.latitude;
   final longitude = UserPreferencesUtils.longitude;
   var conventionId = UserPreferencesUtils.conventionId;
@@ -36,6 +47,12 @@ Future<Locale> initApp() async {
       break;
     case 'Indonesian':
       startLocale = const Locale('id', 'ID');
+      break;
+    case 'French':
+      startLocale = const Locale('fr', 'FR');
+      break;
+    case 'Russian':
+      startLocale = const Locale('ru', 'RU');
       break;
     default:
       startLocale = const Locale('en', 'US');
