@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
+import 'package:muslim_calendar/common/widgets/BottomNavBar.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
 import 'package:muslim_calendar/controllers/view_controller/view_type.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
@@ -1029,6 +1030,7 @@ class MainCalendarState extends State<MainCalendar>
                                                 child: Obx(
                                                   () => InkWell(
                                                     onTap: () {
+
                                                       setState(() {
                                                         _selectedDate =
                                                             DateTime.now();
@@ -1329,12 +1331,15 @@ class MainCalendarState extends State<MainCalendar>
                                             ),
                                           ),
                                         ),
+
                                       ],
                                     ),
                                   );
                                 },
                               ),
                             ),
+
+
                           ],
                         ),
                       );

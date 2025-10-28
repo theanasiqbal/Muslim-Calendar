@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:muslim_calendar/models/events/getEventResponseModel.dart';
 import 'package:muslim_calendar/models/events/getReminderResponseModel.dart';
+import 'package:muslim_calendar/routes/app_routes.dart';
 import 'package:muslim_calendar/utils/helpers/time_util.dart';
 import 'package:muslim_calendar/views/features/Calender/calender_settings_screen.dart';
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
+import '../../../common/widgets/BottomNavBar.dart';
 import '../../../common/widgets/CustomGraidentLine.dart';
 import '../../../common/widgets/custom_app_bar.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
@@ -14,6 +17,7 @@ import '../../../controllers/view_controller/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 import '../../../utils/constants/colors.dart';
+import '../Event/createEventScreen.dart';
 
 class CompactCalendar extends StatefulWidget {
   final DateTime? selectedDate;
@@ -283,11 +287,23 @@ class _CompactCalendarState extends State<CompactCalendar> {
     final gregorian = selectedDate;
 
     return Scaffold(
+     floatingActionButton: FloatingActionButton(
+         backgroundColor: TColors.primary,
+         onPressed: (){
+Get.to(CreateEventScreen());
+     },child: SvgPicture.asset(
+       'assets/icons/Plus.svg',
+       height: 48,
+       width: 48,
+       color: Colors.white,
+     ),),
       appBar: CustomAppBar(
+
         title: displayService.isIslamicPrimary
             ? hijri.getLongMonthName() // Islamic month name
             : DateFormat('MMMM').format(gregorian), // Gregorian month name
         showLeading: true,
+
         showSearch: true,
         onLeadingTap: () {
           Get.back();
