@@ -65,7 +65,8 @@ class NotificationSettingsScreen extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: CupertinoSwitch(
                       value: moreController.notificationsEnabled.value,
-                      onChanged: (newValue) async {
+                      onChanged: (newValue) async{
+
                         moreController.notificationsEnabled.value = newValue;
                         if (newValue == true) {
                           await HijriNotificationService
