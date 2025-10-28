@@ -58,21 +58,23 @@ class MainCalendarState extends State<MainCalendar>
 
   Future<void> _scrollToTodayWhenReady({int retries = 10}) async {
     if (_hasScrolledToToday) return;
-    for (int i = 0; i < retries; i++) {
-      await Future.delayed(Duration(milliseconds: i == 0 ? 0 : 60));
 
-      _measureMonthExtent();
+    for (int i = 0; i < retries; i++) {
+      await Future.delayed(Duration(milliseconds: i == 0 ? 100 : 60));
+
       if (!mounted) return;
 
-      final hasSizedList = _scrollController.hasClients && _monthExtent > 0;
-      final hasMonths = controller.monthList.isNotEmpty;
+      if (_scrollController.hasClients && controller.monthList.isNotEmpty) {
+        // Force measure all months
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _measureMonthExtent();
+          }
+        });
 
-      if (hasSizedList && hasMonths) {
-        final idx = displayService.isIslamicPrimary
-            ? vm.indexForTodayIslamic(DateTime.now())
-            : vm.indexForTodayGregorian(DateTime.now());
+        await Future.delayed(const Duration(milliseconds: 50));
 
-        if (idx != null) {
+        if (_monthExtent > 0) {
           _scrollToToday(animated: false);
           _hasScrolledToToday = true;
           return;
@@ -80,6 +82,7 @@ class MainCalendarState extends State<MainCalendar>
       }
     }
   }
+
 
   ViewType get _currentEventStyle {
     return viewTypeController.selectedView.value;
@@ -217,14 +220,41 @@ class MainCalendarState extends State<MainCalendar>
 
   void _scrollToToday({required bool animated}) {
     if (!_scrollController.hasClients) return;
+    if (controller.monthList.isEmpty) return;
+
     final today = DateTime.now();
-    final index = displayService.isIslamicPrimary
-        ? vm.indexForTodayIslamic(today)
-        : vm.indexForTodayGregorian(today);
+    int monthIndex = -1;
 
-    if (index == null) return;
+    // Find exact month index
+    if (displayService.isIslamicPrimary) {
+      final todayHijri = vm.adjustedHijri(today);
+      for (int i = 0; i < controller.monthList.length; i++) {
+        final monthHijri = vm.adjustedHijri(controller.monthList[i]);
+        if (monthHijri.hMonth == todayHijri.hMonth &&
+            monthHijri.hYear == todayHijri.hYear) {
+          monthIndex = i;
+          break;
+        }
+      }
+    } else {
+      for (int i = 0; i < controller.monthList.length; i++) {
+        final month = controller.monthList[i];
+        if (month.year == today.year && month.month == today.month) {
+          monthIndex = i;
+          break;
+        }
+      }
+    }
 
-    final offset = (index * _monthExtent).clamp(
+    if (monthIndex == -1) return;
+
+    // Ensure we have measured the extent
+    if (_monthExtent <= 0) {
+      _measureMonthExtent();
+    }
+
+
+    final offset = (monthIndex * (_monthExtent + 5)).clamp(
       _scrollController.position.minScrollExtent,
       _scrollController.position.maxScrollExtent,
     );
@@ -887,14 +917,13 @@ class MainCalendarState extends State<MainCalendar>
                     scale: _contentScale,
                     child: Obx(() {
                       return Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10.0, vertical: 16),
+                        padding: const EdgeInsets.only(left: 10.0, right: 10.0, top: 0, bottom: 16),
                         child: Column(
                           children: [
                             Expanded(
                               child: ListView.builder(
                                 controller: _scrollController,
-                                padding: const EdgeInsets.only(bottom: 24),
+                                padding: EdgeInsets.only(top: 0,bottom: 24),
                                 itemCount: controller.monthList.length,
                                 itemBuilder: (context, monthIndex) {
                                   final gregorianMonth =
@@ -1328,9 +1357,13 @@ class MainCalendarState extends State<MainCalendar>
           setState(() {
             _selectedDate = DateTime.now();
           });
-          _scrollToToday(animated: true);
+          Future.delayed(const Duration(milliseconds: 50), () {
+            if (mounted) {
+              _scrollToToday(animated: true);
+            }
+          });
         },
-        child: const Icon(Icons.today, color: Colors.white),
+        child:  Text('Today'.tr,style: TextStyle(color: Colors.white),),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );

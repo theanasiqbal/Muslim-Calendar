@@ -162,6 +162,7 @@ class AppTranslation extends Translations {
 
       // --Calendar Settings Screen
       "calendarTitle": "Calendar",
+      "Today":"Today",
       "signInPrompt": "Sign in",
       "syncCalendarSettingsHint": "(to sync your Calendar Settings)",
       "calendarPreferences": "Calendar Preferences",
@@ -617,6 +618,7 @@ class AppTranslation extends Translations {
       "ursLocalSaintsCommemorations": "Urs / Peringatan Wali Lokal",
       "calendarSettings": "Pengaturan Kalender",
       "calendarCorrection": "Koreksi Kalender",
+      "Today":"Hari ini",
 
       // --Compact calendar
       "noAllDayEvents": "Tidak ada acara atau pengingat sepanjang hari",
