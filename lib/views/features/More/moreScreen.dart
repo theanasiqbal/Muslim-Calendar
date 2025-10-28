@@ -143,7 +143,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         MoreMenuTile(
                           icon: TIconSvg.buildSvgPicture(
                               src: TImages.notification),
-                          title: 'Notification Settings'.tr,
+                          title: 'notificationSettings'.tr,
                           onTap: () async {
                             await Get.to(() => NotificationSettingsScreen());
                           },

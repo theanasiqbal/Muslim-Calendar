@@ -28,9 +28,14 @@
     <array>
         <string>fetch</string>
         <string>remote-notification</string>
+        <string>processing</string>
     </array>
     <key>NSUserNotificationsUsageDescription</key>
     <string>We need notification permission to send you daily Hijri calendar reminders</string>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>com.muslimcalendarapp</string>
+    </array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
