@@ -251,13 +251,9 @@ class MainCalendarState extends State<MainCalendar>
     if (_monthExtent <= 0) {
       _measureMonthExtent();
     }
-
     final screenHeight = MediaQuery.of(context).size.height;
-    print(screenHeight);
-    final spacing =
-        screenHeight > 780 ? 5.0 : 3.0; // Smaller spacing on small devices
-    final leftPadding =
-        screenHeight > 780 ? 20.0 : 40.0; // More padding on small devices
+    final spacing = screenHeight > 820 ? 3.0 : 5.0;
+    final leftPadding = screenHeight > 820 ? 40.0 : 20.0;
 
     final offset = (monthIndex * (_monthExtent + spacing) - leftPadding).clamp(
       _scrollController.position.minScrollExtent,
