@@ -252,12 +252,9 @@ class MainCalendarState extends State<MainCalendar>
       _measureMonthExtent();
     }
 
-    final screenHeight = MediaQuery.of(context).size.height;
-    print(screenHeight);
-    final spacing =
-        screenHeight > 780 ? 5.0 : 3.0; // Smaller spacing on small devices
+    final spacing = Responsive.height(context, 0.02);
     final leftPadding =
-        screenHeight > 780 ? 20.0 : 40.0; // More padding on small devices
+        Responsive.width(context, 0.05); // More padding on small devices
 
     final offset = (monthIndex * (_monthExtent + spacing) - leftPadding).clamp(
       _scrollController.position.minScrollExtent,
@@ -1381,5 +1378,15 @@ class MainCalendarState extends State<MainCalendar>
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
+  }
+}
+
+class Responsive {
+  static double height(BuildContext context, double percentage) {
+    return MediaQuery.of(context).size.height * percentage;
+  }
+
+  static double width(BuildContext context, double percentage) {
+    return MediaQuery.of(context).size.width * percentage;
   }
 }
