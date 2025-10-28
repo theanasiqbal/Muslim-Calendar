@@ -7,7 +7,7 @@ class TTexts {
   static const String skip = "Skip for now";
   static const String done = "Done";
   static const String submit = "Submit";
-  static const String appName = "T-Store";
+  static const String appName = "Muslim Calendar";
   static const String tContinue = "Continue";
   static const String tSelect = "Select";
   static const String tSuccess = "Success";
