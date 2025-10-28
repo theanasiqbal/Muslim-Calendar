@@ -141,10 +141,6 @@ class CalendarSettingsController extends GetxController {
       } catch (e) {
         log("⚠️ HijriAdjustmentController not found");
       }
-
-      CustomSnackBar.showSuccess(
-        message: 'Calendar correction updated successfully',
-      );
     } catch (e) {
       log("❌ Manual offset update error: $e");
       errorMessage.value = 'Failed to update calendar correction: $e';

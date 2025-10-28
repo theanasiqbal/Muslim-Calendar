@@ -316,7 +316,7 @@ Get.to(CreateEventScreen());
       ),
       body: Obx(() {
         // Force rebuild when hijri offset changes
-        final currentOffset = hijriAdjustmentController.offset;
+        final offset = hijriAdjustmentController.offset;
         final monthDates = _getMonthDates(selectedDate);
 
         return Column(

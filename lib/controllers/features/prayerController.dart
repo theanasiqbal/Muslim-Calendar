@@ -1,17 +1,16 @@
 import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 import 'package:get_storage/get_storage.dart';
+import 'package:hive/hive.dart';
 import 'package:muslim_calendar/controllers/commonControllers/hijri_adjustment_controller.dart';
-import 'package:characters/characters.dart';
 import '../../models/prayers/prayerTimingsResponse.dart';
+import '../../models/prayers/prayer_times_cache.dart';
 import '../../utils/helpers/location_Helper.dart';
 import '../../utils/helpers/user_preference.dart';
-import 'package:timezone/timezone.dart' as tz;
 
 class PrayerController extends GetxController {
   final RxList<Map<String, dynamic>> prayerTimes = <Map<String, dynamic>>[].obs;
@@ -22,8 +21,8 @@ class PrayerController extends GetxController {
 
   final Dio _dio = Dio();
   final _storage = GetStorage();
+  late Box<PrayerTimesCache> _prayerCacheBox;
 
-  /// Store next prayer info
   final RxString nextPrayerName = ''.obs;
   final Rxn<DateTime> nextPrayerDateTime = Rxn<DateTime>();
   final RxString remainingTime = ''.obs;
@@ -35,20 +34,20 @@ class PrayerController extends GetxController {
   late final HijriAdjustmentController _hijriController;
 
   Timer? _timer;
+  bool _isScreenActive = false;
 
   @override
   void onInit() {
     super.onInit();
-    // Initialize the controller here
+    _prayerCacheBox = Hive.box<PrayerTimesCache>('prayer_times_cache');
     _hijriController = Get.find<HijriAdjustmentController>();
 
-    // Listen for changes and refresh prayer times
-    ever(_hijriController.offsetObs, (_) {
-      log("🔄 Hijri offset changed, refreshing prayer times...");
-      refreshPrayerTimes();
+    ever(_hijriController.offsetObs, (_) async {
+      print("🔄 Hijri offset changed, clearing cache and refreshing...");
+      await _clearCache(); // ✅ works now
+      await refreshPrayerTimes();
     });
-
-    // Continue with your existing initialization logic
+    remainingTime.value = "Loading prayer times...";
     initPrayerData();
   }
 
@@ -58,18 +57,88 @@ class PrayerController extends GetxController {
     super.onClose();
   }
 
-  // Refresh prayer times when adjustments change
-  void refreshPrayerTimes() async {
+  void onScreenActive() {
+    _isScreenActive = true;
+
+    // Restart countdown if we have next prayer data
+    if (nextPrayerDateTime.value != null && nextPrayerName.value.isNotEmpty) {
+      _startCountdown();
+    } else {
+      // Recalculate in case prayer time passed while screen was inactive
+      _calculateNextPrayer();
+    }
+  }
+
+  void onScreenInactive() {
+    _isScreenActive = false;
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<void> _clearCache() async {
+    await _prayerCacheBox.clear();
+    print("🗑️ Prayer times cache cleared");
+  }
+
+  void _calculateNextPrayer() {
+    if (prayerTimes.isEmpty) {
+      remainingTime.value = "No prayer times available";
+      return;
+    }
+
+    final now = DateTime.now();
+    final selectedDateValue = selectedDate.value;
+
+    // If selected date is not today, don't show countdown
+    if (DateFormat('yyyy-MM-dd').format(now) !=
+        DateFormat('yyyy-MM-dd').format(selectedDateValue)) {
+      remainingTime.value = "View today for countdown";
+      nextPrayerName.value = "";
+      nextPrayerDateTime.value = null;
+      _timer?.cancel();
+      return;
+    }
+
+    for (var prayer in prayerTimes) {
+      final timeString = prayer['time'] as String;
+
+      try {
+        final prayerTime = _parseTime(timeString);
+
+        if (prayerTime.isAfter(now)) {
+          nextPrayerName.value = prayer['name'] as String;
+          nextPrayerDateTime.value = prayerTime;
+          nextPrayerInfo.value = "Next: ${prayer['name']} at ${prayer['time']}";
+          remainingTime.value =
+              getRemainingTime(prayerTime, prayer['name'] as String);
+
+          _startCountdown();
+          return;
+        }
+      } catch (e) {
+        print("❌ Error parsing ${prayer['name']} time '$timeString': $e");
+      }
+    }
+
+    nextPrayerInfo.value = "No more prayers today";
+    remainingTime.value = "No more prayers today";
+    nextPrayerName.value = "";
+    nextPrayerDateTime.value = null;
+    _timer?.cancel();
+  }
+
+  // Refresh prayer times when adjustments change - NO NEED TO CLEAR CACHE
+  Future<void> refreshPrayerTimes() async {
     final lat = UserPreferencesUtils.latitude;
     final lng = UserPreferencesUtils.longitude;
 
     if (lat != null && lng != null) {
-      log("🔄 Prayer time adjustments changed, refreshing prayer times...");
+      print("🔄 Prayer time adjustments changed, refreshing display...");
+      selectedDate.value = DateTime.now();
       await fetchPrayerTimes(lat, lng);
     }
   }
 
-  // Get prayer time adjustments from local storage
   List<int> get _prayerTimeAdjustments {
     final savedAdjustments = _storage.read('prayer_time_adjustments');
 
@@ -77,7 +146,6 @@ class PrayerController extends GetxController {
       return [0, 0, 0, 0, 0, 0];
     }
 
-    // Handle different data types that might be stored
     if (savedAdjustments is List<int>) {
       return _handleAdjustmentsLength(savedAdjustments);
     } else if (savedAdjustments is List<dynamic>) {
@@ -87,25 +155,22 @@ class PrayerController extends GetxController {
             .toList();
         return _handleAdjustmentsLength(intList);
       } catch (e) {
-        log("Error converting dynamic list to int list: $e");
+        print("Error converting dynamic list to int list: $e");
         return [0, 0, 0, 0, 0, 0];
       }
     } else {
-      log("Unexpected data type in prayer_time_adjustments: ${savedAdjustments.runtimeType}");
+      print(
+          "Unexpected data type in prayer_time_adjustments: ${savedAdjustments.runtimeType}");
       return [0, 0, 0, 0, 0, 0];
     }
   }
 
-  // Helper method to handle adjustments length (migration from 5 to 6 prayers)
   List<int> _handleAdjustmentsLength(List<int> adjustments) {
     if (adjustments.length == 5) {
-      // Migrate from old format (5 prayers) to new format (6 prayers)
-      final updatedAdjustments = List<int>.from(adjustments)
-        ..add(0); // Add Isha'a with default 0
+      final updatedAdjustments = List<int>.from(adjustments)..add(0);
       _storage.write('prayer_time_adjustments', updatedAdjustments);
       return updatedAdjustments;
     } else if (adjustments.length < 6) {
-      // Pad with zeros if for some reason we have less than 6 values
       final paddedAdjustments = List<int>.from(adjustments);
       while (paddedAdjustments.length < 6) {
         paddedAdjustments.add(0);
@@ -113,76 +178,163 @@ class PrayerController extends GetxController {
       _storage.write('prayer_time_adjustments', paddedAdjustments);
       return paddedAdjustments;
     } else if (adjustments.length > 6) {
-      // Trim if we have more than 6 values (shouldn't happen, but just in case)
       final trimmedAdjustments = adjustments.sublist(0, 6);
       _storage.write('prayer_time_adjustments', trimmedAdjustments);
       return trimmedAdjustments;
     }
 
-    // Exactly 6 values, return as is
     return adjustments;
   }
 
   String _cleanDiacritics(String text) {
     const diacriticMap = {
-      // --- Basic Arabic transliteration ---
-      'ā': 'a', 'Ā': 'A',
-      'ī': 'i', 'Ī': 'I',
-      'ū': 'u', 'Ū': 'U',
-      'ḍ': 'd', 'Ḍ': 'D',
-      'ḥ': 'h', 'Ḥ': 'H',
-      'ṣ': 's', 'Ṣ': 'S',
-      'ṭ': 't', 'Ṭ': 'T',
-      'ẓ': 'z', 'Ẓ': 'Z',
-      'ʿ': '\'', 'ʾ': '\'',
-      'ḫ': 'kh', 'Ḫ': 'Kh',
-      'ġ': 'gh', 'Ġ': 'Gh',
-      'š': 'sh', 'Š': 'Sh',
-      'č': 'ch', 'Č': 'Ch',
-      'ẗ': 't', 'ẖ': 'h',
-
-      // --- Vowels with accents/macrons ---
-      'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a',
-      'ă': 'a', 'ą': 'a', 'A': 'A', 'Á': 'A', 'À': 'A', 'Â': 'A', 'Ä': 'A',
-      'Ã': 'A', 'Å': 'A', 'Ă': 'A', 'Ą': 'A',
-
-      'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'ē': 'e', 'ĕ': 'e',
-      'ė': 'e', 'ę': 'e', 'ě': 'e',
-      'É': 'E', 'È': 'E', 'Ê': 'E', 'Ë': 'E', 'Ē': 'E', 'Ĕ': 'E',
-      'Ė': 'E', 'Ę': 'E', 'Ě': 'E',
-
-      'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ĩ': 'i', 'i': 'i', 'ĭ': 'i',
-      'İ': 'I', 'Í': 'I', 'Ì': 'I', 'Î': 'I', 'Ï': 'I', 'Ĩ': 'I', 'I': 'I',
+      'ā': 'a',
+      'Ā': 'A',
+      'ī': 'i',
+      'Ī': 'I',
+      'ū': 'u',
+      'Ū': 'U',
+      'ḍ': 'd',
+      'Ḍ': 'D',
+      'ḥ': 'h',
+      'Ḥ': 'H',
+      'ṣ': 's',
+      'Ṣ': 'S',
+      'ṭ': 't',
+      'Ṭ': 'T',
+      'ẓ': 'z',
+      'Ẓ': 'Z',
+      'ʿ': '\'',
+      'ʾ': '\'',
+      'ḫ': 'kh',
+      'Ḫ': 'Kh',
+      'ġ': 'gh',
+      'Ġ': 'Gh',
+      'š': 'sh',
+      'Š': 'Sh',
+      'č': 'ch',
+      'Č': 'Ch',
+      'ẗ': 't',
+      'ẖ': 'h',
+      'á': 'a',
+      'à': 'a',
+      'â': 'a',
+      'ä': 'a',
+      'ã': 'a',
+      'å': 'a',
+      'ă': 'a',
+      'ą': 'a',
+      'Á': 'A',
+      'À': 'A',
+      'Â': 'A',
+      'Ä': 'A',
+      'Ã': 'A',
+      'Å': 'A',
+      'Ă': 'A',
+      'Ą': 'A',
+      'é': 'e',
+      'è': 'e',
+      'ê': 'e',
+      'ë': 'e',
+      'ē': 'e',
+      'ĕ': 'e',
+      'ė': 'e',
+      'ę': 'e',
+      'ě': 'e',
+      'É': 'E',
+      'È': 'E',
+      'Ê': 'E',
+      'Ë': 'E',
+      'Ē': 'E',
+      'Ĕ': 'E',
+      'Ė': 'E',
+      'Ę': 'E',
+      'Ě': 'E',
+      'í': 'i',
+      'ì': 'i',
+      'î': 'i',
+      'ï': 'i',
+      'ĩ': 'i',
+      'ĭ': 'i',
+      'İ': 'I',
+      'Í': 'I',
+      'Ì': 'I',
+      'Î': 'I',
+      'Ï': 'I',
+      'Ĩ': 'I',
       'Ĭ': 'I',
-
-      'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ō': 'o', 'ŏ': 'o',
+      'ó': 'o',
+      'ò': 'o',
+      'ô': 'o',
+      'ö': 'o',
+      'õ': 'o',
+      'ō': 'o',
+      'ŏ': 'o',
       'ő': 'o',
-      'Ó': 'O', 'Ò': 'O', 'Ô': 'O', 'Ö': 'O', 'Õ': 'O', 'Ō': 'O', 'Ŏ': 'O',
+      'Ó': 'O',
+      'Ò': 'O',
+      'Ô': 'O',
+      'Ö': 'O',
+      'Õ': 'O',
+      'Ō': 'O',
+      'Ŏ': 'O',
       'Ő': 'O',
-
-      'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ũ': 'u', 'u': 'u',
-      'ŭ': 'u', 'ů': 'u', 'ű': 'u',
-      'Ú': 'U', 'Ù': 'U', 'Û': 'U', 'Ü': 'U', 'Ũ': 'U', 'U': 'U',
-      'Ŭ': 'U', 'Ů': 'U', 'Ű': 'U',
-
-      // --- Consonants with dots/caron/tail ---
-      'ç': 'c', 'ć': 'c', 'ĉ': 'c', 'ċ': 'c', 'c': 'c',
-      'Ç': 'C', 'Ć': 'C', 'Ĉ': 'C', 'Ċ': 'C', 'C': 'C',
-
-      'ñ': 'n', 'ń': 'n', 'ņ': 'n', 'ň': 'n',
-      'Ñ': 'N', 'Ń': 'N', 'Ņ': 'N', 'Ň': 'N',
-
-      'ř': 'r', 'ŗ': 'r', 'ŕ': 'r',
-      'Ř': 'R', 'Ŗ': 'R', 'Ŕ': 'R',
-
-      'ś': 's', 'ŝ': 's', 'ş': 's', 's': 's',
-      'Ś': 'S', 'Ŝ': 'S', 'Ş': 'S', 'S': 'S',
-
-      'ý': 'y', 'ÿ': 'y', 'ŷ': 'y',
-      'Ý': 'Y', 'Ÿ': 'Y', 'Ŷ': 'Y',
-
-      'ż': 'z', 'ź': 'z', 'ž': 'z',
-      'Ż': 'Z', 'Ź': 'Z', 'Ž': 'Z',
+      'ú': 'u',
+      'ù': 'u',
+      'û': 'u',
+      'ü': 'u',
+      'ũ': 'u',
+      'ŭ': 'u',
+      'ů': 'u',
+      'ű': 'u',
+      'Ú': 'U',
+      'Ù': 'U',
+      'Û': 'U',
+      'Ü': 'U',
+      'Ũ': 'U',
+      'Ŭ': 'U',
+      'Ů': 'U',
+      'Ű': 'U',
+      'ç': 'c',
+      'ć': 'c',
+      'ĉ': 'c',
+      'ċ': 'c',
+      'Ç': 'C',
+      'Ć': 'C',
+      'Ĉ': 'C',
+      'Ċ': 'C',
+      'ñ': 'n',
+      'ń': 'n',
+      'ņ': 'n',
+      'ň': 'n',
+      'Ñ': 'N',
+      'Ń': 'N',
+      'Ņ': 'N',
+      'Ň': 'N',
+      'ř': 'r',
+      'ŗ': 'r',
+      'ŕ': 'r',
+      'Ř': 'R',
+      'Ŗ': 'R',
+      'Ŕ': 'R',
+      'ś': 's',
+      'ŝ': 's',
+      'ş': 's',
+      'Ś': 'S',
+      'Ŝ': 'S',
+      'Ş': 'S',
+      'ý': 'y',
+      'ÿ': 'y',
+      'ŷ': 'y',
+      'Ý': 'Y',
+      'Ÿ': 'Y',
+      'Ŷ': 'Y',
+      'ż': 'z',
+      'ź': 'z',
+      'ž': 'z',
+      'Ż': 'Z',
+      'Ź': 'Z',
+      'Ž': 'Z',
     };
 
     return text.split('').map((char) => diacriticMap[char] ?? char).join();
@@ -191,35 +343,32 @@ class PrayerController extends GetxController {
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
-      log("🔄 initPrayerData() started");
 
-      // ✅ Step 1: ALWAYS fetch fresh location data first.
-      log("📍 Attempting to fetch fresh location data...");
+      print("📍 Attempting to fetch fresh location data...");
       final position = await LocationService.getCurrentPosition();
 
       if (position == null) {
-        log("❌ Failed to get current position.");
-        // ✅ Step 2: Fallback to stored location if fresh fetch fails.
+        print("❌ Failed to get current position.");
         if (UserPreferencesUtils.hasStoredLocation) {
           final lat = UserPreferencesUtils.latitude;
           final lng = UserPreferencesUtils.longitude;
           final city = UserPreferencesUtils.city;
           if (lat != null && lng != null) {
-            log("⚠️ Fresh location failed, using stored data as a fallback.");
+            print("⚠️ Fresh location failed, using stored data as a fallback.");
             locationName.value = city ?? "Unknown";
             await fetchPrayerTimes(lat, lng);
           }
         } else {
-          log("❌ No stored location found either. Cannot proceed with prayer times.");
+          print(
+              "❌ No stored location found either. Cannot proceed with prayer times.");
         }
         isLoading.value = false;
         return;
       }
 
-      // ✅ Step 3: If a fresh location is found, use it and update storage.
-      log("📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
+      print(
+          "📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
 
-      log("🏙️ Fetching city and country from fresh coordinates...");
       final List<Placemark> placemarks =
           await placemarkFromCoordinates(position.latitude, position.longitude);
 
@@ -229,7 +378,6 @@ class PrayerController extends GetxController {
             place.locality ?? place.subAdministrativeArea ?? "Unknown City";
         final countryName = place.country ?? "Unknown Country";
 
-        // ✅ Call the new, consolidated storage method here
         await UserPreferencesUtils.storeLocationData(
           latitude: position.latitude,
           longitude: position.longitude,
@@ -238,37 +386,33 @@ class PrayerController extends GetxController {
         );
 
         locationName.value = cityName;
-        log("✅ City and Country obtained: $cityName, $countryName");
-        log("🕌 Fetching prayer times with fresh location...");
         await fetchPrayerTimes(position.latitude, position.longitude);
-        log("✅ Prayer times fetched successfully from fresh location");
       } else {
-        log("❌ No placemark data found for coordinates.");
-        // Fallback to fetching prayer times with just coordinates
+        print("❌ No placemark data found for coordinates.");
         locationName.value = "Unknown";
         await fetchPrayerTimes(position.latitude, position.longitude);
       }
     } catch (e) {
-      log("❌ Init Error: $e");
-      // Handle error by potentially using stored data if available
+      print("❌ Init Error: $e");
       if (UserPreferencesUtils.hasStoredLocation) {
         final lat = UserPreferencesUtils.latitude;
         final lng = UserPreferencesUtils.longitude;
         if (lat != null && lng != null) {
-          log("⚠️ An error occurred, using stored data as fallback.");
+          print("⚠️ An error occurred, using stored data as fallback.");
           locationName.value = UserPreferencesUtils.city ?? "Unknown";
           await fetchPrayerTimes(lat, lng);
         }
       }
     } finally {
       isLoading.value = false;
-      log("🏁 initPrayerData() completed");
+      print("🏁 initPrayerData() completed");
     }
   }
 
   void updateSchoolAndRefresh(int value) async {
     schoolOfPractise.value = value;
     UserPreferencesUtils.storePractice(value.toString());
+    _clearCache();
 
     final lat = UserPreferencesUtils.latitude;
     final lng = UserPreferencesUtils.longitude;
@@ -289,151 +433,480 @@ class PrayerController extends GetxController {
     }
   }
 
-  Future<void> fetchPrayerTimes(double lat, double lng,
-      {DateTime? date}) async {
-    try {
-      final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
+  bool _isCacheValid(
+      PrayerTimesCache cache, DateTime date, double lat, double lng) {
+    final now = DateTime.now();
+    final currentMonth = DateFormat('yyyy-MM').format(now);
+    final cacheMonth = cache.monthKey;
 
+    if (currentMonth != cacheMonth) {
+      return false;
+    }
+
+    if ((cache.latitude - lat).abs() > 0.001 ||
+        (cache.longitude - lng).abs() > 0.001) {
+      print("❌ Cache invalid: Location changed");
+      return false;
+    }
+
+    final storedConventionId = UserPreferencesUtils.conventionId;
+    final conventionId =
+        storedConventionId != null && storedConventionId.isNotEmpty
+            ? int.parse(storedConventionId)
+            : 1;
+
+    if (cache.conventionId != conventionId ||
+        cache.schoolOfPractise != schoolOfPractise.value) {
+      print("❌ Cache invalid: Settings changed");
+      return false;
+    }
+
+    print("✅ Cache is valid for current month");
+    return true;
+  }
+
+  // CRITICAL: Fetch BASE times WITHOUT adjustments
+  Future<void> _fetchMonthPrayerTimes(
+      double lat, double lng, DateTime date) async {
+    try {
+      final monthKey = DateFormat('yyyy-MM').format(date);
+      final dailyTimesMap = <String, DayPrayerTimes>{};
+
+      final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
       if (localSchoolOfPractise != null && localSchoolOfPractise.isNotEmpty) {
         schoolOfPractise.value = int.parse(localSchoolOfPractise);
       }
 
-      // Get the Hijri offset from the initialized controller
+      final hijriOffset = UserPreferencesUtils.hijriOffset ?? 0;
+      final storedConventionId = UserPreferencesUtils.conventionId;
+      final conventionId =
+          storedConventionId != null && storedConventionId.isNotEmpty
+              ? int.parse(storedConventionId)
+              : 1;
+
+      final url = 'https://api.aladhan.com/v1/calendar?'
+          'latitude=$lat&'
+          'longitude=$lng&'
+          'method=$conventionId&'
+          'school=${schoolOfPractise.value}&'
+          'month=${date.month}&'
+          'year=${date.year}&'
+          'tune=0,0,0,0,0,0,0,0,0';
+
+      final response = await _dio.get(url);
+
+      if (response.statusCode == 200) {
+        final data = response.data['data'] as List;
+
+        for (final dayData in data) {
+          final timings = dayData['timings'];
+          final hijri = dayData['date']['hijri'];
+          final gregorian = dayData['date']['gregorian'];
+
+          // Clean the time strings before storing
+          String _cleanTimeString(String time) {
+            // Remove timezone info like (IST), (PST), etc.
+            String cleaned = time.split(' ').first;
+            // Remove any parentheses that might remain
+            cleaned = cleaned.replaceAll(RegExp(r'[()]'), '');
+            return cleaned;
+          }
+
+          final hijriDay = int.tryParse(hijri['day']) ?? 1;
+          final adjustedHijriDay = hijriDay + hijriOffset;
+          final adjustedHijriDate = DateTime(
+            int.tryParse(hijri['year']) ?? date.year,
+            int.tryParse(hijri['month']['number'].toString()) ?? date.month,
+            adjustedHijriDay.clamp(1, 30),
+          );
+
+          final dateKey = DateFormat('yyyy-MM-dd').format(
+            DateTime(
+              int.tryParse(gregorian['year']) ?? date.year,
+              int.tryParse(gregorian['month']['number'].toString()) ??
+                  date.month,
+              int.tryParse(gregorian['day']) ?? 1,
+            ),
+          );
+
+          dailyTimesMap[dateKey] = DayPrayerTimes(
+            fajr: _cleanTimeString(timings['Fajr']),
+            sunrise: _cleanTimeString(timings['Sunrise']),
+            dhuhr: _cleanTimeString(timings['Dhuhr']),
+            asr: _cleanTimeString(timings['Asr']),
+            maghrib: _cleanTimeString(timings['Maghrib']),
+            isha: _cleanTimeString(timings['Isha']),
+            hijriDay: adjustedHijriDate.day.toString(),
+            hijriMonth: hijri['month']['en'],
+            hijriYear: hijri['year'],
+            gregorianDay: gregorian['day'],
+            gregorianMonth: gregorian['month']['en'],
+            gregorianYear: gregorian['year'],
+          );
+        }
+
+        final cache = PrayerTimesCache(
+          monthKey: monthKey,
+          dailyTimes: dailyTimesMap,
+          fetchedAt: DateTime.now(),
+          latitude: lat,
+          longitude: lng,
+          conventionId: conventionId,
+          schoolOfPractise: schoolOfPractise.value,
+        );
+
+        await _prayerCacheBox.put(monthKey, cache);
+        print("💾 Saved BASE prayer times for month $monthKey to cache");
+      } else {
+        print("❌ Failed to fetch month data: ${response.statusCode}");
+      }
+    } catch (e) {
+      print("❌ Error fetching month prayer times (calendar): $e");
+    }
+  }
+
+  Future<void> fetchPrayerTimes(double lat, double lng,
+      {DateTime? date}) async {
+    try {
+      final targetDate = date ?? DateTime.now();
+      final now = DateTime.now();
+      final monthKey = DateFormat('yyyy-MM').format(targetDate);
+      final dateKey = DateFormat('yyyy-MM-dd').format(targetDate);
+
+      final isCurrentMonth =
+          targetDate.month == now.month && targetDate.year == now.year;
+
+      if (isCurrentMonth) {
+        print("📅 Current month detected");
+
+        final cache = _prayerCacheBox.get(monthKey);
+
+        if (cache != null && _isCacheValid(cache, targetDate, lat, lng)) {
+          print("💾 Loading from cache for current month");
+
+          if (cache.dailyTimes.containsKey(dateKey)) {
+            _loadPrayerTimesFromCache(cache, dateKey);
+            return;
+          } else {
+            print("⚠️ Day not found in cache, refetching month");
+            await _fetchMonthPrayerTimes(lat, lng, targetDate);
+            final updatedCache = _prayerCacheBox.get(monthKey);
+            if (updatedCache != null &&
+                updatedCache.dailyTimes.containsKey(dateKey)) {
+              _loadPrayerTimesFromCache(updatedCache, dateKey);
+              return;
+            }
+          }
+        } else {
+          print("🌐 No valid cache, fetching entire month");
+          await _fetchMonthPrayerTimes(lat, lng, targetDate);
+          final updatedCache = _prayerCacheBox.get(monthKey);
+          if (updatedCache != null &&
+              updatedCache.dailyTimes.containsKey(dateKey)) {
+            _loadPrayerTimesFromCache(updatedCache, dateKey);
+            return;
+          }
+        }
+      } else {
+        print("📅 Different month detected, fetching single day");
+        await _fetchSingleDayPrayerTimes(lat, lng, targetDate);
+      }
+    } catch (e) {
+      print("❌ Fetch Prayer Times Error: $e");
+    }
+  }
+
+  // Fetch single day WITHOUT adjustments
+  Future<void> _fetchSingleDayPrayerTimes(
+      double lat, double lng, DateTime date) async {
+    try {
+      final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
+      if (localSchoolOfPractise != null && localSchoolOfPractise.isNotEmpty) {
+        schoolOfPractise.value = int.parse(localSchoolOfPractise);
+      }
+
       final hijriOffset = _hijriController.offset;
-
-      // ... rest of your code
-      final now = (date ?? DateTime.now()).add(Duration(days: hijriOffset));
+      final now = date.add(Duration(days: hijriOffset));
       final timestamp = now.millisecondsSinceEpoch ~/ 1000;
-
-      final adjustments = _prayerTimeAdjustments;
 
       final storedConventionId = UserPreferencesUtils.conventionId;
       final conventionId =
           storedConventionId != null && storedConventionId.isNotEmpty
               ? int.parse(storedConventionId)
-              : 1; // default Karachi
+              : 1;
 
+      // Fetch BASE times without adjustments
       final url = 'http://api.aladhan.com/v1/timings/$timestamp?'
           'latitude=$lat&'
           'longitude=$lng&'
-          'method=$conventionId&' // ✅ Dynamic convention
+          'method=$conventionId&'
           'asr=$schoolOfPractise&'
           'school=$schoolOfPractise&'
-          'tune=0,${adjustments[0]},${adjustments[1]},${adjustments[2]},${adjustments[3]},${adjustments[4]},0,${adjustments[5]},0';
+          'tune=0,0,0,0,0,0,0,0,0'; // All zeros
 
       final response = await _dio.get(url);
 
       if (response.statusCode == 200) {
         final data = PrayerTimingsResponse.fromJson(response.data);
 
-        // ✅ Update dates
-        hijriDate.value = _cleanDiacritics(
-            "${data.data.date.hijri.day} ${data.data.date.hijri.month.en}, ${data.data.date.hijri.year} AH");
-        gregorianDate.value =
-            "${data.data.date.gregorian.day} ${data.data.date.gregorian.month.en}, ${data.data.date.gregorian.year}";
-
-        final timings = data.data.timings;
-        print("Fajr: ${timings.fajr}, Asr: ${timings.asr}");
-
-        String _format(String time) {
-          final parsed = _parseTime(time);
-          return DateFormat('hh:mm a').format(parsed);
-        }
-
-        final adjustments = _prayerTimeAdjustments;
-
-        final times = [
-          {
-            'icon': 'assets/icons/prayerIcons/fajr.svg',
-            'name': 'Fajr',
-            'time': _format(timings.fajr),
-            'adjusted': adjustments[0] != 0,
-          },
-          {
-            'icon': 'assets/icons/prayerIcons/sunrise.svg',
-            'name': 'Sunrise',
-            'time': _format(timings.sunrise),
-            'adjusted': adjustments[1] != 0,
-          },
-          {
-            'icon': 'assets/icons/prayerIcons/zuhur.svg',
-            'name': 'Dhuhr',
-            'time': _format(timings.dhuhr),
-            'adjusted': adjustments[2] != 0,
-          },
-          {
-            'icon': 'assets/icons/prayerIcons/asar.svg',
-            'name': 'Asr',
-            'time': _format(timings.asr),
-            'adjusted': adjustments[3] != 0,
-          },
-          {
-            'icon': 'assets/icons/prayerIcons/maghrib.svg',
-            'name': 'Maghrib',
-            'time': _format(timings.maghrib),
-            'adjusted': adjustments[4] != 0,
-          },
-          {
-            'icon': 'assets/icons/prayerIcons/isha.svg',
-            'name': 'Isha',
-            'time': _format(timings.isha),
-            'adjusted': adjustments[5] != 0,
-          },
-        ];
-
-        prayerTimes.assignAll(times);
-
-        // ✅ Find next prayer
-        final nowTime = DateTime.now();
-        for (var prayer in times) {
-          final parsed = _parseTime(prayer['time'] as String);
-          if (parsed.isAfter(nowTime)) {
-            nextPrayerName.value = prayer['name'] as String;
-            nextPrayerDateTime.value = parsed;
-
-            nextPrayerInfo.value =
-                "Next: ${prayer['name']} at ${prayer['time']}";
-            remainingTime.value =
-                getRemainingTime(parsed, prayer['name'] as String);
-
-            _startCountdown();
-            return;
-          }
-        }
-
-        nextPrayerInfo.value = "No more prayers today";
-        remainingTime.value = "";
+        _processPrayerTimesResponse(data);
       }
     } catch (e) {
-      log("Fetch Prayer Times Error: $e");
+      print("❌ Error fetching single day prayer times: $e");
     }
   }
 
+  // Apply adjustments when loading from cache
+  void _loadPrayerTimesFromCache(PrayerTimesCache cache, String dateKey) {
+    final dayData = cache.dailyTimes[dateKey];
+    if (dayData == null) return;
+
+    hijriDate.value = _cleanDiacritics(
+        "${dayData.hijriDay} ${dayData.hijriMonth}, ${dayData.hijriYear} AH");
+    gregorianDate.value =
+        "${dayData.gregorianDay} ${dayData.gregorianMonth}, ${dayData.gregorianYear}";
+
+    // Get current adjustments
+    final adjustments = _prayerTimeAdjustments;
+
+    // Apply adjustments to base times
+    final adjustedTimes = dayData.getAdjustedTimes(adjustments);
+
+    String _format(String time) {
+      try {
+        final parsed = _parseTime(time);
+        final formatted = DateFormat('hh:mm a').format(parsed);
+        return formatted;
+      } catch (e) {
+        print("❌ Error formatting time '$time': $e");
+        return time; // Return original if parsing fails
+      }
+    }
+
+    final times = [
+      {
+        'icon': 'assets/icons/prayerIcons/fajr.svg',
+        'name': 'Fajr',
+        'time': _format(adjustedTimes['fajr']!),
+        'adjusted': adjustments[0] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/sunrise.svg',
+        'name': 'Sunrise',
+        'time': _format(adjustedTimes['sunrise']!),
+        'adjusted': adjustments[1] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/zuhur.svg',
+        'name': 'Dhuhr',
+        'time': _format(adjustedTimes['dhuhr']!),
+        'adjusted': adjustments[2] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/asar.svg',
+        'name': 'Asr',
+        'time': _format(adjustedTimes['asr']!),
+        'adjusted': adjustments[3] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/maghrib.svg',
+        'name': 'Maghrib',
+        'time': _format(adjustedTimes['maghrib']!),
+        'adjusted': adjustments[4] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/isha.svg',
+        'name': 'Isha',
+        'time': _format(adjustedTimes['isha']!),
+        'adjusted': adjustments[5] != 0,
+      },
+    ];
+
+    prayerTimes.assignAll(times);
+
+    // Calculate next prayer and start countdown
+    _calculateNextPrayer();
+  }
+
+  // Apply adjustments when processing API response
+  void _processPrayerTimesResponse(PrayerTimingsResponse data) {
+    hijriDate.value = _cleanDiacritics(
+        "${data.data.date.hijri.day} ${data.data.date.hijri.month.en}, ${data.data.date.hijri.year} AH");
+    gregorianDate.value =
+        "${data.data.date.gregorian.day} ${data.data.date.gregorian.month.en}, ${data.data.date.gregorian.year}";
+
+    final timings = data.data.timings;
+    String _cleanTimeString(String time) {
+      // Remove timezone info like (IST), (PST), etc.
+      String cleaned = time.split(' ').first;
+      // Remove any parentheses that might remain
+      cleaned = cleaned.replaceAll(RegExp(r'[()]'), '');
+      return cleaned;
+    }
+
+    // Get adjustments and apply them
+    final adjustments = _prayerTimeAdjustments;
+
+    // Create a temporary DayPrayerTimes to use its adjustment logic
+    final tempDay = DayPrayerTimes(
+      fajr: _cleanTimeString(timings.fajr),
+      sunrise: _cleanTimeString(timings.sunrise),
+      dhuhr: _cleanTimeString(timings.dhuhr),
+      asr: _cleanTimeString(timings.asr),
+      maghrib: _cleanTimeString(timings.maghrib),
+      isha: _cleanTimeString(timings.isha),
+      hijriDay: data.data.date.hijri.day,
+      hijriMonth: data.data.date.hijri.month.en,
+      hijriYear: data.data.date.hijri.year,
+      gregorianDay: data.data.date.gregorian.day,
+      gregorianMonth: data.data.date.gregorian.month.en,
+      gregorianYear: data.data.date.gregorian.year,
+    );
+
+    final adjustedTimes = tempDay.getAdjustedTimes(adjustments);
+
+    String _format(String time) {
+      try {
+        final parsed = _parseTime(time);
+        final formatted = DateFormat('hh:mm a').format(parsed);
+        return formatted;
+      } catch (e) {
+        print("❌ Error formatting time '$time': $e");
+        return time; // Return original if parsing fails
+      }
+    }
+
+    final times = [
+      {
+        'icon': 'assets/icons/prayerIcons/fajr.svg',
+        'name': 'Fajr',
+        'time': _format(adjustedTimes['fajr']!),
+        'adjusted': adjustments[0] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/sunrise.svg',
+        'name': 'Sunrise',
+        'time': _format(adjustedTimes['sunrise']!),
+        'adjusted': adjustments[1] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/zuhur.svg',
+        'name': 'Dhuhr',
+        'time': _format(adjustedTimes['dhuhr']!),
+        'adjusted': adjustments[2] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/asar.svg',
+        'name': 'Asr',
+        'time': _format(adjustedTimes['asr']!),
+        'adjusted': adjustments[3] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/maghrib.svg',
+        'name': 'Maghrib',
+        'time': _format(adjustedTimes['maghrib']!),
+        'adjusted': adjustments[4] != 0,
+      },
+      {
+        'icon': 'assets/icons/prayerIcons/isha.svg',
+        'name': 'Isha',
+        'time': _format(adjustedTimes['isha']!),
+        'adjusted': adjustments[5] != 0,
+      },
+    ];
+
+    prayerTimes.assignAll(times);
+
+    // Calculate next prayer and start countdown
+    _calculateNextPrayer();
+  }
+
   DateTime _parseTime(String time) {
-    final now = DateTime.now();
-    if (time.contains("AM") || time.contains("PM")) {
-      final parsed = DateFormat('hh:mm a').parse(time);
-      return DateTime(now.year, now.month, now.day, parsed.hour, parsed.minute);
-    } else {
-      final parts = time.split(':');
-      final hour = int.parse(parts[0]);
-      final minute = int.parse(parts[1]);
-      return DateTime(now.year, now.month, now.day, hour, minute);
+    // Use selectedDate instead of DateTime.now() to ensure correct date context
+    final baseDate = selectedDate.value;
+
+    try {
+      time = time.trim();
+
+      if (time.toUpperCase().contains("AM") ||
+          time.toUpperCase().contains("PM")) {
+        try {
+          final parsed = DateFormat('h:mm a').parse(time.toUpperCase());
+          final result = DateTime(baseDate.year, baseDate.month, baseDate.day,
+              parsed.hour, parsed.minute);
+          return result;
+        } catch (e) {
+          try {
+            final parsed = DateFormat('hh:mm a').parse(time.toUpperCase());
+            final result = DateTime(baseDate.year, baseDate.month, baseDate.day,
+                parsed.hour, parsed.minute);
+            return result;
+          } catch (e2) {
+            print("  ❌ Failed to parse AM/PM format: $e2");
+            throw e2;
+          }
+        }
+      } else {
+        final parts = time.split(':');
+        if (parts.length != 2) {
+          throw FormatException("Invalid time format: $time");
+        }
+
+        final hour = int.parse(parts[0]);
+        final minute = int.parse(parts[1]);
+
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+          throw FormatException("Invalid hour/minute values: $hour:$minute");
+        }
+
+        final result =
+            DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
+        return result;
+      }
+    } catch (e) {
+      print("❌ Failed to parse time '$time': $e");
+      rethrow;
     }
   }
 
   /// ✅ Start a timer to update remaining time every second (live countdown)
   void _startCountdown() {
-    _timer?.cancel(); // cancel old timer if exists
+    _timer?.cancel();
+
+    if (nextPrayerDateTime.value == null || nextPrayerName.value.isEmpty) {
+      print("⚠️ Cannot start countdown - no next prayer set");
+      return;
+    }
+
+    // Only start timer if screen is active
+    if (!_isScreenActive) {
+      print("⚠️ Screen not active, skipping countdown start");
+      return;
+    }
+
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      // Check if screen is still active
+      if (!_isScreenActive) {
+        _timer?.cancel();
+        return;
+      }
+
       if (nextPrayerDateTime.value != null && nextPrayerName.value.isNotEmpty) {
-        remainingTime.value =
+        final newRemainingTime =
             getRemainingTime(nextPrayerDateTime.value!, nextPrayerName.value);
+
+        if (remainingTime.value != newRemainingTime) {
+          remainingTime.value = newRemainingTime;
+        }
+
+        // If prayer time has passed, recalculate next prayer
+        if (DateTime.now().isAfter(nextPrayerDateTime.value!)) {
+          _calculateNextPrayer();
+        }
       }
     });
   }
 
-  /// ✅ Update remaining time to include seconds
   String getRemainingTime(DateTime nextPrayerTime, String prayerName) {
     final now = DateTime.now();
     final difference = nextPrayerTime.difference(now);

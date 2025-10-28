@@ -19,7 +19,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return GetMaterialApp(
       translations: AppTranslation(),
       locale: initialLocale,
@@ -28,6 +27,8 @@ class App extends StatelessWidget {
         Locale('en', 'US'),
         Locale('ms', 'MY'),
         Locale('id', 'ID'),
+        Locale('fr', 'FR'),
+        Locale('ru', 'RU'),
       ],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

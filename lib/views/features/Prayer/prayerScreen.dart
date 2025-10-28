@@ -12,8 +12,39 @@ import '../../../controllers/features/prayerController.dart';
 import '../../../utils/constants/sizes.dart';
 import '../../../utils/helpers/user_preference.dart';
 
-class PrayerScreen extends StatelessWidget {
+class PrayerScreen extends StatefulWidget {
   const PrayerScreen({super.key});
+
+  @override
+  State<PrayerScreen> createState() => _PrayerScreenState();
+}
+
+class _PrayerScreenState extends State<PrayerScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Notify controller that screen is now active
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        final controller = Get.find<PrayerController>();
+        controller.onScreenActive();
+      } catch (e) {
+        print("Controller not found in initState: $e");
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    // Stop the timer when screen is disposed
+    try {
+      final controller = Get.find<PrayerController>();
+      controller.onScreenInactive();
+    } catch (e) {
+      print("Controller not found in dispose: $e");
+    }
+    super.dispose();
+  }
 
   double _getResponsiveFontSize(BuildContext context, double baseSize) {
     const double baseWidth = 412.0;
@@ -25,7 +56,7 @@ class PrayerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PrayerController controller = Get.put(PrayerController());
+    final PrayerController controller = Get.find<PrayerController>();
 
     return BackHandler(
       child: Scaffold(
@@ -54,22 +85,12 @@ class PrayerScreen extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // ------------------ Header ------------------
                 _buildHeader(context),
-
                 const SizedBox(height: TSizes.spaceBtwInputFields),
-
-                // ------------------ Next Prayer Container ------------------
                 _buildNextPrayerCard(context, controller),
-
                 const SizedBox(height: 16),
-
-                // ------------------ Date Navigation ------------------
                 _buildDateNav(context, controller),
-
                 const SizedBox(height: 12),
-
-                // ------------------ Prayer Times List ------------------
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 50),
@@ -147,6 +168,11 @@ class PrayerScreen extends StatelessWidget {
       {"id": 23, "name": "Ministry of Awqaf - Jordan"},
     ];
 
+    final storedId = UserPreferencesUtils.conventionId;
+    final id =
+        storedId != null && storedId.isNotEmpty ? int.parse(storedId) : 1;
+    final selectedConvention = conventions.firstWhere((c) => c["id"] == id);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Container(
@@ -187,60 +213,56 @@ class PrayerScreen extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Obx(() {
-                final storedId = UserPreferencesUtils.conventionId;
-                final id = storedId != null && storedId.isNotEmpty
-                    ? int.parse(storedId)
-                    : 1;
-                final selectedConvention =
-                    conventions.firstWhere((c) => c["id"] == id);
-
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      controller.remainingTime.value,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Obx(() {
+                    return Text(
+                      controller.remainingTime.value.isEmpty
+                          ? "Calculating..."
+                          : controller.remainingTime.value,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: _getResponsiveFontSize(context, 18),
                         fontWeight: FontWeight.w600,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.location_on,
-                            color: Colors.white,
-                            size: _getResponsiveFontSize(context, 20)),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            controller.locationName.value,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: _getResponsiveFontSize(context, 16),
-                              fontWeight: FontWeight.w500,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${selectedConvention["name"]}',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.8),
-                        fontSize: _getResponsiveFontSize(context, 11),
-                      ),
                       textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.location_on,
+                          color: Colors.white,
+                          size: _getResponsiveFontSize(context, 20)),
+                      const SizedBox(width: 6),
+                      Obx(() => Flexible(
+                            child: Text(
+                              controller.locationName.value,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: _getResponsiveFontSize(context, 16),
+                                fontWeight: FontWeight.w500,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          )),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${selectedConvention["name"]}',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.8),
+                      fontSize: _getResponsiveFontSize(context, 11),
                     ),
-                  ],
-                );
-              }),
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -274,7 +296,8 @@ class PrayerScreen extends StatelessWidget {
                     )),
                 const SizedBox(height: 2),
                 Text(
-                  DateFormat('d MMMM, yyyy').format(DateTime.now()),
+                  DateFormat('d MMMM, yyyy')
+                      .format(controller.selectedDate.value),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.grey[600],
