@@ -171,6 +171,7 @@ class AppTranslation extends Translations {
           "untitledReminder": "Untitled Reminder",
           "reminderSuffix": "(Reminder)",
           "untitled": "Untitled",
+          "today": "Today",
 
 // --Event details screen
           "deleteReminderTitle": "Delete Reminder",
@@ -370,6 +371,7 @@ class AppTranslation extends Translations {
         },
         "ms_MY": {
           "and": "dan",
+          "today": "Hari ini",
           "skip": "Langkau buat masa ini",
           "done": "Selesai",
           "submit": "Hantar",
@@ -813,6 +815,7 @@ class AppTranslation extends Translations {
           "untitledReminder": "Pengingat Tanpa Judul",
           "reminderSuffix": "(Pengingat)",
           "untitled": "Tanpa Judul",
+          "today": "Hari ini",
 
           // --Event details screen
           "deleteReminderTitle": "Hapus Pengingat",
@@ -1125,6 +1128,7 @@ class AppTranslation extends Translations {
           "untitledReminder": "Rappel sans titre",
           "reminderSuffix": "(Rappel)",
           "untitled": "Sans titre",
+          "today": "aujourd'hui",
 
           // -- Event details screen
           "deleteReminderTitle": "Supprimer le rappel",
@@ -1436,6 +1440,7 @@ class AppTranslation extends Translations {
           "untitledReminder": "Напоминание без названия",
           "reminderSuffix": "(Напоминание)",
           "untitled": "Без названия",
+          "today": "сегодня",
 
 // --Event details screen
           "deleteReminderTitle": "Удалить напоминание",
