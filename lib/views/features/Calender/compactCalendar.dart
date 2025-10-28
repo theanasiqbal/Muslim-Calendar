@@ -9,9 +9,8 @@ import 'package:muslim_calendar/views/features/Calender/calender_settings_screen
 import 'package:muslim_calendar/views/features/Calender/event_details_screen.dart';
 import '../../../common/widgets/CustomGraidentLine.dart';
 import '../../../common/widgets/custom_app_bar.dart';
-import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
-import '../../../controllers/commonControllers/ViewTypeController.dart';
+import '../../../controllers/view_controller/ViewTypeController.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 import '../../../utils/constants/colors.dart';
@@ -35,23 +34,14 @@ class CompactCalendar extends StatefulWidget {
 }
 
 class _CompactCalendarState extends State<CompactCalendar> {
-  final HijriCalendarController controller = Get.put(HijriCalendarController());
-  final ViewTypeController viewTypeController = Get.put(ViewTypeController());
-  final CalendarDisplayService displayService =
-      Get.put(CalendarDisplayService());
-
+  final HijriCalendarController controller = Get.find();
+  final ViewTypeController viewTypeController = Get.find();
+  final CalendarDisplayService displayService = Get.find();
+  final HijriAdjustmentController hijriAdjustmentController = Get.find();
   late DateTime selectedDate;
   late List<Datum> events;
   late List<DatumForRemainders> reminders; // Add this
   late PageController _pageController;
-
-  HijriAdjustmentController get hijriAdjustmentController {
-    try {
-      return Get.find<HijriAdjustmentController>();
-    } catch (e) {
-      return Get.put(HijriAdjustmentController());
-    }
-  }
 
   @override
   void initState() {

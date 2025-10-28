@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/commonControllers/ViewTypeController.dart';
+import '../../controllers/view_controller/ViewTypeController.dart';
+import '../../controllers/view_controller/view_type.dart';
 
 showViewTypeMenu(BuildContext context) {
   showCupertinoModalPopup(
@@ -30,13 +31,13 @@ class ViewTypePopup extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: controller.viewTypes.map((item) {
+          children: CalendarFilterType.values.map((item) {
             final isSelected =
-                controller.selectedViewType.value == item['label'];
-            final label = (item['label']).toString().toLowerCase();
+                controller.selectedView == item.viewType;
+            final label = (item.displayName).toString().toLowerCase();
             return InkWell(
               onTap: () {
-                controller.setViewType(item['label']);
+                controller.setViewType(item.viewType);
                 Get.back();
               },
               child: Container(
@@ -49,7 +50,7 @@ class ViewTypePopup extends StatelessWidget {
                   children: [
                     // SVG icon as leading
                     SvgPicture.asset(
-                      item['svg'],
+                      item.svgPath,
                       width: 20,
                       height: 20,
                       colorFilter: ColorFilter.mode(

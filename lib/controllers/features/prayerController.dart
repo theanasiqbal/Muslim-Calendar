@@ -34,6 +34,7 @@ class PrayerController extends GetxController {
   late final HijriAdjustmentController _hijriController;
 
   Timer? _timer;
+  bool _isScreenActive = false;
 
   @override
   void onInit() {
@@ -56,6 +57,24 @@ class PrayerController extends GetxController {
     super.onClose();
   }
 
+  void onScreenActive() {
+    _isScreenActive = true;
+
+    // Restart countdown if we have next prayer data
+    if (nextPrayerDateTime.value != null && nextPrayerName.value.isNotEmpty) {
+      _startCountdown();
+    } else {
+      // Recalculate in case prayer time passed while screen was inactive
+      _calculateNextPrayer();
+    }
+  }
+
+  void onScreenInactive() {
+    _isScreenActive = false;
+    _timer?.cancel();
+    _timer = null;
+  }
+
   Future<void> _clearCache() async {
     await _prayerCacheBox.clear();
     print("🗑️ Prayer times cache cleared");
@@ -64,23 +83,15 @@ class PrayerController extends GetxController {
   void _calculateNextPrayer() {
     if (prayerTimes.isEmpty) {
       remainingTime.value = "No prayer times available";
-      print("❌ No prayer times available");
       return;
     }
 
     final now = DateTime.now();
     final selectedDateValue = selectedDate.value;
 
-    print("🕐 Current time: ${DateFormat('yyyy-MM-dd HH:mm:ss').format(now)}");
-    print(
-        "📅 Selected date: ${DateFormat('yyyy-MM-dd').format(selectedDateValue)}");
-    print(
-        "🔍 Is today? ${DateFormat('yyyy-MM-dd').format(now) == DateFormat('yyyy-MM-dd').format(selectedDateValue)}");
-
     // If selected date is not today, don't show countdown
     if (DateFormat('yyyy-MM-dd').format(now) !=
         DateFormat('yyyy-MM-dd').format(selectedDateValue)) {
-      print("⚠️ Selected date is not today, no countdown");
       remainingTime.value = "View today for countdown";
       nextPrayerName.value = "";
       nextPrayerDateTime.value = null;
@@ -88,16 +99,11 @@ class PrayerController extends GetxController {
       return;
     }
 
-    print("📋 Available prayers:");
-
     for (var prayer in prayerTimes) {
       final timeString = prayer['time'] as String;
-      print("  ${prayer['name']}: $timeString");
 
       try {
         final prayerTime = _parseTime(timeString);
-        print("    Parsed to: ${DateFormat('HH:mm:ss').format(prayerTime)}");
-        print("    Is after now? ${prayerTime.isAfter(now)}");
 
         if (prayerTime.isAfter(now)) {
           nextPrayerName.value = prayer['name'] as String;
@@ -105,9 +111,6 @@ class PrayerController extends GetxController {
           nextPrayerInfo.value = "Next: ${prayer['name']} at ${prayer['time']}";
           remainingTime.value =
               getRemainingTime(prayerTime, prayer['name'] as String);
-
-          print("✅ Next prayer set: ${prayer['name']} at $timeString");
-          print("✅ Remaining time: ${remainingTime.value}");
 
           _startCountdown();
           return;
@@ -117,7 +120,6 @@ class PrayerController extends GetxController {
       }
     }
 
-    print("⚠️ No more prayers today");
     nextPrayerInfo.value = "No more prayers today";
     remainingTime.value = "No more prayers today";
     nextPrayerName.value = "";
@@ -341,7 +343,6 @@ class PrayerController extends GetxController {
   Future<void> initPrayerData() async {
     try {
       isLoading.value = true;
-      print("🔄 initPrayerData() started");
 
       print("📍 Attempting to fetch fresh location data...");
       final position = await LocationService.getCurrentPosition();
@@ -368,7 +369,6 @@ class PrayerController extends GetxController {
       print(
           "📍 Fresh position obtained - Lat: ${position.latitude}, Lng: ${position.longitude}");
 
-      print("🏙️ Fetching city and country from fresh coordinates...");
       final List<Placemark> placemarks =
           await placemarkFromCoordinates(position.latitude, position.longitude);
 
@@ -386,10 +386,7 @@ class PrayerController extends GetxController {
         );
 
         locationName.value = cityName;
-        print("✅ City and Country obtained: $cityName, $countryName");
-        print("🕌 Fetching prayer times with fresh location...");
         await fetchPrayerTimes(position.latitude, position.longitude);
-        print("✅ Prayer times fetched successfully from fresh location");
       } else {
         print("❌ No placemark data found for coordinates.");
         locationName.value = "Unknown";
@@ -443,7 +440,6 @@ class PrayerController extends GetxController {
     final cacheMonth = cache.monthKey;
 
     if (currentMonth != cacheMonth) {
-      print("❌ Cache invalid: Different month ($cacheMonth vs $currentMonth)");
       return false;
     }
 
@@ -475,7 +471,6 @@ class PrayerController extends GetxController {
     try {
       final monthKey = DateFormat('yyyy-MM').format(date);
       final dailyTimesMap = <String, DayPrayerTimes>{};
-      print("🌙 Fetching entire month using calendar endpoint: $monthKey");
 
       final localSchoolOfPractise = UserPreferencesUtils.schoolOfPractise;
       if (localSchoolOfPractise != null && localSchoolOfPractise.isNotEmpty) {
@@ -514,7 +509,6 @@ class PrayerController extends GetxController {
             String cleaned = time.split(' ').first;
             // Remove any parentheses that might remain
             cleaned = cleaned.replaceAll(RegExp(r'[()]'), '');
-            print("🧹 Cleaned time: '$time' -> '$cleaned'");
             return cleaned;
           }
 
@@ -578,8 +572,6 @@ class PrayerController extends GetxController {
       final now = DateTime.now();
       final monthKey = DateFormat('yyyy-MM').format(targetDate);
       final dateKey = DateFormat('yyyy-MM-dd').format(targetDate);
-
-      print("🔍 Fetching prayer times for: $dateKey");
 
       final isCurrentMonth =
           targetDate.month == now.month && targetDate.year == now.year;
@@ -669,8 +661,6 @@ class PrayerController extends GetxController {
     final dayData = cache.dailyTimes[dateKey];
     if (dayData == null) return;
 
-    print("✅ Loaded prayer times from cache for $dateKey");
-
     hijriDate.value = _cleanDiacritics(
         "${dayData.hijriDay} ${dayData.hijriMonth}, ${dayData.hijriYear} AH");
     gregorianDate.value =
@@ -686,7 +676,6 @@ class PrayerController extends GetxController {
       try {
         final parsed = _parseTime(time);
         final formatted = DateFormat('hh:mm a').format(parsed);
-        print("📝 Formatted time: '$time' -> '$formatted'");
         return formatted;
       } catch (e) {
         print("❌ Error formatting time '$time': $e");
@@ -735,8 +724,6 @@ class PrayerController extends GetxController {
 
     prayerTimes.assignAll(times);
 
-    print("📋 Prayer times loaded: ${times.length} prayers");
-
     // Calculate next prayer and start countdown
     _calculateNextPrayer();
   }
@@ -754,7 +741,6 @@ class PrayerController extends GetxController {
       String cleaned = time.split(' ').first;
       // Remove any parentheses that might remain
       cleaned = cleaned.replaceAll(RegExp(r'[()]'), '');
-      print("🧹 Cleaned time: '$time' -> '$cleaned'");
       return cleaned;
     }
 
@@ -783,7 +769,6 @@ class PrayerController extends GetxController {
       try {
         final parsed = _parseTime(time);
         final formatted = DateFormat('hh:mm a').format(parsed);
-        print("📝 Formatted time: '$time' -> '$formatted'");
         return formatted;
       } catch (e) {
         print("❌ Error formatting time '$time': $e");
@@ -832,8 +817,6 @@ class PrayerController extends GetxController {
 
     prayerTimes.assignAll(times);
 
-    print("📋 Prayer times processed: ${times.length} prayers");
-
     // Calculate next prayer and start countdown
     _calculateNextPrayer();
   }
@@ -845,25 +828,18 @@ class PrayerController extends GetxController {
     try {
       time = time.trim();
 
-      print(
-          "🔍 Parsing time: '$time' for date ${DateFormat('yyyy-MM-dd').format(baseDate)}");
-
       if (time.toUpperCase().contains("AM") ||
           time.toUpperCase().contains("PM")) {
         try {
           final parsed = DateFormat('h:mm a').parse(time.toUpperCase());
           final result = DateTime(baseDate.year, baseDate.month, baseDate.day,
               parsed.hour, parsed.minute);
-          print(
-              "  ✅ Parsed AM/PM format: ${DateFormat('yyyy-MM-dd HH:mm').format(result)}");
           return result;
         } catch (e) {
           try {
             final parsed = DateFormat('hh:mm a').parse(time.toUpperCase());
             final result = DateTime(baseDate.year, baseDate.month, baseDate.day,
                 parsed.hour, parsed.minute);
-            print(
-                "  ✅ Parsed AM/PM format (hh): ${DateFormat('yyyy-MM-dd HH:mm').format(result)}");
             return result;
           } catch (e2) {
             print("  ❌ Failed to parse AM/PM format: $e2");
@@ -885,8 +861,6 @@ class PrayerController extends GetxController {
 
         final result =
             DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
-        print(
-            "  ✅ Parsed 24h format: ${DateFormat('yyyy-MM-dd HH:mm').format(result)}");
         return result;
       }
     } catch (e) {
@@ -904,9 +878,19 @@ class PrayerController extends GetxController {
       return;
     }
 
-    print("⏰ Starting countdown timer for ${nextPrayerName.value}");
+    // Only start timer if screen is active
+    if (!_isScreenActive) {
+      print("⚠️ Screen not active, skipping countdown start");
+      return;
+    }
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      // Check if screen is still active
+      if (!_isScreenActive) {
+        _timer?.cancel();
+        return;
+      }
+
       if (nextPrayerDateTime.value != null && nextPrayerName.value.isNotEmpty) {
         final newRemainingTime =
             getRemainingTime(nextPrayerDateTime.value!, nextPrayerName.value);
@@ -917,7 +901,6 @@ class PrayerController extends GetxController {
 
         // If prayer time has passed, recalculate next prayer
         if (DateTime.now().isAfter(nextPrayerDateTime.value!)) {
-          print("⏰ Prayer time passed, recalculating next prayer");
           _calculateNextPrayer();
         }
       }

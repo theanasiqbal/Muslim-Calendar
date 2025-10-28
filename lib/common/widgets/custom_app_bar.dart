@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/controllers/commonControllers/search_controller.dart';
-import '../../controllers/commonControllers/ViewTypeController.dart';
+import '../../controllers/view_controller/ViewTypeController.dart';
 import '../../utils/constants/colors.dart';
 import '../../utils/device/device_utility.dart';
 
@@ -20,6 +20,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onLeadingTap;
   final VoidCallback? onInfoTap;
   final VoidCallback? onSearchTap;
+  final SearchControllerForEvents searchController = Get.find();
+  final ViewTypeController viewTypeController = Get.find();
 
   CustomAppBar({
     required this.title,
@@ -39,11 +41,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ViewTypeController viewTypeController =
-        Get.find<ViewTypeController>();
-    final SearchControllerForEvents searchController =
-        Get.put(SearchControllerForEvents());
-
     return Obx(() => AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,

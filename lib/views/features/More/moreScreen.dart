@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:muslim_calendar/common/widgets/delete_account_dialog.dart';
 import 'package:muslim_calendar/common/widgets/TIconSvg.dart';
 import 'package:muslim_calendar/common/widgets/custom_app_bar.dart';
+import 'package:muslim_calendar/common/widgets/more/notification_selection_screen.dart';
 import 'package:muslim_calendar/controllers/commonControllers/navController.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
 import 'package:muslim_calendar/utils/constants/colors.dart';
@@ -19,6 +21,8 @@ import '../../../common/widgets/more/languageSettingsScreen.dart';
 import '../../../common/widgets/more/practiceSettingsScreen.dart';
 import '../../../controllers/features/more/moreController.dart';
 import 'package:muslim_calendar/common/widgets/backHandler.dart';
+
+import '../../../services/hijri_local_notification_service.dart';
 
 class MoreScreen extends StatefulWidget {
   const MoreScreen({super.key});
@@ -99,42 +103,50 @@ class _MoreScreenState extends State<MoreScreen> {
                                 },
                               )
                             : const SizedBox.shrink(),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0, vertical: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            spacing: 20,
-                            children: [
-                              TIconSvg.buildSvgPicture(
-                                  src: TImages.notification),
-                              Text('notifications'.tr,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge!
-                                      .copyWith(fontSize: 14)),
-                              const Spacer(),
-                              Transform.scale(
-                                scale: .7,
-                                alignment: Alignment.centerRight,
-                                child: Obx(
-                                  () => Transform.scale(
-                                    scale: .7,
-                                    alignment: Alignment.centerRight,
-                                    child: CupertinoSwitch(
-                                      value: moreController
-                                          .notificationsEnabled.value,
-                                      onChanged: (newValue) {
-                                        moreController.notificationsEnabled
-                                            .value = newValue;
-                                      },
-                                      activeTrackColor: TColors.primary,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        // Padding(
+                        //   padding: const EdgeInsets.symmetric(
+                        //       horizontal: 16.0, vertical: 10),
+                        //   child: Row(
+                        //     mainAxisAlignment: MainAxisAlignment.start,
+                        //     spacing: 20,
+                        //     children: [
+                        //       TIconSvg.buildSvgPicture(
+                        //           src: TImages.notification),
+                        //       Text('notifications'.tr,
+                        //           style: Theme.of(context)
+                        //               .textTheme
+                        //               .labelLarge!
+                        //               .copyWith(fontSize: 14)),
+                        //       const Spacer(),
+                        //       Transform.scale(
+                        //         scale: .7,
+                        //         alignment: Alignment.centerRight,
+                        //         child: Obx(
+                        //           () => Transform.scale(
+                        //             scale: .7,
+                        //             alignment: Alignment.centerRight,
+                        //             child: CupertinoSwitch(
+                        //               value: moreController
+                        //                   .notificationsEnabled.value,
+                        //               onChanged: (newValue) {
+                        //                 moreController.notificationsEnabled
+                        //                     .value = newValue;
+                        //               },
+                        //               activeTrackColor: TColors.primary,
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
+                        MoreMenuTile(
+                          icon: TIconSvg.buildSvgPicture(
+                              src: TImages.notification),
+                          title: 'notificationSettings'.tr,
+                          onTap: () async {
+                            await Get.to(() => NotificationSettingsScreen());
+                          },
                         ),
                         MoreMenuTile(
                           icon: TIconSvg.buildSvgPicture(
@@ -236,7 +248,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                     const Icon(Icons.logout, color: Colors.red),
                                 title: 'signOut'.tr,
                                 isDestructive: true,
-                                onTap: () {
+                                onTap: () async {
                                   moreController.signOut();
                                 },
                               )

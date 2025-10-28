@@ -267,7 +267,8 @@ class ShowLoginBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonController1 = Get.put(ActionButtonController(), tag: 'btn1');
+    final buttonController =
+        Get.put(ActionButtonController(), tag: 'loginBannerBtn');
 
     return Dialog(
       backgroundColor: TColors.white,
@@ -291,12 +292,18 @@ class ShowLoginBanner extends StatelessWidget {
               backgroundColor: TColors.primary,
               title: "loginBannerButton".tr,
               onPressed: () async {
+                // Close the dialog first
+                Get.back();
+
+                // Reset the banner flag
                 final eventController = Get.find<EventController>();
                 eventController.showSignUpBanner.value = false;
-                Get.toNamed(AppRoutes.loginScreen,
+
+                // Navigate to login screen
+                await Get.toNamed(AppRoutes.loginScreen,
                     arguments: {'fromEvent': true});
               },
-              controller: buttonController1,
+              controller: buttonController,
             ),
           ],
         ),

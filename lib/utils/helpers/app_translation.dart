@@ -255,7 +255,7 @@ class AppTranslation extends Translations {
           "invalidSession": "Invalid session. Please try again.",
           "missingRequiredInformation":
               "Missing required information. Please try again.",
-          "languageSettings": "Language settings",
+          "languageSettings": "Language Settings",
           "updatePractise": "Update Practice",
           // --Validation
           "pleaseEnterYourFullName": "Please enter your full name",
@@ -302,7 +302,9 @@ class AppTranslation extends Translations {
           "pleaseEnterTag": "Please enter tag",
           "pleaseSelectStartAndEndDate": "Please select start and end date",
           "pleaseFillAllRequiredFields": "Please fill all required fields",
-          "pleaseEnterLocation": "Please enter location"
+          "pleaseEnterLocation": "Please enter location",
+          "notificationSettings": "Notification Settings",
+          "dailyHijri": "Daily Hijri"
         },
         "ur_PK": {
           // -- GLOBAL Texts
@@ -637,7 +639,9 @@ class AppTranslation extends Translations {
           "pleaseEnterTag": "Sila masukkan tag",
           "pleaseSelectStartAndEndDate": "Sila pilih tarikh mula dan tamat",
           "pleaseFillAllRequiredFields": "Sila isi semua medan yang diperlukan",
-          "pleaseEnterLocation": "Sila masukkan lokasi"
+          "pleaseEnterLocation": "Sila masukkan lokasi",
+          "notificationSettings": "Tetapan Pemberitahuan",
+          "dailyHijri": "Hijri Harian"
         },
         "id_ID": {
           // -- GLOBAL Texts
@@ -944,7 +948,9 @@ class AppTranslation extends Translations {
               "Silakan pilih tanggal mulai dan berakhir",
           "pleaseFillAllRequiredFields":
               "Silakan isi semua kolom yang wajib diisi",
-          "pleaseEnterLocation": "Silakan masukkan lokasi"
+          "pleaseEnterLocation": "Silakan masukkan lokasi",
+          "notificationSettings": "Pengaturan Notifikasi",
+          "dailyHijri": "Hijriah Harian"
         },
         "fr_FR": {
           // -- GLOBAL Texts
@@ -1257,7 +1263,319 @@ class AppTranslation extends Translations {
               "Veuillez sélectionner une date de début et de fin",
           "pleaseFillAllRequiredFields":
               "Veuillez remplir tous les champs obligatoires",
-          "pleaseEnterLocation": "Veuillez saisir un lieu"
-        }
+          "pleaseEnterLocation": "Veuillez saisir un lieu",
+          "notificationSettings": "Paramètres de notification",
+          "dailyHijri": "Hijri quotidien"
+        },
+        "ru_RU": {
+          // -- GLOBAL Texts
+          "and": "и",
+          "skip": "Пропустить",
+          "done": "Готово",
+          "submit": "Отправить",
+          "appName": "T-Store",
+          "tContinue": "Продолжить",
+          "tSelect": "Выбрать",
+          "tSuccess": "Успех",
+          "tError": "Ошибка",
+          "tWarning": "Предупреждение",
+          "tComingSoon": "Скоро",
+
+          "practiseSelect": "Выберите Ваш мазхаб",
+          "sunni": "Сунниты",
+          "hanafi": "Ханафитский",
+          "shafi": "Шафиитский",
+          "maliki": "Маликитский",
+          "hanbali": "Ханбалитский",
+          "shia": "Шииты",
+          "preferNotToSay": "Предпочитаю не указывать",
+
+          "languageSelect": "Выберите язык",
+
+// -- Button texts
+          "onBoardingButtonTitle1": "Разрешить доступ к местоположению",
+          "onBoardingButtonTitle2": "Продолжить",
+          "onBoardingButtonTitle3": "Продолжить",
+
+// -- OnBoarding Texts
+          "onBoardingTitle1": "Позвольте нам направлять ваши моменты.",
+          "onBoardingTitle2": "Помогите нам персонализировать ваш опыт.",
+          "onBoardingTitle3": "Помогите нам персонализировать ваш опыт.",
+
+          "onBoardingSubTitle1":
+              "Ваше местоположение помогает нам служить вашим духовным моментам.",
+          "onBoardingSubTitle2":
+              "Выберите вашу школу права, чтобы видеть время намазов, соответствующее вашей практике.",
+          "onBoardingSubTitle3":
+              "Мы покажем время намазов, даты и напоминания на предпочитаемом вами языке.",
+
+// -- Authentication Forms
+          "firstName": "Имя",
+          "lastName": "Фамилия",
+          "email": "E-Mail",
+          "password": "Пароль",
+          "newPassword": "Новый пароль",
+          "username": "Имя пользователя",
+          "phoneNo": "Номер телефона",
+          "rememberMe": "Запомнить меня",
+          "forgetPassword": "Забыли пароль?",
+          "signIn": "Войти",
+          "createAccount": "Создать аккаунт",
+          "orSignInWith": "или войти с помощью",
+          "orSignUpWith": "или зарегистрироваться с помощью",
+          "iAgreeTo": "Я соглашаюсь с",
+          "privacyPolicy": "Политикой конфиденциальности",
+          "termsOfUse": "Условиями использования",
+          "verificationCode": "Код подтверждения",
+          "resendEmail": "Отправить email повторно",
+          "resendEmailIn": "Отправить email повторно через",
+
+// --More Screen
+          "loginRequiredMessage":
+              "Вам необходимо войти или зарегистрироваться, чтобы обновить профиль.",
+          "changePassword": "Изменить пароль",
+          "notifications": "Уведомления",
+          "blogs": "Блоги",
+          "about": "О приложении",
+          "feedbackSuggestions": "Отзывы и предложения",
+          "deleteAccount": "Удалить аккаунт",
+          "signOut": "Выйти",
+          "guestUser": "Гостевой пользователь",
+          "editProfile": "Редактировать профиль",
+          "loginRegister": "Вход / Регистрация",
+
+// --Edit Profile Screen
+          "editProfileTitle": "Редактировать профиль",
+          "chooseFromGallery": "Выбрать из галереи",
+          "takePhoto": "Сделать фото",
+          "validationErrorTitle": "Ошибка валидации",
+          "nameEmptyError": "Имя не может быть пустым",
+          "nameLabel": "Имя",
+          "saveButton": "Сохранить",
+
+// --Change Password Screen
+          "changePasswordTitle": "Изменить пароль",
+          "currentPassword": "Текущий пароль",
+          "confirmNewPassword": "Подтвердите новый пароль",
+          "passwordHelperText":
+              "Минимум 8 символов, включая заглавные, строчные буквы и цифры",
+          "newPasswordSameError": "Новый пароль должен отличаться от старого",
+          "changePasswordButton": "Изменить пароль",
+          "changePasswordInfo":
+              "После смены пароля вы будете перенаправлены на экран входа для входа с новым паролем.",
+
+// --Month calendar popup
+          "cannotSelectPastDates": "Нельзя выбирать прошедшие даты",
+          "ok": "ОК",
+
+// --Create Event Screen
+          "createEventYear": "1447",
+          "eventTab": "Событие",
+          "reminderTab": "Напоминание",
+          "eventTitle": "Название события",
+          "reminderTitle": "Название напоминания",
+          "eventType": "Тип события",
+          "reminderType": "Тип напоминания",
+          "eventDate": "Дата события",
+          "reminderDate": "Дата напоминания",
+          "eventTime": "Время события",
+          "reminderTime": "Время напоминания",
+          "eventLocation": "Местоположение события",
+          "eventLocationHint": "Видеоконференция или местоположение",
+          "repeat": "Повтор",
+          "allDay": "Весь день",
+          "alert": "Оповещение",
+          "tag": "Тег",
+          "notes": "Заметки",
+          "selectDate": "Выбрать дату",
+          "selectTime": "Выбрать время",
+          "endRecurring": "Конец повтора",
+          "startDate": "Дата начала",
+          "endDate": "Дата окончания",
+          "addButton": "Добавить",
+          "pleaseSelectDate": "Пожалуйста, выберите дату",
+          "pleaseSelectTime": "Пожалуйста, выберите время",
+          "pleaseSelectEventType": "Пожалуйста, выберите тип события",
+          "pleaseSelectReminderType": "Пожалуйста, выберите тип напоминания",
+          "selectRepeatType": "Выберите тип повтора",
+          "pleaseSelectRecurringEndDate":
+              "Пожалуйста, выберите дату окончания повтора",
+          "pleaseSelectStartDate": "Пожалуйста, выберите дату начала",
+          "pleaseSelectEndDate": "Пожалуйста, выберите дату окончания",
+          "pleaseSelectEndDateReminder": "Пожалуйста, выберите дату окончания",
+          "pleaseEnterEventTitle": "Пожалуйста, введите название события",
+          "pleaseEnterReminderTitle":
+              "Пожалуйста, введите название напоминания",
+          "loginBannerMessage":
+              "Чтобы сохранять события и синхронизировать их между устройствами, необходимо зарегистрироваться.",
+          "loginBannerButton": "Бисмиллях, начнем",
+
+// --Edit Event Screen
+          "editReminder": "Редактировать напоминание",
+          "editEvent": "Редактировать событие",
+          "selectType": "Выберите тип",
+          "selectAlertType": "Выберите тип оповещения",
+          "updateReminder": "Обновить напоминание",
+          "updateEvent": "Обновить событие",
+
+// --Calendar Settings Screen
+          "calendarTitle": "Календарь",
+          "signInPrompt": "Войти",
+          "syncCalendarSettingsHint": "(для синхронизации настроек календаря)",
+          "calendarPreferences": "Настройки календаря",
+          "muslimHolidays": "Мусульманские праздники",
+          "awarenessSpiritual": "Осознанность и духовность",
+          "communityCulturalObservance": "Общинные и культурные события",
+          "ursLocalSaintsCommemorations": "Урс / Память местных святых",
+          "calendarSettings": "Настройки календаря",
+          "calendarCorrection": "Коррекция календаря",
+
+// --Compact calendar
+          "noAllDayEvents": "Нет событий или напоминаний на весь день",
+          "untitledEvent": "Событие без названия",
+          "untitledReminder": "Напоминание без названия",
+          "reminderSuffix": "(Напоминание)",
+          "untitled": "Без названия",
+
+// --Event details screen
+          "deleteReminderTitle": "Удалить напоминание",
+          "deleteEventTitle": "Удалить событие",
+          "deleteReminderMessage":
+              "Вы уверены, что хотите удалить это напоминание? Это действие нельзя отменить.",
+          "deleteEventMessage":
+              "Вы уверены, что хотите удалить это событие? Это действие нельзя отменить.",
+          "confirmDelete": "Да, удалить",
+          "deleteError": "Ошибка",
+          "unableToDelete": "Невозможно удалить {type} в данный момент",
+          "searchTitle": "Поиск событий",
+          "searchSubtitle":
+              "Введите в строке поиска, чтобы найти свои события, напоминания и другое",
+          "noResultsTitle": "Результаты не найдены",
+          "noResultsSubtitle": "Нет подходящих событий или напоминаний",
+          "event": "Событие",
+          "reminderDetails": "Детали напоминания",
+          "eventDetails": "Детали события",
+          "edit": "Редактировать",
+          "share": "Поделиться",
+          "delete": "Удалить",
+          "hijriBasedEvent": "Событие по хиджре",
+          "generalReminder": "Обычное напоминание",
+          "islamicEvent": "Исламское событие",
+          "generalEvent": "Обычное событие",
+          "islamicCalendar": "Исламский календарь",
+          "dayOrdinal": "День",
+          "prayers": "Намазы",
+          "qibla": "Кибла",
+          "more": "Еще",
+          "fetchLocation": "Получение местоположения...",
+          "mayYourSalahBeAccepted": "Да примет Аллах ваш намаз!",
+          "qiblaLockedInstruction":
+              "Направление киблы зафиксировано, вы можете начинать намаз.",
+          "qiblaNotLockedInstruction":
+              "Направьте устройство, направление еще не зафиксировано.",
+          "location": "Местоположение",
+          "prayerTimeConventions": "Методы расчета времени намазов",
+          "asrCalculationJuristicMethod": "Расчет Асра - правовая школа",
+          "standardShafiMalikiHanbali": "Стандарт (Шафии, Малики, Ханбали)",
+          "prayerManualCorrections": "Ручная коррекция времени намазов",
+          "manualCorrections": "Ручные коррекции",
+          "adjustIfIncorrect":
+              "Настройте, если время намазов указано неверно из-за неподдерживаемого местоположения или для соответствия времени намазов в вашей местной мечети.",
+          "fajr": "Фаджр",
+          "sunrise": "Восход",
+          "dhuhr": "Зухр",
+          "asr": "Аср",
+          "maghrib": "Магриб",
+          "isha": "Иша",
+          "cancel": "Отмена",
+          "adjust": "Настроить",
+          "shafiMalikiHanbali": "Шафии, Малики и Ханбали",
+          "earlierAsrTiming": "Более раннее время Асра",
+          "earlierAsrTimingPracticedIn":
+              "Распространено в: Брунее, Индонезии, Иордании, Кувейте, Малайзии, Северной и Западной Африке, Палестине, Иордании, Катаре, Саудовской Аравии, Сингапуре, Сомали, Южном Египте, ОАЭ, Йемене и др.",
+          "laterAsrTiming": "Более позднее время Асра",
+          "laterAsrTimingPracticedIn":
+              "Распространено в: Афганистане, Балканах, Бангладеш, Центральной Азии, Китае, Индии, Ираке, Леванте, Пакистане, России, Сирии, Турции и др.",
+          "prayerTimes": "Время намазов",
+          "yourSpiritualPlannerAwaits":
+              "Ваш духовный планировщик ждет, войдите, чтобы продолжить.",
+          "newOnMuslimCalendarApp":
+              "Впервые в приложении Мусульманский календарь?",
+          "signUp": "ЗАРЕГИСТРИРОВАТЬСЯ",
+          "createYourAccount": "Создайте свой аккаунт",
+          "alreadyHaveAnAccount": "Уже есть аккаунт?",
+          "signInCap": "ВОЙТИ",
+          "fullName": "Полное имя",
+          "register": "Зарегистрироваться",
+          "sendOtp": "Отправить OTP",
+          "verifyItsYour": "Подтвердите, что это ваш",
+          "verifyYourAccount": "Подтвердите ваш аккаунт",
+          "verificationCodeSent":
+              "Мы отправили код подтверждения на вашу почту",
+          "resendOtp": "Отправить OTP повторно",
+          "resendOtpIn": "Отправить OTP повторно через",
+          "verifyOtp": "Подтвердить OTP",
+          "setNewPassword": "Установить новый пароль",
+          "confirmPassword": "Подтвердите пароль",
+          "resetPassword": "Сбросить пароль",
+          "invalidSession":
+              "Недействительная сессия. Пожалуйста, попробуйте снова.",
+          "missingRequiredInformation":
+              "Отсутствует необходимая информация. Пожалуйста, попробуйте снова.",
+          "languageSettings": "Настройки языка",
+          "updatePractise": "Обновить практику",
+          // --Validation
+          "pleaseEnterYourFullName": "Пожалуйста, введите ваше полное имя",
+          "pleaseEnterYourEmail": "Пожалуйста, введите ваш email",
+          "pleaseEnterYourPassword": "Пожалуйста, введите ваш пароль",
+          "otpSentToEmail":
+              "Мы отправили вам OTP на ваш зарегистрированный email",
+          "otpCannotBeEmpty": "OTP не может быть пустым",
+          "pleaseEnterValidOtp":
+              "Пожалуйста, введите действительный 4-значный OTP",
+          "otpDigitsOnly": "OTP должен содержать только цифры",
+          "fullNameLettersOnly":
+              "Полное имя может содержать только буквы и пробелы",
+          "pleaseEnterYourPhoneNumber":
+              "Пожалуйста, введите ваш номер телефона",
+          "phoneNumberTenDigits": "Номер телефона должен содержать 10 цифр",
+          "validEmailAddress": "Пожалуйста, введите действительный email адрес",
+          "enterEndRepeat": "Введите конец повтора",
+          "endRepeatLettersOnly":
+              "Конец повтора может содержать только буквы и пробелы",
+          "passwordRequirements":
+              "Пароль должен быть не менее 8 символов и содержать 1 заглавную букву, 1 строчную букву и 1 цифру",
+          "pleaseConfirmYourPassword": "Пожалуйста, подтвердите ваш пароль",
+          "passwordsDoNotMatch": "Пароли не совпадают",
+          "titleIsRequired": "название обязательно",
+          "titleFormat":
+              "название должно быть 3-100 символов (буквы, цифры, пробелы, -_,.)",
+          "locationIsRequired": "Местоположение обязательно",
+          "validLocation":
+              "Введите действительное местоположение (5-200 символов)",
+          "invalidTag":
+              "Тег может содержать только буквенно-цифровые символы, пробелы, -_# (макс. 30)",
+          "notesTooLong": "Заметки не могут превышать 1000 символов",
+          "yourPracticeHasBeenUpdatedTo": "Ваша практика обновлена до",
+          "languageChangedTo": "Язык изменен на",
+          "compact": "Компактный",
+          "stacked": "Сложенный",
+          "details": "Детали",
+          "list": "Список",
+          "year": "Год",
+          "country": "Страна",
+          "selectCountry": "Выберите страну",
+          "pleaseSelectCountry": "Пожалуйста, выберите вашу страну",
+          "search": "Поиск",
+          "startTypingToSearch": "Начните печатать для поиска",
+          "pleaseEnterTag": "Пожалуйста, введите тег",
+          "pleaseSelectStartAndEndDate":
+              "Пожалуйста, выберите дату начала и окончания",
+          "pleaseFillAllRequiredFields":
+              "Пожалуйста, заполните все обязательные поля",
+          "pleaseEnterLocation": "Пожалуйста, введите местоположение",
+          "notificationSettings": "Настройки уведомлений",
+          "dailyHijri": "Ежедневный хиджри"
+        },
       };
 }

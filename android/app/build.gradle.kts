@@ -11,7 +11,7 @@ plugins {
 
 // load key.properties ONCE (outside android {})
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = File(project.rootDir, "key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }

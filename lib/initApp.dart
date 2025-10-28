@@ -8,7 +8,7 @@ import 'package:muslim_calendar/utils/helpers/user_preference.dart';
 import 'package:muslim_calendar/utils/helpers/method_helper.dart';
 import 'controllers/commonControllers/CalendarDisplayServiceController.dart';
 import 'controllers/commonControllers/search_controller.dart';
-import 'controllers/commonControllers/ViewTypeController.dart';
+import 'controllers/view_controller/ViewTypeController.dart';
 import 'controllers/commonControllers/hijri_adjustment_controller.dart';
 import 'controllers/commonControllers/islamic_events_package_controller.dart';
 import 'controllers/features/calenderController.dart';
@@ -18,7 +18,6 @@ import 'models/prayers/prayer_times_cache.dart';
 
 Future<Locale> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final LanguageController controller = Get.put(LanguageController());
   Get.put(LanguageController(), permanent: true);
   Get.put(EventController(), permanent: true);
   Get.put(ViewTypeController());
@@ -51,6 +50,9 @@ Future<Locale> initApp() async {
       break;
     case 'French':
       startLocale = const Locale('fr', 'FR');
+      break;
+    case 'Russian':
+      startLocale = const Locale('ru', 'RU');
       break;
     default:
       startLocale = const Locale('en', 'US');

@@ -12,8 +12,39 @@ import '../../../controllers/features/prayerController.dart';
 import '../../../utils/constants/sizes.dart';
 import '../../../utils/helpers/user_preference.dart';
 
-class PrayerScreen extends StatelessWidget {
+class PrayerScreen extends StatefulWidget {
   const PrayerScreen({super.key});
+
+  @override
+  State<PrayerScreen> createState() => _PrayerScreenState();
+}
+
+class _PrayerScreenState extends State<PrayerScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Notify controller that screen is now active
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        final controller = Get.find<PrayerController>();
+        controller.onScreenActive();
+      } catch (e) {
+        print("Controller not found in initState: $e");
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    // Stop the timer when screen is disposed
+    try {
+      final controller = Get.find<PrayerController>();
+      controller.onScreenInactive();
+    } catch (e) {
+      print("Controller not found in dispose: $e");
+    }
+    super.dispose();
+  }
 
   double _getResponsiveFontSize(BuildContext context, double baseSize) {
     const double baseWidth = 412.0;
@@ -25,7 +56,7 @@ class PrayerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final PrayerController controller = Get.put(PrayerController());
+    final PrayerController controller = Get.find<PrayerController>();
 
     return BackHandler(
       child: Scaffold(
@@ -54,22 +85,12 @@ class PrayerScreen extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // ------------------ Header ------------------
                 _buildHeader(context),
-
                 const SizedBox(height: TSizes.spaceBtwInputFields),
-
-                // ------------------ Next Prayer Container ------------------
                 _buildNextPrayerCard(context, controller),
-
                 const SizedBox(height: 16),
-
-                // ------------------ Date Navigation ------------------
                 _buildDateNav(context, controller),
-
                 const SizedBox(height: 12),
-
-                // ------------------ Prayer Times List ------------------
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 50),
@@ -196,8 +217,6 @@ class PrayerScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Obx(() {
-                    print(
-                        "🎨 UI rebuilding - remainingTime: ${controller.remainingTime.value}");
                     return Text(
                       controller.remainingTime.value.isEmpty
                           ? "Calculating..."

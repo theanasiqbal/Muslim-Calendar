@@ -30,12 +30,10 @@ class SearchControllerForEvents extends GetxController {
       final eventController = Get.find<EventController>();
       // Listen to changes in events list
       ever(eventController.events, (_) {
-        print('EventController events changed, reloading...');
         loadAllEvents();
       });
       // ✅ Listen to changes in reminders list
       ever(eventController.reminders, (_) {
-        print('EventController reminders changed, reloading...');
         loadAllEvents();
       });
     } catch (e) {

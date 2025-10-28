@@ -195,7 +195,7 @@ class LocationPermissionController extends GetxController
       final longitude = UserPreferencesUtils.longitude;
       final city = UserPreferencesUtils.city;
       final deviceId = UserPreferencesUtils.getDeviceId;
-      final fcmToken = UserPreferencesUtils.getFcmToken;
+      final fcmToken = await UserPreferencesUtils.getFcmToken;
       final osVersion = UserPreferencesUtils.getOsVersion;
       final appVersion = UserPreferencesUtils.getAppVersion;
 
