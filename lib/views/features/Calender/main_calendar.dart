@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
-import 'package:muslim_calendar/common/widgets/BottomNavBar.dart';
 import 'package:muslim_calendar/common/widgets/CustomGraidentLine.dart';
 import 'package:muslim_calendar/controllers/view_controller/view_type.dart';
 import 'package:muslim_calendar/routes/app_routes.dart';
@@ -12,11 +11,11 @@ import '../../../common/widgets/custom_app_bar.dart';
 import '../../../common/widgets/event/_showEventBottomSheet.dart';
 import '../../../common/widgets/viewTypeSelector.dart';
 import '../../../controllers/commonControllers/CalendarDisplayServiceController.dart';
-import '../../../controllers/view_controller/ViewTypeController.dart';
 import '../../../controllers/commonControllers/hijri_adjustment_controller.dart';
 import '../../../controllers/commonControllers/islamic_events_package_controller.dart';
 import '../../../controllers/features/calenderController.dart';
 import '../../../controllers/features/event_controller/eventController.dart';
+import '../../../controllers/view_controller/ViewTypeController.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../viewmodels/main_calendar_screen_viewmodel.dart';
 import 'calender_settings_screen.dart';
@@ -83,7 +82,6 @@ class MainCalendarState extends State<MainCalendar>
       }
     }
   }
-
 
   ViewType get _currentEventStyle {
     return viewTypeController.selectedView.value;
@@ -254,8 +252,14 @@ class MainCalendarState extends State<MainCalendar>
       _measureMonthExtent();
     }
 
+    final screenHeight = MediaQuery.of(context).size.height;
+    print(screenHeight);
+    final spacing =
+        screenHeight > 780 ? 5.0 : 3.0; // Smaller spacing on small devices
+    final leftPadding =
+        screenHeight > 780 ? 20.0 : 40.0; // More padding on small devices
 
-    final offset = (monthIndex * (_monthExtent + 5)).clamp(
+    final offset = (monthIndex * (_monthExtent + spacing) - leftPadding).clamp(
       _scrollController.position.minScrollExtent,
       _scrollController.position.maxScrollExtent,
     );
@@ -918,13 +922,14 @@ class MainCalendarState extends State<MainCalendar>
                     scale: _contentScale,
                     child: Obx(() {
                       return Padding(
-                        padding: const EdgeInsets.only(left: 10.0, right: 10.0, top: 0, bottom: 16),
+                        padding: const EdgeInsets.only(
+                            left: 10.0, right: 10.0, top: 0, bottom: 16),
                         child: Column(
                           children: [
                             Expanded(
                               child: ListView.builder(
                                 controller: _scrollController,
-                                padding: EdgeInsets.only(top: 0,bottom: 24),
+                                padding: EdgeInsets.only(top: 0, bottom: 24),
                                 itemCount: controller.monthList.length,
                                 itemBuilder: (context, monthIndex) {
                                   final gregorianMonth =
@@ -1030,7 +1035,6 @@ class MainCalendarState extends State<MainCalendar>
                                                 child: Obx(
                                                   () => InkWell(
                                                     onTap: () {
-
                                                       setState(() {
                                                         _selectedDate =
                                                             DateTime.now();
@@ -1331,15 +1335,12 @@ class MainCalendarState extends State<MainCalendar>
                                             ),
                                           ),
                                         ),
-
                                       ],
                                     ),
                                   );
                                 },
                               ),
                             ),
-
-
                           ],
                         ),
                       );
@@ -1368,7 +1369,15 @@ class MainCalendarState extends State<MainCalendar>
             }
           });
         },
-        child:  Text('Today'.tr,style: TextStyle(color: Colors.white),),
+        child: Padding(
+          padding: const EdgeInsets.all(2.0),
+          child: FittedBox(
+            child: Text(
+              'today'.tr,
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
     );
