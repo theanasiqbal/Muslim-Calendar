@@ -67,6 +67,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                     child: CupertinoSwitch(
                       value: moreController.notificationsEnabled.value,
                       onChanged: (newValue) async{
+
                         moreController.notificationsEnabled.value = newValue;
                         if(newValue==true){
                           await HijriNotificationService.scheduleDailyNotification();
