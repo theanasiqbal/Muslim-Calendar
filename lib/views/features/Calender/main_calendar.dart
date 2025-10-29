@@ -919,7 +919,7 @@ class MainCalendarState extends State<MainCalendar>
                     child: Obx(() {
                       return Padding(
                         padding: const EdgeInsets.only(
-                            left: 10.0, right: 10.0, top: 0, bottom: 16),
+                            left: 10.0, right: 10.0, top: 0, bottom: 0),
                         child: Column(
                           children: [
                             Expanded(
